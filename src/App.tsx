@@ -1,0 +1,134 @@
+import { useEffect, useState } from 'react'
+import { IconArrowDown, IconArrowUpRight, IconBrandGithub, IconMoon, IconSun } from '@tabler/icons-react'
+import { Library } from '@/components/catalog/library'
+import { SelectSample } from '@/components/catalog/select-sample'
+import { Specimen } from '@/components/catalog/specimen'
+import { Button } from '@/components/ui/button'
+import { registry } from '@/lib/registry'
+
+const links = [
+  { id: 'list-controls', name: 'List controls', number: '01' },
+  { id: 'select', name: 'Select', number: '02' },
+] as const
+
+function Diagram() {
+  return (
+    <div className="hero-diagram" aria-hidden="true">
+      <div className="diagram-top"><span>FIG. A</span><span>ASSEMBLY / 01</span></div>
+      <svg viewBox="0 0 250 139" fill="none" role="presentation">
+        <path className="diagram-guide" d="M15 42H235M15 70H235M15 98H235M60 15V125M125 15V125M190 15V125" />
+        <path className="diagram-outline" d="M125 17l83 35-83 35-83-35 83-35ZM42 69l83 35 83-35M42 86l83 35 83-35" />
+        <path className="diagram-mark" d="M125 37l36 15-36 15-36-15 36-15Z" />
+        <circle className="diagram-point" cx="125" cy="52" r="3" />
+        <path className="diagram-outline" d="M24 19v12m-6-6h12m196 83v12m-6-6h12" />
+      </svg>
+      <div className="diagram-bottom"><span>PRIMITIVE</span><span>COMPOSITION</span></div>
+    </div>
+  )
+}
+
+export function App() {
+  const [theme, setTheme] = useState<'paper' | 'ink'>('paper')
+  const [section, setSection] = useState(() => window.location.hash.slice(1) || 'list-controls')
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+  }, [theme])
+
+  useEffect(() => {
+    const initialAnchor = window.location.hash.slice(1)
+    if (initialAnchor) document.getElementById(initialAnchor)?.scrollIntoView()
+    const onHashChange = () => setSection(window.location.hash.slice(1) || 'list-controls')
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
+
+  return (
+    <>
+      <a className="skip-link" href="#catalog">Skip to catalog</a>
+      <header className="site-header">
+        <div className="page-axis site-header-inner">
+          <a className="wordmark" href="./" aria-label="Assembly UI home">
+            <svg viewBox="0 0 30 30" width="30" height="30" fill="none" aria-hidden="true">
+              <rect width="30" height="30" rx="6" fill="currentColor" />
+              <path d="m7 12 8-4 8 4-8 4-8-4Zm0 4 8 4 8-4m-16 4 8 4 8-4" stroke="var(--primary-foreground)" strokeWidth="1.3" strokeLinejoin="round" />
+            </svg>
+            <span>Assembly<span className="wordmark-ui"> / UI</span></span>
+          </a>
+          <div className="header-actions">
+            <span className="release-tag">v{registry.version}</span>
+            <Button variant="ghost" size="icon" aria-label="Ink theme" aria-pressed={theme === 'ink'} onClick={() => setTheme(theme === 'paper' ? 'ink' : 'paper')}>
+              {theme === 'paper' ? <IconMoon /> : <IconSun />}
+            </Button>
+            <a className="repo-link" href="https://github.com/johan-eilertsen/ui" aria-label="Assembly UI on GitHub">
+              <IconBrandGithub size={18} stroke={1.7} aria-hidden="true" /><span>GitHub</span>
+            </a>
+          </div>
+        </div>
+      </header>
+      <main>
+        <div className="page-axis">
+          <section className="hero" aria-labelledby="workshop-title">
+            <div className="hero-copy">
+              <p className="eyebrow">THE ASSEMBLY COLLECTION</p>
+              <h1 id="workshop-title">The component <em>workshop.</em></h1>
+              <p className="hero-description">Open React components for everyday interfaces. Try them here, then take the source with you.</p>
+              <a className="hero-link" href="#catalog">Explore the catalog <IconArrowDown size={16} stroke={1.8} aria-hidden="true" /></a>
+            </div>
+            <Diagram />
+          </section>
+          <div id="catalog" tabIndex={-1} className="catalog-layout">
+            <aside className="catalog-index">
+              <nav aria-labelledby="catalog-index-title">
+                <h2 id="catalog-index-title" className="eyebrow">CATALOG INDEX</h2>
+                <ul>
+                  {links.map(({ id, name, number }) => (
+                    <li key={id}>
+                      <a href={`#${id}`} aria-current={section === id ? 'location' : undefined}>
+                        <span className="index-number" aria-hidden="true">{number}</span>{name}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+              <div className="external-index">
+                <p className="eyebrow">UPSTREAM</p>
+                <a className="text-link" href="https://ui.shadcn.com/docs/components">Browse shadcn/ui <IconArrowUpRight size={14} stroke={1.7} aria-hidden="true" /></a>
+              </div>
+            </aside>
+            <div className="catalog-items">
+              <Specimen index="01" item="list-controls" title="List controls" summary="Pair a filter and a sort control without coupling them to your data." usage={`<ListControls
+  filter={{ label: 'Format', options: formats, value: format,
+            onValueChange: setFormat }}
+  sort={{ label: 'Sort by', options: orders, value: order,
+          onValueChange: setOrder }}
+/>`}>
+                <Library />
+              </Specimen>
+              <Specimen index="02" item="select" title="Select" summary="Choose one item from a short list of options." usage={`<Select items={options} value={value} onValueChange={setValue}>
+  <SelectTrigger aria-label="Paper finish">
+    <SelectValue />
+  </SelectTrigger>
+  <SelectContent>
+    <SelectGroup>
+      {options.map(({ value, label }) => (
+        <SelectItem key={value} value={value}>{label}</SelectItem>
+      ))}
+    </SelectGroup>
+  </SelectContent>
+</Select>`}>
+                <SelectSample />
+              </Specimen>
+            </div>
+          </div>
+        </div>
+      </main>
+      <footer className="site-footer">
+        <div className="page-axis site-footer-inner">
+          <span>Assembly / UI</span>
+          <p>Built with <a href="https://ui.shadcn.com/">shadcn/ui</a> and <a href="https://base-ui.com/">Base UI</a>. <a href="./LICENSE.txt">MIT licensed.</a></p>
+        </div>
+      </footer>
+    </>
+  )
+}
