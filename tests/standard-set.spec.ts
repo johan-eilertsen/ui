@@ -34,7 +34,7 @@ test('finds each versioned item from the catalog and its source payload', async 
     const region = page.locator(`#${id}`)
     await region.getByText('Install & code').click()
     for (const item of items) {
-      const path = `/r/v0.5.0/${item}.json`
+      const path = `/r/v0.6.0/${item}.json`
       await expect(region.locator(`a[href="${path}"]`)).toBeVisible()
       await expect(region.getByText(`npx shadcn@4.24.1 add https://ui.johaneilertsen.no${path}`, { exact: true })).toBeVisible()
       const response = await request.get(path)

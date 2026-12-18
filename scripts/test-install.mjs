@@ -18,11 +18,15 @@ const typedItems = ['combobox', 'select', 'list-controls']
 const standardBaseline = 'v0.4.0'
 const standardItems = ['alert', 'card', 'badge', 'label', 'textarea', 'alert-dialog', 'menu', 'sheet', 'skeleton']
 const standardClients = new Set(['badge', 'alert-dialog', 'menu', 'sheet'])
+const interactiveBaseline = 'v0.5.0'
+const interactiveItems = ['popover', 'slider', 'tabs']
 const itemGroups = new Map([
   ['note-review', ['table-controls', ...primitives]],
   ['typed-choices', typedItems],
   ['standard-set', ['button', ...standardItems]],
   ['standard-upgrade', [...typedItems, 'button', ...standardItems]],
+  ['interactive-controls', ['button', ...interactiveItems]],
+  ['interactive-upgrade', ['button', ...standardItems, ...interactiveItems]],
 ])
 const itemsFor = (item) => itemGroups.get(item) ?? [item]
 const usesTable = (item) => itemsFor(item).includes('table-controls')
@@ -36,6 +40,7 @@ const licensePath = 'app/widgets/primitives/assembly-license.md'
 const notePath = 'app/features/notes/sample.tsx'
 const choicesPath = 'app/features/stock/choices.tsx'
 const standardPath = 'app/features/standard/samples.tsx'
+const interactivePath = 'app/features/interactive/samples.tsx'
 const standalones = {
   alert: ['Alert, AlertDescription', '<Alert role="status"><AlertDescription>Stock available</AlertDescription></Alert>'],
   card: ['Card, CardHeader, CardTitle, CardDescription, CardContent, CardInset', '<Card><CardHeader><CardTitle as="h1">Stock</CardTitle><CardDescription>Paper</CardDescription></CardHeader><CardContent><CardTitle as="h2">Details</CardTitle><CardInset shape="sharp"><CardTitle as="h3">Weight</CardTitle></CardInset></CardContent></Card>'],
@@ -46,6 +51,9 @@ const standalones = {
   menu: ['Menu, MenuTrigger, MenuContent, MenuItem', '<Menu><MenuTrigger>Options</MenuTrigger><MenuContent><MenuItem onClick={() => {}}>Pin</MenuItem><MenuItem href="#stock" render={<a />}>Stock</MenuItem></MenuContent></Menu>'],
   sheet: ['Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetClose', '<Sheet><SheetTrigger>Open</SheetTrigger><SheetContent side="top"><SheetHeader><SheetTitle>Stock</SheetTitle><SheetClose aria-label="Close">×</SheetClose></SheetHeader></SheetContent></Sheet>'],
   skeleton: ['Skeleton', '<Skeleton className="h-4 w-1/2" />'],
+  popover: ['Popover, PopoverTrigger, PopoverContent', '<Popover><PopoverTrigger>Details</PopoverTrigger><PopoverContent aria-label="Stock">Cotton paper</PopoverContent></Popover>'],
+  slider: ['Slider', '<Slider defaultValue={[1.5]} min={1} max={3} step={0.25} getAriaLabel={() => "Scale"} />'],
+  tabs: ['Tabs, TabsList, TabsTrigger, TabsContent', '<Tabs defaultValue="stock"><TabsList variant="line" aria-label="Material"><TabsTrigger value="stock">Stock</TabsTrigger></TabsList><TabsContent value="stock">Cotton paper</TabsContent></Tabs>'],
 }
 const primitivePath = (name) => `app/widgets/primitives/${name}.tsx`
 const payloadPath = (version, item) => `.assembly/${version}/${item}.json`
@@ -120,14 +128,18 @@ async function app(cwd, item) {
       await put(cwd, notePath, notes.replaceAll('@/components/ui/', '~/widgets/primitives/'))
       source = `import { TableSample } from '~/features/stock/sample'\nimport { NoteSample } from '~/features/notes/sample'\nimport { CSPProvider } from '~/widgets/primitives/csp-provider'\nconst view = <CSPProvider><TableSample /><NoteSample /></CSPProvider>`
     }
-  } else if (item === 'standard-set' || item === 'standard-upgrade') {
+  } else if (item === 'standard-set' || item === 'standard-upgrade' || item === 'interactive-upgrade') {
     const sample = await readFile('src/components/catalog/standard-samples.tsx', 'utf8')
     await put(cwd, standardPath, sample.replaceAll('@/components/ui/', '~/widgets/primitives/'))
     const samples = '<AlertSample /><CardSample /><WritingSample /><ActionsSample /><SheetSample />'
     source = `import { AlertSample, CardSample, WritingSample, ActionsSample, SheetSample } from '~/features/standard/samples'\n`
     if (item === 'standard-upgrade') {
       source += `import { TypedChoicesFixture } from '~/features/stock/choices'\nconst view = <>${samples}<TypedChoicesFixture /></>`
+    } else if (item === 'interactive-upgrade') {
+      source += `${await interactiveSample(cwd)}\nconst view = <>${samples}<InteractiveSamples /></>`
     } else source += `const view = <>${samples}</>`
+  } else if (item === 'interactive-controls') {
+    source = `${await interactiveSample(cwd)}\nconst view = <InteractiveSamples />`
   } else if (Object.hasOwn(standalones, item)) {
     const [names, view] = standalones[item]
     source = `import { ${names} } from '~/widgets/primitives/${item}'\nconst view = ${view}`
@@ -143,6 +155,12 @@ async function app(cwd, item) {
   const manifest = JSON.parse(await read(cwd, 'package.json'))
   const theme = manifest.scripts.bundle ? '' : `import './app/theme.css'\n`
   await put(cwd, 'main.tsx', `import { createRoot } from 'react-dom/client'\n${theme}${source}\ncreateRoot(document.getElementById('root')!).render(view)\n`)
+}
+
+async function interactiveSample(cwd) {
+  const sample = await readFile('src/components/catalog/control-samples.tsx', 'utf8')
+  await put(cwd, interactivePath, sample.replaceAll('@/components/ui/', '~/widgets/primitives/'))
+  return `import { PopoverSample, SliderSample, TabsSample } from '~/features/interactive/samples'\nfunction InteractiveSamples() { return <><PopoverSample /><SliderSample /><TabsSample /></> }`
 }
 
 async function fixture(name, version, item, rsc, typescript, esbuild = false) {
@@ -193,12 +211,12 @@ async function fixture(name, version, item, rsc, typescript, esbuild = false) {
       assert.equal(pinned, release.dependencies[name])
       expectedDeps.set(name, pinned)
     }
-    if (standardItems.includes(name)) {
+    if (standardItems.includes(name) || interactiveItems.includes(name)) {
       const path = primitivePath(name)
       const source = await read(cwd, path)
       assert.match(source, /from ["']~\/shared\/cn["']/)
       const distributed = payload.files.find((file) => file.path === `src/components/ui/${name}.tsx`).content
-      const clientEntry = standardClients.has(name)
+      const clientEntry = standardClients.has(name) || interactiveItems.includes(name)
       assert.equal(/^['"]use client['"]/.test(distributed), clientEntry, `${name} snapshot directive`)
       if (rsc || !clientEntry) assert.equal(/^['"]use client['"]/.test(source), clientEntry, `${name} installed directive`)
     }
@@ -389,6 +407,115 @@ async function checkStandardItems() {
   await upgradeStandardAndRollback(await fixture('standard-v040', standardBaseline, 'typed-choices', false, '7.0.2'))
 }
 
+async function upgradeInteractiveAndRollback(cwd) {
+  const originalItems = itemsFor('standard-set')
+  const original = ['components.json', 'package.json', 'package-lock.json', 'main.tsx', 'app/theme.css', standardPath, licensePath,
+    ...originalItems.map(primitivePath), ...originalItems.map((name) => payloadPath(interactiveBaseline, name)), ...checkerPaths]
+  const saved = new Map(await Promise.all(original.map(async (path) => [path, await read(cwd, path)])))
+  const installed = itemsFor('interactive-upgrade')
+  const added = [interactivePath, ...interactiveItems.map(primitivePath), ...installed.map((name) => payloadPath(current, name))]
+  await selectVersion(cwd, current, 'interactive-upgrade', false)
+  await install(cwd, '@assembly/build-check', ...installed.map((name) => `@assembly/${name}`))
+  await app(cwd, 'interactive-upgrade')
+  await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
+  await npm(cwd, 'ci', '--strict-peer-deps', '--no-fund')
+  await build(cwd, current)
+  for (const path of [standardPath, 'app/theme.css', ...originalItems.map(primitivePath)]) assert.equal(await read(cwd, path), saved.get(path), path)
+  for (const path of [licensePath, ...checkerPaths.slice(0, 2)]) assert.notEqual(await read(cwd, path), saved.get(path), path)
+  for (const path of added) await rm(join(cwd, path))
+  for (const [path, contents] of saved) await put(cwd, path, contents)
+  await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
+  await npm(cwd, 'ci', '--strict-peer-deps', '--no-fund')
+  await build(cwd, interactiveBaseline)
+  for (const [path, contents] of saved) assert.equal(await read(cwd, path), contents, path)
+  for (const path of added) await assert.rejects(read(cwd, path), { code: 'ENOENT' })
+  console.log(`Upgraded ${interactiveBaseline} to ${current}, preserved existing primitives and rebuilt after byte-for-byte rollback.`)
+}
+
+async function exerciseInteractive(cwd) {
+  const { server: preview, url: local } = await servePages(0, join(cwd, 'dist'))
+  try {
+    const browser = await chromium.launch({ channel: 'chrome' })
+    try {
+      const page = await browser.newPage({ reducedMotion: 'no-preference' })
+      const errors = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      await page.goto(local)
+      const trigger = page.getByRole('button', { name: 'Paper details' })
+      await trigger.focus()
+      await page.keyboard.press('Enter')
+      const popup = page.getByRole('dialog', { name: 'Cotton proof stock' })
+      await expect(popup).toHaveCSS('transition-property', 'opacity, transform')
+      await expect(popup).toHaveCSS('transition-duration', '0.15s')
+      await expect(popup).toHaveCSS('background-color', 'rgb(249, 245, 236)')
+      await expect(popup).toHaveAttribute('data-side', 'bottom')
+      await expect(popup).toHaveCSS('transform-origin', '0px -6px')
+      await page.addStyleTag({ content: ':root { --popover-duration: 280ms; --popover-easing: linear; }' })
+      await expect(popup).toHaveCSS('transition-duration', '0.28s')
+      await expect(popup).toHaveCSS('transition-timing-function', 'linear')
+      await page.keyboard.press('Escape')
+      await expect(popup).toBeHidden()
+      await expect(trigger).toBeFocused()
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await trigger.click()
+      await expect(popup).toHaveCSS('transition-duration', '0s')
+      await expect(popup).toHaveCSS('transition-property', 'none')
+      await page.keyboard.press('Escape')
+
+      const slider = page.getByRole('slider', { name: 'Proof scale' })
+      await expect(slider).toHaveAttribute('aria-label', 'Proof scale')
+      await expect(slider).toHaveAttribute('aria-labelledby', /.+/)
+      await slider.focus()
+      await page.keyboard.press('ArrowRight')
+      await expect(slider).toHaveAttribute('aria-valuenow', '1.75')
+      await expect(page.getByLabel('Current scale')).toHaveText('1.75×')
+
+      const pin = page.getByRole('button', { name: 'Pin current finish' })
+      await pin.click()
+      await page.getByRole('tab', { name: 'Matte finish' }).focus()
+      await page.keyboard.press('ArrowRight')
+      const satin = page.getByRole('tab', { name: 'Satin finish' })
+      await expect(satin).toBeFocused()
+      await expect(satin).toHaveAttribute('aria-selected', 'false')
+      await expect(pin).toHaveAttribute('aria-pressed', 'true')
+      await page.keyboard.press('Enter')
+      await expect(page.getByRole('tabpanel', { name: 'Satin finish' })).toBeVisible()
+      await expect(pin).toHaveAttribute('aria-pressed', 'false')
+      assert.deepEqual(errors, [])
+    } finally {
+      await browser.close()
+    }
+  } finally {
+    await new Promise((done) => preview.close(done))
+  }
+  console.log('Installed controls passed Chrome checks for local popup motion and theme, quarter steps and manual tab activation.')
+}
+
+async function checkInteractiveItems() {
+  const results = await Promise.allSettled(interactiveItems.map((item) =>
+    fixture(`standalone-${item}`, current, item, false, release.devDependencies.typescript)))
+  const failure = results.find((result) => result.status === 'rejected')
+  if (failure) throw failure.reason
+  for (const rsc of [false, true]) {
+    const cwd = await fixture(rsc ? 'interactive-rsc' : 'interactive-client', current, 'interactive-controls', rsc,
+      rsc ? release.devDependencies.typescript : '7.0.2', !rsc)
+    if (process.env.PLAYWRIGHT_CHROME === '1') await exerciseInteractive(cwd)
+    for (const item of interactiveItems) {
+      const path = primitivePath(item)
+      await rejectBuild(cwd, path, `${await read(cwd, path)}\nexport const modified = true\n`, /Assembly source drift/)
+    }
+    await rejectBuild(cwd, primitivePath('slider'), null, /Assembly source missing/)
+    const path = payloadPath(current, 'popover')
+    const payload = JSON.parse(await read(cwd, path))
+    await rejectBuild(cwd, path, JSON.stringify({ ...payload, files: [...payload.files, payload.files[0]] }), /Invalid frozen item inventory/)
+    await rejectBuild(cwd, 'app/features/interactive/local.tsx', 'export const slider = <input type="range" />\n', /native form field/)
+    await rejectBuild(cwd, 'app/features/interactive/local.tsx', 'export const layout = <div className="px-[13px]" />\n', /local spacing overrides/)
+    await build(cwd, current)
+    console.log(`Interactive controls, RSC ${rsc}: seven invalid builds stopped before bundling; restored build passed.`)
+  }
+  await upgradeInteractiveAndRollback(await fixture('interactive-v050', interactiveBaseline, 'standard-set', false, '7.0.2'))
+}
+
 async function exerciseChoices(cwd) {
   const { server: preview, url: local } = await servePages(0, join(cwd, 'dist'))
   try {
@@ -451,6 +578,7 @@ async function exerciseChoices(cwd) {
 }
 
 try {
+  await checkInteractiveItems()
   await checkStandardItems()
   const choices = await fixture('choices-esbuild', current, 'typed-choices', false, '7.0.2', true)
   if (process.env.PLAYWRIGHT_CHROME === '1') await exerciseChoices(choices)

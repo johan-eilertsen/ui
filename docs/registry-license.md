@@ -27,8 +27,8 @@ SOFTWARE.
 ## shadcn/ui
 
 The Alert, AlertDialog, Badge, Button, Card, Combobox, Dialog, Input, Label,
-Menu, Select, Sheet, Skeleton and Textarea implementations adapt shadcn/ui
-Base UI components.
+Menu, Popover, Select, Sheet, Skeleton, Slider, Tabs and Textarea implementations
+adapt shadcn/ui Base UI components.
 
 MIT License
 
