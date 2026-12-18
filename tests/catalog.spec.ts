@@ -233,6 +233,8 @@ test('uses controlled search, button states and repeat selection of the same tex
   await expect(file).toBeFocused()
   await expect(clear).toBeDisabled()
   await chooseTextFile()
+  await file.setInputFiles({ name: 'letter.txt', mimeType: 'text/plain', buffer: Buffer.from('a') })
+  await expect(section.getByText(/^letter\.txt ·/)).toHaveText('letter.txt · 1 byte')
 })
 
 test('ports the note dialog over the catalog, restores focus and supports both themes', async ({ page, context, request }, info) => {

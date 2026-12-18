@@ -17,7 +17,7 @@ export function NoteSample() {
   const [open, setOpen] = useState(false)
   const fileField = useRef<HTMLInputElement>(null)
   const note = notes.find(({ title }) => title.toLowerCase().includes(query.trim().toLowerCase()))
-  const attachment = file ? `${file.name} · ${file.size} bytes` : 'No file selected.'
+  const attachment = file ? `${file.name} · ${file.size} ${file.size === 1 ? 'byte' : 'bytes'}` : 'No file selected.'
 
   function clearFile() {
     const field = fileField.current

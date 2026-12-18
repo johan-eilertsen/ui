@@ -78,6 +78,8 @@ The catalog is a client-rendered single page with anchor navigation, local state
 
 Check local changes against the pinned version, not the newest release. For example, run `npx shadcn@4.24.1 add @assembly/list-controls --diff` with the versioned namespace above to inspect changes without writing files. To return from v0.3.0 to v0.2.0, revert the upgrade as one change: restore the v0.2.0 namespace, source, build check and command, trusted payloads, package manifest and lockfiles; remove the new items and their usage. Run `npm ci --strict-peer-deps` in the project and repeat the clean install for the restored parser if it is used. Then build and exercise the restored UI. To reconstruct an earlier release, use its versioned URL in a clean consumer. For an upstream security advisory, verify the affected versions, review the minimum fixed dependency pins and the lockfile diff, run `npm audit` and the build, install, negative and browser checks, then create a new snapshot rather than changing an existing URL. Do not roll back to a known vulnerable dependency.
 
+For offline HTML, build into a clean output directory on both upgrade and rollback. Exclude previously generated HTML from Tailwind's source scan. Compute CSP hashes from the final script and stylesheet as embedded in the rebuilt HTML.
+
 ## License
 
 [MIT](LICENSE). The registry Select, Button, Input and Dialog are derived from [shadcn/ui](https://ui.shadcn.com/) using its Base UI `base-nova` style. See the [upstream MIT notice](LICENSE.shadcn.md) and [distributed notices](docs/registry-license.md).
