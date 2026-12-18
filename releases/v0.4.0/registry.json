@@ -1,0 +1,108 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "assembly",
+  "homepage": "https://ui.johaneilertsen.no/",
+  "items": [
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "The shadcn base-nova Select, backed by Base UI and styled with local theme tokens.",
+      "dependencies": ["@base-ui/react@1.9.0", "@tabler/icons-react@3.57.0"],
+      "files": [
+        { "path": "src/components/ui/select.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "A composable Base UI choice field for typed values, independent search and custom popup placement.",
+      "dependencies": ["@base-ui/react@1.9.0", "@tabler/icons-react@3.57.0"],
+      "files": [
+        { "path": "src/components/ui/combobox.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
+      "name": "list-controls",
+      "type": "registry:component",
+      "title": "List controls",
+      "description": "Two controlled Selects for filtering and sorting a consumer-owned collection.",
+      "dependencies": ["@base-ui/react@1.9.0", "@tabler/icons-react@3.57.0"],
+      "files": [
+        { "path": "src/components/assembly/list-controls.tsx", "target": "@components/assembly/list-controls.tsx", "type": "registry:component" },
+        { "path": "src/components/ui/select.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
+      "name": "table-controls",
+      "type": "registry:ui",
+      "title": "Table controls",
+      "description": "A searchable filter and a three-state sort button for a consumer-owned table.",
+      "dependencies": ["@base-ui/react@1.9.0", "@tabler/icons-react@3.57.0"],
+      "files": [
+        { "path": "src/components/ui/table-controls.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Base UI buttons with shared variants, icon sizes and native button semantics.",
+      "dependencies": ["@base-ui/react@1.9.0", "class-variance-authority@0.7.1"],
+      "files": [
+        { "path": "src/components/ui/button.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "The shadcn base-nova input for text, search and file selection.",
+      "dependencies": ["@base-ui/react@1.9.0"],
+      "files": [
+        { "path": "src/components/ui/input.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "A portalled Base UI dialog with caller-provided titles and close controls.",
+      "dependencies": ["@base-ui/react@1.9.0"],
+      "files": [
+        { "path": "src/components/ui/dialog.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
+      "name": "csp-provider",
+      "type": "registry:ui",
+      "title": "CSP provider",
+      "description": "Disable runtime style elements injected by Base UI under this provider.",
+      "dependencies": ["@base-ui/react@1.9.0"],
+      "files": [
+        { "path": "src/components/ui/csp-provider.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
+      "name": "build-check",
+      "type": "registry:item",
+      "title": "Assembly build check",
+      "description": "Check shared UI use and installed source before bundling.",
+      "files": [
+        { "path": "scripts/check-assembly.mjs", "target": "~/scripts/check-assembly.mjs", "type": "registry:file" },
+        { "path": "scripts/check-ui.mjs", "target": "~/scripts/check-ui.mjs", "type": "registry:file" },
+        { "path": "scripts/assembly-check/package.json", "target": "~/scripts/assembly-check/package.json", "type": "registry:file" },
+        { "path": "scripts/assembly-check/package-lock.json", "target": "~/scripts/assembly-check/package-lock.json", "type": "registry:file" }
+      ]
+    }
+  ]
+}

@@ -3,7 +3,7 @@ import { IconArrowUpRight, IconCheck, IconChevronDown, IconCode, IconCopy } from
 import { Button } from '@/components/ui/button'
 import { registry } from '@/lib/registry'
 
-type InstallItem = 'list-controls' | 'select' | 'table-controls' | 'button' | 'input' | 'dialog' | 'csp-provider'
+type InstallItem = 'list-controls' | 'select' | 'combobox' | 'table-controls' | 'button' | 'input' | 'dialog' | 'csp-provider'
 
 function InstallCommand({ item, label, grouped }: { item: InstallItem; label: string; grouped: boolean }) {
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle')

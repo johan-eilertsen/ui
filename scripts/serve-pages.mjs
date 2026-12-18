@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', txt: 'text/plain', json: 'application/json' }
 const output = /^(index\.html|r\/index\.html|LICENSE\.txt|assets\/index-[\w-]+\.(css|js)|r\/v\d+\.\d+\.\d+\/[a-z0-9]+(?:-[a-z0-9]+)*\.json)$/
 
-export async function servePages(port = 0) {
+export async function servePages(port = 0, directory = 'dist') {
   const server = createServer(async (request, response) => {
     const url = new URL(request.url, 'http://127.0.0.1')
     const path = url.pathname === '/' ? 'index.html' : url.pathname === '/r/' ? 'r/index.html' : url.pathname.slice(1)
@@ -15,7 +15,7 @@ export async function servePages(port = 0) {
       return
     }
     try {
-      const content = await readFile(`dist/${path}`)
+      const content = await readFile(`${directory}/${path}`)
       response.writeHead(200, { 'content-type': mime[path.split('.').at(-1)], 'x-content-type-options': 'nosniff' }).end(content)
     } catch {
       response.writeHead(404).end()

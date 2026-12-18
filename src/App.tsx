@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { IconArrowDown, IconArrowUpRight, IconBrandGithub, IconMoon, IconSun } from '@tabler/icons-react'
+import { ComboboxSample } from '@/components/catalog/combobox-sample'
 import { Library } from '@/components/catalog/library'
 import { NoteSample } from '@/components/catalog/note-sample'
 import { SelectSample } from '@/components/catalog/select-sample'
@@ -13,6 +14,7 @@ const links = [
   { id: 'select', name: 'Select', number: '02' },
   { id: 'table-controls', name: 'Table controls', number: '03' },
   { id: 'note-review', name: 'Note review', number: '04' },
+  { id: 'combobox', name: 'Combobox', number: '05' },
 ] as const
 
 const noteItems = [
@@ -116,13 +118,14 @@ export function App() {
 />`}>
                 <Library />
               </Specimen>
-              <Specimen index="02" item="select" title="Select" summary="Choose one item from a short list of options." usage={`<Select items={options} value={value} onValueChange={setValue}>
-  <SelectTrigger aria-label="Paper finish">
+              <Specimen index="02" item="select" title="Select" summary="Choose one item from a short list of options." usage={`<Select items={finishes} value={finish} onValueChange={setFinish}>
+  <SelectTrigger aria-label="Paper finish" icon={<IconTexture />}>
     <SelectValue />
   </SelectTrigger>
-  <SelectContent>
+  <SelectContent alignItemWithTrigger={false}
+    positionerProps={{ collisionPadding: 8 }}>
     <SelectGroup>
-      {options.map(({ value, label }) => (
+      {finishes.map(({ value, label }) => (
         <SelectItem key={value} value={value}>{label}</SelectItem>
       ))}
     </SelectGroup>
@@ -159,6 +162,25 @@ export function App() {
   </Dialog>
 </CSPProvider>`}>
                 <NoteSample />
+              </Specimen>
+              <Specimen index="05" item="combobox" title="Combobox" summary="Find a stock material by name or code, then choose it to check availability." usage={`<Combobox items={materials} value={material} onValueChange={setMaterial}
+  itemToStringLabel={(item) => item.name}
+  itemToStringValue={(item) => item.code} autoHighlight>
+  <ComboboxInputGroup>
+    <ComboboxInput aria-label="Stock material" />
+    <ComboboxClear aria-label="Clear material" />
+    <ComboboxTrigger aria-label="Show materials" />
+  </ComboboxInputGroup>
+  <ComboboxContent>
+    <ComboboxEmpty>No matching materials.</ComboboxEmpty>
+    <ComboboxList<Material>>
+      {(item) => <ComboboxItem key={item.code} value={item} disabled={item.unavailable}>
+        {item.name}<ComboboxItemIndicator />
+      </ComboboxItem>}
+    </ComboboxList>
+  </ComboboxContent>
+</Combobox>`}>
+                <ComboboxSample />
               </Specimen>
             </div>
           </div>
