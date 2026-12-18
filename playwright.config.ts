@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const baseURL = 'http://127.0.0.1:4173/ui/'
+const baseURL = 'http://127.0.0.1:4173/'
 const chrome = process.env.PLAYWRIGHT_CHROME === '1' ? 'chrome' : undefined
 
 export default defineConfig({

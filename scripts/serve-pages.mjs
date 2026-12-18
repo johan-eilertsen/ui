@@ -4,13 +4,13 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', txt: 'text/plain', json: 'application/json' }
-const output = /^(index\.html|LICENSE\.txt|assets\/index-[\w-]+\.(css|js)|r\/v\d+\.\d+\.\d+\/[a-z0-9]+(?:-[a-z0-9]+)*\.json)$/
+const output = /^(index\.html|r\/index\.html|LICENSE\.txt|assets\/index-[\w-]+\.(css|js)|r\/v\d+\.\d+\.\d+\/[a-z0-9]+(?:-[a-z0-9]+)*\.json)$/
 
 export async function servePages(port = 0) {
   const server = createServer(async (request, response) => {
     const url = new URL(request.url, 'http://127.0.0.1')
-    const path = url.pathname === '/ui/' ? 'index.html' : url.pathname.slice(4)
-    if (request.method !== 'GET' || !url.pathname.startsWith('/ui/') || !output.test(path)) {
+    const path = url.pathname === '/' ? 'index.html' : url.pathname === '/r/' ? 'r/index.html' : url.pathname.slice(1)
+    if (request.method !== 'GET' || !output.test(path)) {
       response.writeHead(404).end()
       return
     }
@@ -25,7 +25,7 @@ export async function servePages(port = 0) {
     server.once('error', reject)
     server.listen(port, '127.0.0.1', accept)
   })
-  return { server, url: `http://127.0.0.1:${server.address().port}/ui/` }
+  return { server, url: `http://127.0.0.1:${server.address().port}/` }
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {

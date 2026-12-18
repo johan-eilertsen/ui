@@ -79,7 +79,7 @@ test('switches theme, exposes copyable code and serves the pinned item', async (
   await list.getByText('Install & code').click()
   await list.getByRole('button', { name: 'Copy List controls install command' }).click()
   const text = await page.evaluate(() => navigator.clipboard.readText())
-  expect(text).toMatch(/^npx shadcn@\d+\.\d+\.\d+ add https:\/\/johan-eilertsen\.github\.io\/ui\/r\/v\d+\.\d+\.\d+\/list-controls\.json$/)
+  expect(text).toMatch(/^npx shadcn@\d+\.\d+\.\d+ add https:\/\/ui\.johaneilertsen\.no\/r\/v\d+\.\d+\.\d+\/list-controls\.json$/)
   await expect(list.getByText('Command copied.')).toBeVisible()
   await expect(list.locator('pre')).toContainText('<ListControls')
   const source = await list.getByRole('link', { name: 'View registry source' }).getAttribute('href')
@@ -87,6 +87,8 @@ test('switches theme, exposes copyable code and serves the pinned item', async (
   expect(response.ok()).toBeTruthy()
   expect((await response.json()).name).toBe('list-controls')
   expect((await request.get('./LICENSE.txt')).ok()).toBeTruthy()
+  await page.goto('/r/')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('The component workshop.')
   expect((await request.get('./.env')).status()).toBe(404)
   expect((await request.get('./src/main.tsx')).status()).toBe(404)
 })
@@ -111,4 +113,23 @@ test('opens a deep link and keeps instructions available when clipboard fails', 
   await section.getByRole('button', { name: 'Copy Select install command' }).click()
   await expect(section.getByText('Copy unavailable. You can select the command above.')).toBeVisible()
   await expect(section.getByText(/shadcn@.*\/select\.json/)).toBeVisible()
+})
+
+test('resolves registry, license and home links from both catalog paths', async ({ page, request }) => {
+  for (const path of ['/', '/r/']) {
+    await page.goto(path)
+    for (const [section, item] of [['Select', 'select'], ['List controls', 'list-controls']] as const) {
+      const link = page.getByRole('region', { name: section, exact: true }).getByRole('link', { name: 'View registry source', includeHidden: true })
+      const href = await link.evaluate((element: HTMLAnchorElement) => element.href)
+      const response = await request.get(href)
+      expect.soft(response.status(), `${path} ${item}`).toBe(200)
+      if (response.ok()) expect.soft((await response.json()).name).toBe(item)
+    }
+    const license = await page.getByRole('link', { name: 'MIT licensed.' }).evaluate((element: HTMLAnchorElement) => element.href)
+    const response = await request.get(license)
+    expect.soft(response.status(), `${path} license`).toBe(200)
+    if (response.ok()) expect.soft(await response.text()).toContain('MIT License')
+    const home = await page.getByRole('link', { name: 'Assembly UI home' }).evaluate((element: HTMLAnchorElement) => element.pathname)
+    expect.soft(home, `${path} home`).toBe('/')
+  }
 })

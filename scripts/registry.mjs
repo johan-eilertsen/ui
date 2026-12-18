@@ -51,6 +51,7 @@ async function publish() {
     await mkdir(target, { recursive: true })
     for (const name of names) await copyFile(`releases/${release}/${name}`, `${target}/${name}`)
   }
+  await copyFile('dist/index.html', 'dist/r/index.html')
   await copyFile('docs/registry-license.md', 'dist/LICENSE.txt')
 }
 

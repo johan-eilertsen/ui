@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "assembly",
-  "homepage": "https://johan-eilertsen.github.io/ui/",
+  "homepage": "https://ui.johaneilertsen.no/",
   "items": [
     {
       "name": "select",

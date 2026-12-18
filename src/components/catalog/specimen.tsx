@@ -55,7 +55,7 @@ export function Specimen({ index, item, title, summary, usage, children }: Speci
               {copyStatus === 'copied' ? 'Command copied.' : copyStatus === 'failed' ? 'Copy unavailable. You can select the command above.' : ''}
             </p>
             <pre><code>{usage}</code></pre>
-            <a className="text-link" href={`./r/v${registry.version}/${item}.json`}>
+            <a className="text-link" href={`/r/v${registry.version}/${item}.json`}>
               View registry source <IconArrowUpRight size={14} stroke={1.7} aria-hidden="true" />
             </a>
           </div>

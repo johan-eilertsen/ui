@@ -29,28 +29,3 @@ jobs:
           test -s dist/index.html
           test -z "$(find dist \( -type l -o \( -type f -links +1 \) \) -print -quit)"
           test -z "$(find dist -type f \( -name '*.map' -o -name '.env*' -o -name '*.pem' \) -print -quit)"
-      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        with:
-          path: dist
-  deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [comments, build]
-    runs-on: ubuntu-latest
-    concurrency: pages
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Reject superseded releases
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -eu
-          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
-      - id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
