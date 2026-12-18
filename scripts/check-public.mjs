@@ -1,6 +1,7 @@
 import { lstat, readFile, readdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { assertCatalogFonts, catalogFontNotices, fontNoticePath } from './catalog-fonts.mjs'
 import { releaseInventories } from './registry.mjs'
 
 const asset = /^assets\/index-[A-Za-z0-9_-]+\.(js|css)$/
@@ -33,7 +34,7 @@ export function assertPublicText(name, text) {
 }
 
 async function inspect() {
-  const required = new Set(['index.html', 'r/index.html', 'LICENSE.txt'])
+  const required = new Set(['index.html', 'r/index.html', 'LICENSE.txt', fontNoticePath])
   for (const [release, names] of await releaseInventories()) {
     for (const name of names) required.add(`r/${release}/${name}`)
   }
@@ -54,7 +55,12 @@ async function inspect() {
         }
         const text = await readFile(`dist/${path}`, 'utf8')
         if (!text) throw new Error(`Empty output file: ${path}`)
-        assertPublicText(path, text)
+        if (path === fontNoticePath) {
+          if (text !== await catalogFontNotices()) throw new Error('Unexpected catalog font notices')
+        } else {
+          assertPublicText(path, text)
+        }
+        if (asset.test(path) && path.endsWith('.css')) await assertCatalogFonts(text)
         seen.add(path)
         if (asset.test(path)) assets.add(path)
       }

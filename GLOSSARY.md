@@ -8,4 +8,4 @@
 - **Table controls** — a searchable choice filter and a column sort button. The consuming table owns row selection by filter, sort order and header semantics.
 - **Combobox** — a searchable choice field. The selected value can be an object or a scalar, independent of the text used to find it.
 - **CSP provider** — a wrapper that prevents Base UI from injecting style elements. The consuming application still owns its Content Security Policy.
-- **Theme** — local semantic token values applied to the same primitives. Paper and Ink are the catalog themes, not installation dependencies.
+- **Theme** — local semantic token values applied to the same primitives. The catalog starts in Portefølje and also offers Nordøy, Hysvær and the separate dark Ink theme. These themes are not installed with the components.
