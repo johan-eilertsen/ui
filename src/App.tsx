@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { IconArrowDown, IconArrowUpRight, IconBrandGithub } from '@tabler/icons-react'
 import { ComboboxSample } from '@/components/catalog/combobox-sample'
 import { Library } from '@/components/catalog/library'
@@ -52,6 +52,7 @@ function Diagram() {
 export function App() {
   const [theme, setTheme] = useState<Theme>('portfolio')
   const [section, setSection] = useState(() => window.location.hash.slice(1) || 'list-controls')
+  const headerRef = useRef<HTMLElement>(null)
   const themeFrame = useRef(0)
 
   function chooseTheme(next: Theme) {
@@ -66,6 +67,20 @@ export function App() {
     })
   }
 
+  useLayoutEffect(() => {
+    const header = headerRef.current
+    if (!header) return
+    const root = document.documentElement
+    const update = () => root.style.setProperty('--header-height', `${header.offsetHeight}px`)
+    const observer = new ResizeObserver(update)
+    update()
+    observer.observe(header)
+    return () => {
+      observer.disconnect()
+      root.style.removeProperty('--header-height')
+    }
+  }, [])
+
   useEffect(() => {
     const initialAnchor = window.location.hash.slice(1)
     if (initialAnchor) document.getElementById(initialAnchor)?.scrollIntoView()
@@ -77,7 +92,7 @@ export function App() {
   return (
     <>
       <a className="skip-link" href="#catalog">Skip to catalog</a>
-      <header className="site-header">
+      <header className="site-header" ref={headerRef}>
         <div className="page-axis site-header-inner">
           <a className="wordmark" href="/" aria-label="Assembly UI home">
             <svg className="wordmark-icon" viewBox="0 0 30 30" width="30" height="30" fill="none" aria-hidden="true">
@@ -101,7 +116,7 @@ export function App() {
         </div>
       </header>
       <main>
-        <div className="page-axis">
+        <div className="page-axis catalog-page">
           <section className="hero" aria-labelledby="workshop-title">
             <div className="hero-copy">
               <p className="eyebrow">THE ASSEMBLY COLLECTION</p>

@@ -25,29 +25,31 @@ export function TableSample() {
   return (
     <div className="specimen-body">
       <SearchFilter items={materials} value={material} onValueChange={setMaterial} label="Search materials" emptyText="No matching materials." triggerLabel="All materials" clearLabel="Clear material filter" />
-      <table className="stock-table" aria-label="Workshop stock">
-        <thead>
-          {table.getHeaderGroups().map(({ id, headers }) => (
-            <tr key={id}>
-              {headers.map(({ id, column }) => {
-                const direction = column.getIsSorted()
-                return (
-                  <th key={id} scope="col" aria-sort={direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : undefined}>
-                    <SortButton label={String(column.columnDef.header)} direction={direction} onClick={() => column.toggleSorting()} />
-                  </th>
-                )
-              })}
-            </tr>
-          ))}
-        </thead>
-        <tbody>
-          {table.getRowModel().rows.map((row) => (
-            <tr key={row.id}>
-              {row.getAllCells().map((cell) => <td key={cell.id}>{String(cell.getValue())}</td>)}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <div className="stock-scroll" role="region" aria-label="Stock table" tabIndex={0}>
+        <table className="stock-table" aria-label="Workshop stock">
+          <thead>
+            {table.getHeaderGroups().map(({ id, headers }) => (
+              <tr key={id}>
+                {headers.map(({ id, column }) => {
+                  const direction = column.getIsSorted()
+                  return (
+                    <th key={id} scope="col" aria-sort={direction === 'asc' ? 'ascending' : direction === 'desc' ? 'descending' : undefined}>
+                      <SortButton label={String(column.columnDef.header)} direction={direction} onClick={() => column.toggleSorting()} />
+                    </th>
+                  )
+                })}
+              </tr>
+            ))}
+          </thead>
+          <tbody>
+            {table.getRowModel().rows.map((row) => (
+              <tr key={row.id}>
+                {row.getAllCells().map((cell) => <td key={cell.id}>{String(cell.getValue())}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <p className="text-sm text-muted-foreground" role="status">{data.length} of {stock.length} materials</p>
     </div>
   )

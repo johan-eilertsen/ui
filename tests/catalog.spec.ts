@@ -174,28 +174,74 @@ test('fits a narrow viewport with install instructions open', async ({ page }, i
   await expect(library(page).getByRole('listitem')).toHaveCount(2)
 })
 
-test('keeps theme controls and anchor destinations usable with enlarged text', async ({ page }, info) => {
-  if (info.project.name === 'mobile') await page.setViewportSize({ width: 320, height: 740 })
-  await page.goto('./')
-  await page.addStyleTag({ content: 'html { font-size: 200%; }' })
-  const header = page.getByRole('banner')
-  const home = header.getByRole('link', { name: 'Assembly UI home' })
-  const github = header.getByRole('link', { name: 'Assembly UI on GitHub' })
-  for (const label of ['Portefølje', 'Nordøy', 'Hysvær', 'Ink']) {
-    const choice = header.getByRole('button', { name: label, exact: true })
-    await choice.focus()
-    await choice.press('Enter')
-    await expect(choice).toBeInViewport({ ratio: 1 })
-    await expect(choice).toHaveAttribute('aria-pressed', 'true')
-    const brand = (await home.boundingBox())!
-    expect(brand.x + brand.width).toBeLessThan((await github.boundingBox())!.x)
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width)
+test('reflows the header, hero and stock table at 200% text', async ({ page }, info) => {
+  const widths = info.project.name === 'mobile' ? [320, 640, 800] : [640, 800, 1024, 1440]
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 850 })
+    await page.goto('./')
+    await page.addStyleTag({ content: 'html { font-size: 200% !important; }' })
+    const header = page.getByRole('banner')
+    for (const label of ['Portefølje', 'Nordøy', 'Hysvær', 'Ink']) {
+      const context = `${width}px / ${label}`
+      const choice = header.getByRole('button', { name: label, exact: true })
+      await choice.focus()
+      await choice.press('Enter')
+      await expect(choice).toHaveAttribute('aria-pressed', 'true')
+      const geometry = await page.evaluate(async () => {
+        await document.fonts.ready
+        const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect()
+        const overlap = (a: DOMRect, b: DOMRect) => a.right > b.left && b.right > a.left && a.bottom > b.top && b.bottom > a.top
+        const textRects = (root: Element) => {
+          const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+          const range = document.createRange()
+          const boxes: DOMRect[] = []
+          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            if (!node.textContent?.trim()) continue
+            range.selectNodeContents(node)
+            boxes.push(...range.getClientRects())
+          }
+          return boxes
+        }
+        const groups = ['.wordmark', '.theme-choices', '.header-actions'].map(rect)
+        const diagram = rect('.hero-diagram')
+        const title = document.querySelector('.hero h1')!
+        const titleBox = title.getBoundingClientRect()
+        const titleLines = textRects(title)
+        return {
+          groupsSeparate: groups.every((group, i) => groups.slice(i + 1).every((next) => !overlap(group, next))),
+          headingFits: titleLines.every((line) => line.left >= titleBox.left - 1 && line.right <= titleBox.right + 1 && !overlap(line, diagram)),
+          scrollWidth: document.documentElement.scrollWidth,
+          cells: [...document.querySelectorAll<HTMLTableCellElement>('.stock-table th')].map((cell) => {
+            const button = cell.querySelector('button')!
+            return { lines: textRects(button).length, fits: button.getBoundingClientRect().right <= cell.getBoundingClientRect().right + 1 }
+          }),
+        }
+      })
+      expect.soft(geometry.groupsSeparate, `${context} header groups`).toBe(true)
+      expect.soft(geometry.headingFits, `${context} title and diagram`).toBe(true)
+      expect.soft(geometry.scrollWidth, `${context} page width`).toBeLessThanOrEqual(width)
+      expect.soft(geometry.cells, `${context} readable column labels`).toEqual([{ lines: 1, fits: true }, { lines: 1, fits: true }])
+    }
+    await page.getByRole('navigation').getByRole('link', { name: 'Table controls' }).evaluate((el: HTMLAnchorElement) => el.click())
+    const heading = page.getByRole('heading', { name: 'Table controls' })
+    await expect(heading).toBeInViewport()
+    const banner = (await header.boundingBox())!
+    expect.soft((await heading.boundingBox())!.y, `${width}px anchor below sticky header`).toBeGreaterThanOrEqual(banner.y + banner.height)
+    if (width === 320) {
+      const table = page.getByRole('table', { name: 'Workshop stock' })
+      const scroller = table.locator('..')
+      const scrolls = await scroller.evaluate((el) => el.scrollWidth > el.clientWidth && getComputedStyle(el).overflowX === 'auto')
+      expect.soft(scrolls, '320px stock table scrolls locally').toBe(true)
+      if (scrolls) {
+        await scroller.focus()
+        await scroller.press('ArrowRight')
+        await expect.poll(() => scroller.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
+        const sheets = table.getByRole('columnheader', { name: 'Sheets' })
+        await sheets.getByRole('button').press('Enter')
+        await expect(sheets).toHaveAttribute('aria-sort', 'ascending')
+      }
+    }
   }
-  await page.getByRole('navigation').getByRole('link', { name: 'Table controls' }).click()
-  const heading = page.getByRole('heading', { name: 'Table controls' })
-  await expect(heading).toBeInViewport()
-  const banner = (await header.boundingBox())!
-  expect((await heading.boundingBox())!.y).toBeGreaterThanOrEqual(banner.y + banner.height)
 })
 
 test('opens a deep link and keeps instructions available when clipboard fails', async ({ page }) => {
