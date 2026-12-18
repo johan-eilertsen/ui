@@ -27,6 +27,39 @@ test('rejects inline, CSS and Tailwind spacing overrides', () => {
   assert.match(uiViolations('src/example.css', '.layout { padding: 17px; }').join(' '), /CSS spacing/)
 })
 
+test('allows SelectTrigger without a class or with the two shared width layouts', () => {
+  for (const source of [
+    '<SelectTrigger />',
+    '<SelectTrigger className="w-full" />',
+    '<SelectTrigger className="w-full min-w-max" />',
+    'import { SelectTrigger as Trigger } from "~/primitives/select"; <Trigger className={"w-full min-w-max"} />',
+    'import * as UI from "~/primitives/select"; <UI.SelectTrigger className="w-full" />',
+  ]) assert.deepEqual(uiViolations(path, source), [], source)
+})
+
+test('rejects SelectTrigger spacing and unchecked props in direct and imported forms', () => {
+  for (const source of [
+    '<SelectTrigger className="px-1" />',
+    '<SelectTrigger className="w-full p-0" />',
+    '<SelectTrigger className="min-w-max" />',
+    '<SelectTrigger className={cls} />',
+    '<SelectTrigger className />',
+    '<SelectTrigger {...props} />',
+    'import { SelectTrigger as Trigger } from "~/primitives/select"; <Trigger className="px-1" />',
+    'import { SelectTrigger as Trigger } from "~/primitives/select"; <Trigger {...props} />',
+    'import * as UI from "~/primitives/select"; <UI.SelectTrigger className={cls} />',
+  ]) assert.match(uiViolations(path, source).join(' '), /SelectTrigger/, source)
+  assert.match(uiViolations(path, '<SelectTrigger style={{ padding: 0 }} />').join(' '), /inline styles/)
+})
+
+test('rejects SelectTrigger slot selectors while allowing local theme tokens', () => {
+  for (const css of [
+    '[data-slot="select-trigger"]{padding:0}',
+    '@media (width > 1px) { .theme [data-slot = select-trigger]:focus { @apply px-1; } }',
+  ]) assert.match(uiViolations('src/example.css', css).join(' '), /SelectTrigger/, css)
+  assert.deepEqual(uiViolations('src/example.css', ':root { --input: #777; --ring: #246; } .layout { padding: 0; }'), [])
+})
+
 test('reports a modified source against a pinned item', () => {
   assert.doesNotThrow(() => assertSnapshot(Buffer.from('pinned'), Buffer.from('pinned'), 'select.json'))
   assert.throws(() => assertSnapshot(Buffer.from('pinned'), Buffer.from('modified'), 'select.json'), /Release payload drift/)

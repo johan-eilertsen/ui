@@ -14,17 +14,29 @@ const primitiveLibraries = /^(@base-ui\/react(?:\/|$)|@radix-ui\/|radix-ui(?:\/|
 const arbitrarySpacing = /(?:^|:)(?:-?(?:[mp][trblxyse]?|gap(?:-[xy])?|space-[xy]|size|(?:min-|max-)?[wh]|inset(?:-[xy])?|top|right|bottom|left|start|end)-[\[(]|\[(?:margin|padding|gap|inset|(?:min-|max-)?(?:width|height))[^:]*:)/
 const overlaySpacing = /(?:^|:)-?space-[xy]-/
 const layoutProperties = /(?:^|(?<=[;{]))\s*((?:margin|padding|inset)(?:-[\w-]+)?|(?:row-|column-)?gap|top|right|bottom|left)\s*:\s*([^;{}]+)/gim
+const selectTriggerSlotSelector = /\[\s*data-slot\s*[~|^$*]?=\s*(["']?)select-trigger\1(?:\s+[is])?\s*\][^{};]*\{/i
+const selectTriggerLayouts = new Set(['w-full', 'min-w-max w-full'])
 
 export function uiViolations(path, text, { approved = catalogPrimitives, uiDir = 'src/components/ui' } = {}) {
   if (approved.has(path)) return []
   if (path.startsWith(`${uiDir}/`) && !path.endsWith('.css')) return ['unapproved UI primitive']
   if (path.endsWith('.css')) {
     const css = text.replace(/\/\*[\s\S]*?\*\//g, '')
+    if (selectTriggerSlotSelector.test(css)) return ['do not target the SelectTrigger slot; use shared theme tokens']
     return [...css.matchAll(layoutProperties)].flatMap(([, property, value]) =>
       value.trim().replace(/\s*!important\s*$/i, '').split(/\s+(?![^()]*\))/).every((part) => /^(?:0|auto|inherit|var\(--[\w-]+\)|calc\(var\(--spacing\) \* \d+(?:\.\d+)?\))$/.test(part))
         ? [] : [`unapproved CSS spacing: ${property}`])
   }
   const tree = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true)
+  const selectTriggerNames = new Set(['SelectTrigger'])
+  for (const node of tree.statements) {
+    if (!ts.isImportDeclaration(node)) continue
+    const bindings = node.importClause?.namedBindings
+    if (!bindings || !ts.isNamedImports(bindings)) continue
+    for (const entry of bindings.elements) {
+      if ((entry.propertyName ?? entry.name).text === 'SelectTrigger') selectTriggerNames.add(entry.name.text)
+    }
+  }
   const violations = []
   const report = (node, message) => {
     const { line } = tree.getLineAndCharacterOfPosition(node.getStart(tree))
@@ -41,6 +53,19 @@ export function uiViolations(path, text, { approved = catalogPrimitives, uiDir =
     }
     if (root) inspect(root)
   }
+  const checkSelectTrigger = (attributes) => {
+    for (const attr of attributes.properties) {
+      if (ts.isJsxSpreadAttribute(attr)) {
+        report(attr, 'pass SelectTrigger props explicitly instead of spreading them')
+      } else if (ts.isIdentifier(attr.name) && attr.name.text === 'className') {
+        const init = attr.initializer
+        const literal = init && ts.isJsxExpression(init) ? init.expression : init
+        const classes = literal && (ts.isStringLiteral(literal) || ts.isNoSubstitutionTemplateLiteral(literal))
+          ? literal.text.trim().split(/\s+/).sort().join(' ') : ''
+        if (!selectTriggerLayouts.has(classes)) report(attr, 'use only the static SelectTrigger layout classes w-full or w-full min-w-max')
+      }
+    }
+  }
   const visit = (node) => {
     if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier) && primitiveLibraries.test(node.moduleSpecifier.text)) {
       report(node, 'import behavior primitives through components/ui')
@@ -54,7 +79,10 @@ export function uiViolations(path, text, { approved = catalogPrimitives, uiDir =
       }
     }
     if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
-      if (nativeFields.test(node.tagName.getText(tree))) report(node, 'use a shared primitive instead of a native form field')
+      const tag = node.tagName
+      if (nativeFields.test(tag.getText(tree))) report(node, 'use a shared primitive instead of a native form field')
+      if ((ts.isIdentifier(tag) && selectTriggerNames.has(tag.text)) ||
+          (ts.isPropertyAccessExpression(tag) && tag.name.text === 'SelectTrigger')) checkSelectTrigger(node.attributes)
     }
     if (ts.isJsxAttribute(node) && ts.isIdentifier(node.name)) {
       if (node.name.text === 'style') report(node, 'use shared CSS tokens instead of inline styles')

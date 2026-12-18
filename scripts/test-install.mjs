@@ -79,7 +79,7 @@ async function app(cwd, item) {
   } else if (item === 'list-controls') {
     source = `import { ListControls } from '~/widgets/assembly/list-controls'\nconst choice = { options: [{ value: 'a', label: 'A' }], value: 'a', onValueChange: () => {} }\nconst view = <ListControls filter={{ ...choice, label: 'Group' }} sort={{ ...choice, label: 'Order' }} />`
   } else {
-    source = `import { Select, SelectTrigger, SelectValue, SelectContent, SelectGroup, SelectItem } from '~/widgets/primitives/select'\nconst view = <Select defaultValue="a" items={[{ value: 'a', label: 'A' }]}><SelectTrigger aria-label="Option"><SelectValue /></SelectTrigger><SelectContent><SelectGroup><SelectItem value="a">A</SelectItem></SelectGroup></SelectContent></Select>`
+    source = `import { Select, SelectTrigger, SelectValue, SelectContent, SelectGroup, SelectItem } from '~/widgets/primitives/select'\nconst view = <Select defaultValue="a" items={[{ value: 'a', label: 'A' }]}><SelectTrigger aria-label="Option" className="w-full min-w-max"><SelectValue /></SelectTrigger><SelectContent><SelectGroup><SelectItem value="a">A</SelectItem></SelectGroup></SelectContent></Select>`
   }
   await put(cwd, 'main.tsx', `import { createRoot } from 'react-dom/client'\nimport './app/theme.css'\n${source}\ncreateRoot(document.getElementById('root')!).render(view)\n`)
 }
@@ -144,7 +144,8 @@ async function upgradeAndRollback(cwd) {
 }
 
 try {
-  await fixture('select', current, 'select', false, release.devDependencies.typescript)
+  const select = await fixture('select', current, 'select', false, release.devDependencies.typescript)
+  await rejectBuild(select, 'main.tsx', (await read(select, 'main.tsx')).replace('w-full min-w-max', 'px-1'), /SelectTrigger.*layout classes/)
   const rollback = await fixture('list', previous, 'list-controls', false, '7.0.2')
   await upgradeAndRollback(rollback)
   for (const rsc of [false, true]) {
