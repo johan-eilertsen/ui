@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { IconArrowDown, IconArrowUpRight, IconBrandGithub, IconMoon, IconSun } from '@tabler/icons-react'
 import { Library } from '@/components/catalog/library'
+import { NoteSample } from '@/components/catalog/note-sample'
 import { SelectSample } from '@/components/catalog/select-sample'
 import { Specimen } from '@/components/catalog/specimen'
 import { TableSample } from '@/components/catalog/table-sample'
@@ -11,6 +12,14 @@ const links = [
   { id: 'list-controls', name: 'List controls', number: '01' },
   { id: 'select', name: 'Select', number: '02' },
   { id: 'table-controls', name: 'Table controls', number: '03' },
+  { id: 'note-review', name: 'Note review', number: '04' },
+] as const
+
+const noteItems = [
+  { item: 'button', label: 'Button' },
+  { item: 'input', label: 'Input' },
+  { item: 'dialog', label: 'Dialog' },
+  { item: 'csp-provider', label: 'CSP provider' },
 ] as const
 
 function Diagram() {
@@ -132,6 +141,24 @@ export function App() {
     onClick={() => column.toggleSorting()} />
 </th>`}>
                 <TableSample />
+              </Specimen>
+              <Specimen index="04" item="note-review" installItems={noteItems} title="Note review" summary="Find a workshop note, attach a text file and review both in a dialog." usage={`<CSPProvider>
+  <Input type="search" aria-label="Search notes" value={query}
+    onChange={(event) => setQuery(event.currentTarget.value)} />
+  <Input type="file" aria-label="Attach a text file" accept=".txt"
+    ref={fileField} onChange={attachFile} />
+  <Dialog open={open} onOpenChange={setOpen}>
+    <DialogTrigger render={<Button />}>Review note</DialogTrigger>
+    <DialogContent>
+      <DialogTitle>{note.title}</DialogTitle>
+      <DialogDescription>{note.text}</DialogDescription>
+      <DialogClose render={<Button variant="outline" />}>
+        Back to notes
+      </DialogClose>
+    </DialogContent>
+  </Dialog>
+</CSPProvider>`}>
+                <NoteSample />
               </Specimen>
             </div>
           </div>
