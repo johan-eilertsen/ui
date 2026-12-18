@@ -6,4 +6,5 @@
 - **Release snapshot** — the frozen set of registry items at a versioned address. The latest catalog can change without changing an earlier snapshot.
 - **List controls** — a filter and a sort order presented together. They do not own or transform the collection.
 - **Table controls** — a searchable choice filter and a column sort button. The consuming table owns row selection by filter, sort order and header semantics.
+- **CSP provider** — a wrapper that prevents Base UI from injecting style elements. The consuming application still owns its Content Security Policy.
 - **Theme** — local semantic token values applied to the same primitives. Paper and Ink are the catalog themes, not installation dependencies.

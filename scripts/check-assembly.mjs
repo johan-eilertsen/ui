@@ -79,16 +79,26 @@ async function ordinaryFile(path) {
 }
 
 const items = process.argv.slice(2)
-const known = new Set(['select', 'list-controls', 'table-controls'])
+const uiFile = (name) => [`src/components/ui/${name}.tsx`, { type: 'registry:ui' }]
+const known = new Map(['select', 'table-controls', 'button', 'input', 'dialog', 'csp-provider'].map((name) => [name, [uiFile(name)]]))
+known.set('list-controls', [
+  ['src/components/assembly/list-controls.tsx', { type: 'registry:component', target: '@components/assembly/list-controls.tsx' }],
+  uiFile('select'),
+])
+const license = ['docs/registry-license.md', { type: 'registry:file', target: '@ui/assembly-license.md' }]
 if (!items.length || items.some((item) => !known.has(item))) {
-  throw new Error('Choose installed Assembly items: select, list-controls or table-controls.')
+  throw new Error(`Choose installed Assembly items: ${[...known.keys()].join(', ')}.`)
 }
 
 const approved = new Set()
 for (const item of new Set(items)) {
   const snapshot = `.assembly/${release}/${item}.json`
   const payload = JSON.parse(await ordinaryFile(snapshot))
-  if (payload.name !== item || !Array.isArray(payload.files) || !payload.files.length) throw new Error(`Invalid frozen item: ${snapshot}`)
+  const expected = new Map([...known.get(item), license])
+  if (payload?.name !== item || !Array.isArray(payload.files) || payload.files.length !== expected.size || !payload.files.every((file) => {
+    const spec = expected.get(file?.path)
+    return spec && file.type === spec.type && file.target === spec.target && typeof file.content === 'string' && expected.delete(file.path)
+  })) throw new Error(`Invalid frozen item inventory: ${snapshot}`)
   for (const file of payload.files) {
     const local = installedPath(file)
     const actual = await ordinaryFile(local).catch(() => { throw new Error(`Assembly source missing: ${local} (${release}/${item})`) })

@@ -38,6 +38,50 @@
       ]
     },
     {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Base UI buttons with shared variants, icon sizes and native button semantics.",
+      "dependencies": ["@base-ui/react@1.9.0", "class-variance-authority@0.7.1"],
+      "files": [
+        { "path": "src/components/ui/button.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "The shadcn base-nova input for text, search and file selection.",
+      "dependencies": ["@base-ui/react@1.9.0"],
+      "files": [
+        { "path": "src/components/ui/input.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "A portalled Base UI dialog with caller-provided titles and close controls.",
+      "dependencies": ["@base-ui/react@1.9.0"],
+      "files": [
+        { "path": "src/components/ui/dialog.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
+      "name": "csp-provider",
+      "type": "registry:ui",
+      "title": "CSP provider",
+      "description": "Disable runtime style elements injected by Base UI under this provider.",
+      "dependencies": ["@base-ui/react@1.9.0"],
+      "files": [
+        { "path": "src/components/ui/csp-provider.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
       "name": "build-check",
       "type": "registry:item",
       "title": "Assembly build check",

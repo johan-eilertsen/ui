@@ -1,27 +1,36 @@
 # Assembly UI
 
-An interactive component catalog for React. Try [the catalog](https://ui.johaneilertsen.no/) or inspect the [registry index for v0.2.0](https://ui.johaneilertsen.no/r/v0.2.0/registry.json).
+An interactive component catalog for React. Try [the catalog](https://ui.johaneilertsen.no/) or inspect the [registry index for v0.3.0](https://ui.johaneilertsen.no/r/v0.3.0/registry.json).
 
 ## Install
 
 Use a React and TypeScript project initialized for shadcn **Base UI** (`base-nova`), Tabler icons and Tailwind 4. Keep the project's `cn` helper and semantic shadcn theme tokens. Set `save-exact=true` in the project's `.npmrc` before installing. Run the commands for the items you need:
 
 ```sh
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.2.0/select.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.2.0/list-controls.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.2.0/table-controls.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.3.0/select.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.3.0/list-controls.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.3.0/table-controls.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.3.0/button.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.3.0/input.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.3.0/dialog.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.3.0/csp-provider.json
 ```
 
 `list-controls` includes the same `select` source, so you do not need to install both. Its `filter` and `sort` props each take a label, literal-valued options, the current value, and a change handler. The component owns presentation; your application owns filtering, comparison, and list state. No catalog data or theme is installed.
 
 `table-controls` exports two controlled components. `SearchFilter` takes distinct nonempty string `items`, a `value`, an `onValueChange` handler, and localized `label`, `emptyText`, `triggerLabel` and `clearLabel` strings. The empty value (`''`) means no filter. `SortButton` takes a `label`, `direction` (`false`, `'asc'`, or `'desc'`), and `onClick`. Your table owns the sort cycle, row order, and `aria-sort` on the sorted column header. TanStack Table works with these controls but is not installed by the item.
 
+- `button` exports `Button` and `buttonVariants`. Use `variant="outline"` or `variant="ghost"` as alternatives to the default. Give an icon-only button a localized accessible name, and use `aria-pressed` for toggles.
+- `input` exports `Input` with native input props and an `HTMLInputElement` ref. Use `value` and `onChange` for controlled search. Leave a file input uncontrolled: pass `type="file"` and `accept=".txt"`, read `event.currentTarget.files`, and clear `ref.current.value` to `''` to let users pick the same file again. `accept` only guides the file picker; validate files before using them.
+- `dialog` exports `Dialog`, `DialogTrigger`, `DialogContent`, `DialogTitle`, `DialogDescription`, and `DialogClose`. Use `open` and `onOpenChange` for controlled state. `DialogContent` provides a portal and backdrop; Base UI manages focus and Escape. Render a visible `DialogTitle` and a `DialogClose` with localized text or an accessible label. No close button or text is added automatically. Use `render={<Button variant="outline" />}` on `DialogClose` for a styled button if you installed `button`.
+- `csp-provider` exports `CSPProvider`. Wrap the app using the components in `<CSPProvider>`. It always enables Base UI's `disableStyleElements`, including for portalled children. It does not generate a Content Security Policy or make arbitrary app code safe to run offline. Build and review your app's own resource policy: for one offline HTML file, hash the exact emitted script and stylesheet with SHA-256, disallow network connections, limit images to `data:` if needed, and verify the finished file without `unsafe-inline` or external resources.
+
 You can also add a versioned namespace to your existing `components.json`:
 
 ```json
 {
   "registries": {
-    "@assembly": "https://ui.johaneilertsen.no/r/v0.2.0/{name}.json"
+    "@assembly": "https://ui.johaneilertsen.no/r/v0.3.0/{name}.json"
   }
 }
 ```
@@ -33,17 +42,19 @@ Then run `npx shadcn@4.24.1 add @assembly/list-controls`. Review the diff before
 With the pinned namespace above, install the check and download the original payload for each Assembly item you use. For example:
 
 ```sh
-npx shadcn@4.24.1 add @assembly/table-controls @assembly/build-check
+npx shadcn@4.24.1 add @assembly/button @assembly/input @assembly/dialog @assembly/csp-provider @assembly/build-check
 npm ci --prefix scripts/assembly-check --strict-peer-deps
-mkdir -p .assembly/v0.2.0
-curl -fLsS https://ui.johaneilertsen.no/r/v0.2.0/table-controls.json \
-  -o .assembly/v0.2.0/table-controls.json
-node scripts/check-assembly.mjs table-controls
+mkdir -p .assembly/v0.3.0
+for item in button input dialog csp-provider; do
+  curl -fLsS "https://ui.johaneilertsen.no/r/v0.3.0/$item.json" \
+    -o ".assembly/v0.3.0/$item.json"
+done
+node scripts/check-assembly.mjs button input dialog csp-provider
 ```
 
-Run the two `npm ci` commands after a fresh checkout: one in the project, and the one above for the checker's separate TypeScript 6.0.3 parser. The parser does not replace the app's `tsc`. Prefix the project's `build` script with `node scripts/check-assembly.mjs table-controls && `, substituting the item names you actually installed. Use a single `tsconfig.json` `paths` target for each shadcn directory alias and keep your project's `rsc` setting. The check accounts for shadcn's import alias and `use client` rewrites. It needs no network at build time.
+Run the two `npm ci` commands after a fresh checkout: one in the project, and the one above for the checker's separate TypeScript 6.0.3 parser. The parser does not replace the app's `tsc`. Prefix the project's `build` script with `node scripts/check-assembly.mjs button input dialog csp-provider && `, listing every Assembly component item you installed. Use a single `tsconfig.json` `paths` target for each shadcn directory alias and keep your project's `rsc` setting. The check accounts for shadcn's import alias and `use client` rewrites. It needs no network at build time.
 
-The check compares files with the downloaded payload before scanning project-root and nested JS, TS and CSS sources. Only exact verified files are exempt. Native form fields, direct behavior-library imports, arbitrary Tailwind spacing, inline styling and non-token CSS spacing fail the build. On `SelectTrigger`, omit `className` or use only the literal `w-full` or `w-full min-w-max`. Pass props explicitly, without spreads. This checks direct JSX names, renamed named imports and JSX members such as `UI.SelectTrigger`; it does not trace custom wrappers. Do not target the `select-trigger` data slot in CSS. Set local theme token values instead. Commit the original payloads, check scripts and parser lock with the installed source, configuration and app lockfile. Never regenerate the reference payload from your installed files.
+The check verifies each item's file inventory and compares the installed files with the trusted downloaded payload before scanning project-root and nested JS, TS and CSS sources. Only exact verified files are exempt. Native form fields, direct behavior-library imports, arbitrary Tailwind spacing, inline styling and non-token CSS spacing fail the build. On `SelectTrigger`, omit `className` or use only the literal `w-full` or `w-full min-w-max`. Pass props explicitly, without spreads. This checks direct JSX names, renamed named imports and JSX members such as `UI.SelectTrigger`; it does not trace custom wrappers. Do not target the `select-trigger` data slot in CSS. Set local theme token values instead. Commit the original payloads, check scripts and parser lock with the installed source, configuration and app lockfile. Never regenerate the reference payload from your installed files.
 
 ## Develop and verify
 
@@ -59,14 +70,14 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-The catalog is a client-rendered single page with anchor navigation, local state, and synthetic data. Vite builds root-relative asset URLs for deployment at the domain root. The registry index is available at `/r/`. `npm run build` runs TypeScript, UI boundary and spacing checks, snapshot comparison, and an allowlist of publishable files and URL origins. It writes only the app, license notices and versioned registry files to `dist/`. `test:install` serves those files over loopback HTTP and exercises real shadcn installs, alias rewriting, both RSC modes, consumer builds that reject violations before bundling, and rollback. Browser tests cover pointer and keyboard use at desktop and touch widths. Set `PLAYWRIGHT_CHROME=1` to use a locally installed Chrome instead of Playwright Chromium.
+The catalog is a client-rendered single page with anchor navigation, local state, and synthetic data. Vite builds root-relative asset URLs for deployment at the domain root. The registry index is available at `/r/`. `npm run build` runs TypeScript, UI boundary and spacing checks, snapshot comparison, and an allowlist of publishable files and URL origins. It writes only the app, license notices and versioned registry files to `dist/`. `test:install` serves those files over loopback HTTP and exercises real shadcn installs, alias rewriting, both RSC modes, consumer builds that reject violations before bundling, and rollback. Browser tests cover pointer and keyboard use at desktop and touch widths, including file selection and focus return from the dialog. Set `PLAYWRIGHT_CHROME=1` to use a locally installed Chrome instead of Playwright Chromium.
 
 ## Releases and rollback
 
 `registry.json` is the authoring manifest and `releases/v<version>` contains distributable snapshots generated by `npm run registry:build`. Never revise a published snapshot in place. For a change, update the npm version and exact dependency pins as needed, generate and review a new snapshot, update these examples, and keep previous snapshots deployed. Verify the released consumer diff, installation, and browser tests after upgrades.
 
-Check local changes against the pinned version, not the newest release. For example, run `npx shadcn@4.24.1 add @assembly/list-controls --diff` with the versioned namespace above to inspect changes without writing files. To roll back, revert the upgrade as one change: restore the old namespace, source, build script, trusted payloads, package manifest and lockfiles, including files the upgrade removed; remove files it added. Run `npm ci` in the project and run the separate parser's `npm ci` only if the restored version uses it. Then build again. To reconstruct the release, use its earlier versioned URL in a clean consumer. For an upstream security advisory, verify the affected versions, review the minimum fixed dependency pins and the lockfile diff, run `npm audit` and the build, install, negative and browser checks, then create a new snapshot rather than changing an existing URL. Do not roll back to a known vulnerable dependency.
+Check local changes against the pinned version, not the newest release. For example, run `npx shadcn@4.24.1 add @assembly/list-controls --diff` with the versioned namespace above to inspect changes without writing files. To return from v0.3.0 to v0.2.0, revert the upgrade as one change: restore the v0.2.0 namespace, source, build check and command, trusted payloads, package manifest and lockfiles; remove the new items and their usage. Run `npm ci --strict-peer-deps` in the project and repeat the clean install for the restored parser if it is used. Then build and exercise the restored UI. To reconstruct an earlier release, use its versioned URL in a clean consumer. For an upstream security advisory, verify the affected versions, review the minimum fixed dependency pins and the lockfile diff, run `npm audit` and the build, install, negative and browser checks, then create a new snapshot rather than changing an existing URL. Do not roll back to a known vulnerable dependency.
 
 ## License
 
-[MIT](LICENSE). The registry Select and catalog primitives are derived from [shadcn/ui](https://ui.shadcn.com/) using its Base UI `base-nova` style. See the [upstream MIT notice](LICENSE.shadcn.md) and [distributed notices](docs/registry-license.md).
+[MIT](LICENSE). The registry Select, Button, Input and Dialog are derived from [shadcn/ui](https://ui.shadcn.com/) using its Base UI `base-nova` style. See the [upstream MIT notice](LICENSE.shadcn.md) and [distributed notices](docs/registry-license.md).
