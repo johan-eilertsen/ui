@@ -3,12 +3,14 @@ import { IconArrowDown, IconArrowUpRight, IconBrandGithub, IconMoon, IconSun } f
 import { Library } from '@/components/catalog/library'
 import { SelectSample } from '@/components/catalog/select-sample'
 import { Specimen } from '@/components/catalog/specimen'
+import { TableSample } from '@/components/catalog/table-sample'
 import { Button } from '@/components/ui/button'
 import { registry } from '@/lib/registry'
 
 const links = [
   { id: 'list-controls', name: 'List controls', number: '01' },
   { id: 'select', name: 'Select', number: '02' },
+  { id: 'table-controls', name: 'Table controls', number: '03' },
 ] as const
 
 function Diagram() {
@@ -118,6 +120,18 @@ export function App() {
   </SelectContent>
 </Select>`}>
                 <SelectSample />
+              </Specimen>
+              <Specimen index="03" item="table-controls" title="Table controls" summary="Find a material, then sort the stock by column." usage={`<SearchFilter items={materials} value={material}
+  onValueChange={setMaterial} label="Search materials"
+  emptyText="No matching materials." triggerLabel="All materials"
+  clearLabel="Clear material filter" />
+
+<th aria-sort={direction === 'asc' ? 'ascending' :
+               direction === 'desc' ? 'descending' : undefined}>
+  <SortButton label="Material" direction={direction}
+    onClick={() => column.toggleSorting()} />
+</th>`}>
+                <TableSample />
               </Specimen>
             </div>
           </div>

@@ -5,7 +5,7 @@ import { registry } from '@/lib/registry'
 
 type SpecimenProps = {
   index: string
-  item: 'list-controls' | 'select'
+  item: 'list-controls' | 'select' | 'table-controls'
   title: string
   summary: string
   usage: string

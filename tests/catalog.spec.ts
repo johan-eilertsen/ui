@@ -118,7 +118,7 @@ test('opens a deep link and keeps instructions available when clipboard fails', 
 test('resolves registry, license and home links from both catalog paths', async ({ page, request }) => {
   for (const path of ['/', '/r/']) {
     await page.goto(path)
-    for (const [section, item] of [['Select', 'select'], ['List controls', 'list-controls']] as const) {
+    for (const [section, item] of [['Select', 'select'], ['List controls', 'list-controls'], ['Table controls', 'table-controls']] as const) {
       const link = page.getByRole('region', { name: section, exact: true }).getByRole('link', { name: 'View registry source', includeHidden: true })
       const href = await link.evaluate((element: HTMLAnchorElement) => element.href)
       const response = await request.get(href)
@@ -132,4 +132,67 @@ test('resolves registry, license and home links from both catalog paths', async 
     const home = await page.getByRole('link', { name: 'Assembly UI home' }).evaluate((element: HTMLAnchorElement) => element.pathname)
     expect.soft(home, `${path} home`).toBe('/')
   }
+})
+
+test('searches table choices, clears by keyboard and cycles column sorting', async ({ page }) => {
+  const errors: Error[] = []
+  page.on('pageerror', (error) => errors.push(error))
+  await page.goto('./#table-controls')
+  const table = page.getByRole('table', { name: 'Workshop stock' })
+  const firstMaterial = table.locator('tbody tr').first().getByRole('cell').first()
+  const column = table.getByRole('columnheader', { name: 'Material' })
+  const order = column.getByRole('button', { name: 'Material' })
+  for (const [direction, aria, material] of [['asc', 'ascending', 'Bristol'], ['desc', 'descending', 'Vellum'], ['none', null, 'Linen']] as const) {
+    await order.click()
+    await expect(order).toHaveAttribute('data-direction', direction)
+    if (aria) await expect(column).toHaveAttribute('aria-sort', aria)
+    else await expect(column).not.toHaveAttribute('aria-sort')
+    await expect(firstMaterial).toHaveText(material)
+  }
+
+  const trigger = page.getByRole('combobox', { name: 'Search materials: All materials' })
+  await trigger.click()
+  const field = page.getByRole('combobox', { name: 'Search materials', exact: true })
+  await expect(field).toBeFocused()
+  await field.fill('unavailable')
+  await expect(page.getByText('No matching materials.', { exact: true })).toBeVisible()
+  await field.fill('cot')
+  await expect(page.getByRole('option')).toHaveCount(1)
+  await expect(page.getByRole('option', { name: 'Cotton' })).toBeVisible()
+  await field.press('Enter')
+  const selected = page.getByRole('combobox', { name: 'Search materials: Cotton' })
+  await expect(selected).toBeFocused()
+  await expect(firstMaterial).toHaveText('Cotton')
+  await expect(table.locator('tbody tr')).toHaveCount(1)
+  await selected.press('Enter')
+  await expect(page.getByRole('option', { name: 'Cotton' })).toHaveAttribute('aria-selected', 'true')
+  await field.press('Escape')
+  await expect(selected).toBeFocused()
+  await page.keyboard.press('Tab')
+  const clear = page.getByRole('button', { name: 'Clear material filter' })
+  await expect(clear).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(clear).toHaveCount(0)
+  await expect(trigger).toBeFocused()
+  await expect(table.locator('tbody tr')).toHaveCount(4)
+  expect(errors).toEqual([])
+})
+
+test('keeps table controls usable in ink and exposes the pinned install command at narrow widths', async ({ page, context }, info) => {
+  if (info.project.name === 'mobile') await page.setViewportSize({ width: 320, height: 740 })
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('./')
+  await page.getByRole('button', { name: 'Ink theme' }).click()
+  await page.getByRole('navigation').getByRole('link', { name: 'Table controls' }).click()
+  const section = page.getByRole('region', { name: 'Table controls' })
+  await section.getByRole('combobox', { name: 'Search materials: All materials' }).click()
+  const popup = page.getByRole('listbox').locator('..')
+  expect(await popup.evaluate((node) => getComputedStyle(node).backgroundColor)).toBe('rgb(32, 41, 54)')
+  await page.getByRole('option', { name: 'Linen' }).click()
+  await expect(section.getByRole('row', { name: 'Linen 18' })).toBeVisible()
+  await section.getByText('Install & code').click()
+  await section.getByRole('button', { name: 'Copy Table controls install command' }).click()
+  await expect(section.getByText('Command copied.')).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/r\/v0\.2\.0\/table-controls\.json$/)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width)
 })

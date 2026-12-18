@@ -182,6 +182,11 @@
 .library-head [role='status'] { letter-spacing: 0; }
 .library-row { min-inline-size: 0; padding-block: calc(var(--spacing) * 2.5); }
 .library-row:last-child { border-block-end: 0; padding-block-end: 0; }
+.stock-table { inline-size: 100%; border-collapse: collapse; font-size: .875rem; }
+.stock-table :is(th, td) { padding: calc(var(--spacing) * 2); text-align: start; }
+.stock-table th { background: var(--muted); }
+.stock-table td { border-block-end: 1px solid var(--border); }
+.stock-table :is(th, td):last-child { text-align: end; font-variant-numeric: tabular-nums; }
 .sample-icon { display: grid; place-items: center; flex: none; inline-size: calc(var(--spacing) * 9); block-size: calc(var(--spacing) * 9); border-radius: var(--radius); }
 .sample-icon[data-tone='clay'] { background: var(--sample-clay); color: var(--sample-clay-ink); }
 .sample-icon[data-tone='sky'] { background: var(--sample-sky); color: var(--sample-sky-ink); }
