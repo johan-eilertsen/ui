@@ -13,7 +13,7 @@
     "check:ui": "node scripts/check-ui.mjs",
     "registry:build": "shadcn build --output .registry-build",
     "registry:check": "node scripts/registry.mjs check",
-    "build": "npm run typecheck && npm run check:ui && npm run registry:build && npm run registry:check && vite build && node scripts/registry.mjs publish && node scripts/check-public.mjs",
+    "build": "npm run typecheck && npm run check:ui && npm run registry:build && npm run registry:check && vite build && node scripts/registry.mjs publish && node scripts/catalog-fonts.mjs && node scripts/check-public.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --test tests/*.test.mjs",
     "test:browser": "playwright test",
@@ -30,6 +30,11 @@
     "tailwind-merge": "3.7.3"
   },
   "devDependencies": {
+    "@fontsource-variable/newsreader": "5.3.1",
+    "@fontsource-variable/public-sans": "5.3.1",
+    "@fontsource-variable/source-sans-3": "5.3.2",
+    "@fontsource/fraunces": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.2",
     "@playwright/test": "1.66.0",
     "@tailwindcss/vite": "4.3.5",
     "@types/react": "19.3.3",

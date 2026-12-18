@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const mime = { html: 'text/html', js: 'text/javascript', css: 'text/css', txt: 'text/plain', json: 'application/json' }
-const output = /^(index\.html|r\/index\.html|LICENSE\.txt|assets\/index-[\w-]+\.(css|js)|r\/v\d+\.\d+\.\d+\/[a-z0-9]+(?:-[a-z0-9]+)*\.json)$/
+const output = /^(index\.html|r\/index\.html|(?:FONT-LICENSES|LICENSE)\.txt|assets\/index-[\w-]+\.(css|js)|r\/v\d+\.\d+\.\d+\/[a-z0-9]+(?:-[a-z0-9]+)*\.json)$/
 
 export async function servePages(port = 0, directory = 'dist') {
   const server = createServer(async (request, response) => {

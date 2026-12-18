@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { IconArrowDown, IconArrowUpRight, IconBrandGithub, IconMoon, IconSun } from '@tabler/icons-react'
+import { useEffect, useRef, useState } from 'react'
+import { IconArrowDown, IconArrowUpRight, IconBrandGithub } from '@tabler/icons-react'
 import { ComboboxSample } from '@/components/catalog/combobox-sample'
 import { Library } from '@/components/catalog/library'
 import { NoteSample } from '@/components/catalog/note-sample'
@@ -24,6 +24,15 @@ const noteItems = [
   { item: 'csp-provider', label: 'CSP provider' },
 ] as const
 
+const themes = [
+  { id: 'portfolio', label: 'Portefølje' },
+  { id: 'nordoy', label: 'Nordøy' },
+  { id: 'hysvaer', label: 'Hysvær' },
+  { id: 'ink', label: 'Ink' },
+] as const
+
+type Theme = typeof themes[number]['id']
+
 function Diagram() {
   return (
     <div className="hero-diagram" aria-hidden="true">
@@ -41,12 +50,21 @@ function Diagram() {
 }
 
 export function App() {
-  const [theme, setTheme] = useState<'paper' | 'ink'>('paper')
+  const [theme, setTheme] = useState<Theme>('portfolio')
   const [section, setSection] = useState(() => window.location.hash.slice(1) || 'list-controls')
+  const themeFrame = useRef(0)
 
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme
-  }, [theme])
+  function chooseTheme(next: Theme) {
+    const root = document.documentElement
+    if (root.dataset.theme === next) return
+    cancelAnimationFrame(themeFrame.current)
+    root.dataset.themeChanging = ''
+    root.dataset.theme = next
+    setTheme(next)
+    themeFrame.current = requestAnimationFrame(() => {
+      themeFrame.current = requestAnimationFrame(() => { delete root.dataset.themeChanging })
+    })
+  }
 
   useEffect(() => {
     const initialAnchor = window.location.hash.slice(1)
@@ -62,17 +80,20 @@ export function App() {
       <header className="site-header">
         <div className="page-axis site-header-inner">
           <a className="wordmark" href="/" aria-label="Assembly UI home">
-            <svg viewBox="0 0 30 30" width="30" height="30" fill="none" aria-hidden="true">
-              <rect width="30" height="30" rx="6" fill="currentColor" />
+            <svg className="wordmark-icon" viewBox="0 0 30 30" width="30" height="30" fill="none" aria-hidden="true">
               <path d="m7 12 8-4 8 4-8 4-8-4Zm0 4 8 4 8-4m-16 4 8 4 8-4" stroke="var(--primary-foreground)" strokeWidth="1.3" strokeLinejoin="round" />
             </svg>
             <span>Assembly<span className="wordmark-ui"> / UI</span></span>
           </a>
+          <div className="theme-choices" role="group" aria-label="Catalog theme">
+            {themes.map(({ id, label }) => (
+              <Button key={id} variant={theme === id ? 'default' : 'ghost'} aria-pressed={theme === id} onClick={() => chooseTheme(id)}>
+                {label}
+              </Button>
+            ))}
+          </div>
           <div className="header-actions">
             <span className="release-tag">v{registry.version}</span>
-            <Button variant="ghost" size="icon" aria-label="Ink theme" aria-pressed={theme === 'ink'} onClick={() => setTheme(theme === 'paper' ? 'ink' : 'paper')}>
-              {theme === 'paper' ? <IconMoon /> : <IconSun />}
-            </Button>
             <a className="repo-link" href="https://github.com/johan-eilertsen/ui" aria-label="Assembly UI on GitHub">
               <IconBrandGithub size={18} stroke={1.7} aria-hidden="true" /><span>GitHub</span>
             </a>
@@ -189,7 +210,7 @@ export function App() {
       <footer className="site-footer">
         <div className="page-axis site-footer-inner">
           <span>Assembly / UI</span>
-          <p>Built with <a href="https://ui.shadcn.com/">shadcn/ui</a> and <a href="https://base-ui.com/">Base UI</a>. <a href="/LICENSE.txt">MIT licensed.</a></p>
+          <p>Built with <a href="https://ui.shadcn.com/">shadcn/ui</a> and <a href="https://base-ui.com/">Base UI</a>. <a href="/LICENSE.txt">MIT license</a> · <a href="/FONT-LICENSES.txt">Font licenses</a></p>
         </div>
       </footer>
     </>

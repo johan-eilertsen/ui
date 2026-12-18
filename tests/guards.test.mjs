@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { assertCatalogFonts } from '../scripts/catalog-fonts.mjs'
 import { assertPublicText } from '../scripts/check-public.mjs'
 import { assertSnapshot } from '../scripts/registry.mjs'
 import { uiViolations } from '../scripts/check-ui.mjs'
@@ -76,4 +77,10 @@ test('permits the old origin only in frozen release artifacts', () => {
   const old = 'https://johan-eilertsen.github.io/ui/'
   assert.doesNotThrow(() => assertPublicText('r/v0.1.0/registry.json', old))
   for (const name of ['index.html', 'r/v0.1.1/registry.json', 'r/v0.1.0/other.json']) assert.throws(() => assertPublicText(name, old), /Unapproved URL/)
+})
+
+test('requires the approved embedded font inventory instead of arbitrary URLs', async () => {
+  for (const css of ['', '@font-face { src: url(/unknown.woff2); }', '@font-face { src: url(data:font/woff2;base64,AAAA); }']) {
+    await assert.rejects(assertCatalogFonts(css), /pinned catalog Latin WOFF2/)
+  }
 })
