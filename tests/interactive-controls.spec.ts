@@ -6,7 +6,7 @@ const themes = ['Portefølje', 'Nordøy', 'Hysvær', 'Ink'] as const
 test('lists each separately installable control with its pinned source', async ({ page, request }) => {
   await page.goto('./')
   for (const item of items) {
-    const path = `/r/v0.6.0/${item}.json`
+    const path = `/r/v0.6.1/${item}.json`
     await expect(page.getByRole('navigation', { name: 'CATALOG INDEX' }).locator(`a[href="#${item}"]`)).toBeVisible()
     const section = page.locator(`#${item}`)
     await section.getByText('Install & code').click()
