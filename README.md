@@ -1,20 +1,20 @@
 # Assembly UI
 
-An interactive component catalog for React. Try [the catalog](https://ui.johaneilertsen.no/) or inspect the [registry index for v0.6.0](https://ui.johaneilertsen.no/r/v0.6.0/registry.json).
+An interactive component catalog for React. Try [the catalog](https://ui.johaneilertsen.no/) or inspect the [registry index for v0.6.1](https://ui.johaneilertsen.no/r/v0.6.1/registry.json).
 
 ## Install
 
 Use a React and TypeScript project initialized for shadcn **Base UI** (`base-nova`), Tabler icons and Tailwind 4. Keep the project's `cn` helper and semantic shadcn theme tokens. Set `save-exact=true` in the project's `.npmrc` before installing. Run the commands for the items you need:
 
 ```sh
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.0/combobox.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.0/select.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.0/list-controls.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.0/table-controls.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.0/button.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.0/input.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.0/dialog.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.0/csp-provider.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.1/combobox.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.1/select.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.1/list-controls.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.1/table-controls.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.1/button.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.1/input.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.1/dialog.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.1/csp-provider.json
 ```
 
 `combobox` exports the Base UI root as `Combobox` and the styled parts below. Control the choice with `value`/`onValueChange` (`null` means no single selection), and control the text separately with `inputValue`/`onInputValueChange`. The second argument to `onInputValueChange` carries Base UI's `reason`; use it to distinguish typing (`input-change`) from selection (`item-press`) or pressing `ComboboxClear` (`clear-press`). For objects, use `itemToStringLabel` for the visible label and `itemToStringValue` for form submission. Pass `isItemEqualToValue` if equal items may have different object references. Strings can be used directly.
@@ -89,12 +89,36 @@ npx shadcn@4.24.1 add @assembly/popover @assembly/slider @assembly/tabs
 - `slider` exports `Slider`. Use a controlled array such as `[1.5]` with `onValueChange`, `min={1}`, `max={3}` and `step={0.25}`. Pass `aria-labelledby` for a visible label and `getAriaLabel` to name a thumb, or use `aria-label` for a single thumb without visible text. The accessible name and formatted value belong to the thumb, not the track. Use `disabled` to prevent changes. The app owns value and formatting decisions.
 - `tabs` exports `Tabs`, `TabsList`, `TabsTrigger` and `TabsContent`. Use matching values for each trigger and panel. Give the list an accessible name. Use `defaultValue` for local selection or `value`/`onValueChange` for app-owned state. `TabsList` uses the default pill style or `variant="line"`. By default arrows move focus without selecting; Enter or Space activates the focused tab. Put app state that must outlive the selected panel above the panel.
 
+### Theme control heights
+
+Set these optional custom properties in your theme or on a wrapper. No theme CSS is installed. Without the properties, the controls use the original Tailwind spacing scale.
+
+| Property | Controls | Fallback in `--spacing` units |
+| --- | --- | --- |
+| `--control-height-default` | Default SelectTrigger, Input and Button; `icon` Button | 8 |
+| `--control-height-sm` | Small SelectTrigger, Input and Button; `icon-sm` Button | 7 |
+| `--control-height-lg` | Large Button; `icon-lg` Button | 9 |
+| `--textarea-min-height` | Textarea minimum height | 16 |
+
+Use `size="sm"` on SelectTrigger and Button, and `controlSize="sm"` on Input. Input's native numeric `size` still goes to the input element. Button's `xs` and `icon-xs` keep their existing size. Icon buttons take the themed length for both dimensions. Textarea still grows with `rows` and can be resized vertically.
+
+```css
+.comfortable-form {
+  --control-height-default: 2.75rem;
+  --control-height-sm: 2.25rem;
+  --control-height-lg: 3rem;
+  --textarea-min-height: 7.5rem;
+}
+```
+
+The consumer's `cn` still merges standard utilities such as `h-auto` for a flexible-height button or link styled with `buttonVariants`, and `min-h-20` for a compact Textarea. Do not target component slots or internal classes to size controls.
+
 You can add a versioned namespace to your existing `components.json`:
 
 ```json
 {
   "registries": {
-    "@assembly": "https://ui.johaneilertsen.no/r/v0.6.0/{name}.json"
+    "@assembly": "https://ui.johaneilertsen.no/r/v0.6.1/{name}.json"
   }
 }
 ```
@@ -108,10 +132,10 @@ With the pinned namespace above, install the check and download the original pay
 ```sh
 npx shadcn@4.24.1 add @assembly/combobox @assembly/list-controls @assembly/build-check
 npm ci --prefix scripts/assembly-check --strict-peer-deps
-mkdir -p .assembly/v0.6.0
+mkdir -p .assembly/v0.6.1
 for item in combobox list-controls; do
-  curl -fLsS "https://ui.johaneilertsen.no/r/v0.6.0/$item.json" \
-    -o ".assembly/v0.6.0/$item.json"
+  curl -fLsS "https://ui.johaneilertsen.no/r/v0.6.1/$item.json" \
+    -o ".assembly/v0.6.1/$item.json"
 done
 node scripts/check-assembly.mjs combobox list-controls
 ```
@@ -143,7 +167,7 @@ The catalog is a client-rendered single page with anchor navigation, local state
 
 Check local changes against the pinned version, not the newest release. For example, run `npx shadcn@4.24.1 add @assembly/list-controls --diff` with the versioned namespace above to inspect changes without writing files.
 
-To upgrade from v0.5.0, save your working consumer in Git. Change the namespace to v0.6.0 and reinstall the pinned `build-check` and every Assembly item you use. Download the corresponding trusted v0.6.0 payloads and list every installed item in the build command. Re-run both clean installs, the consumer build and interaction checks. To roll back, restore the v0.5.0 namespace, item sources (including the shared license), check scripts and invocation, payloads, usage, manifest and lockfiles together. Remove items first installed during the upgrade, run both clean installs again, and build and exercise the restored UI.
+To upgrade from v0.6.0, save your working consumer in Git. Change the namespace to v0.6.1 and reinstall the pinned `build-check` and every Assembly item you use. Download the corresponding trusted v0.6.1 payloads and list every installed item in the build command. Re-run both clean installs, the consumer build and interaction checks. To roll back, restore the v0.6.0 namespace, item sources (including the shared license), check scripts and invocation, payloads, usage, manifest and lockfiles together. Remove items first installed during the upgrade, run both clean installs again, and build and exercise the restored UI.
 
 To reconstruct an earlier release, use its versioned URL in a clean consumer. For an upstream security advisory, verify the affected versions, review the minimum fixed dependency pins and the lockfile diff, run `npm audit` and the build, install, negative and browser checks, then create a new snapshot rather than changing an existing URL. Do not roll back to a known vulnerable dependency.
 
