@@ -15,6 +15,17 @@
       ]
     },
     {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "A composable Base UI choice field for typed values, independent search and custom popup placement.",
+      "dependencies": ["@base-ui/react@1.9.0", "@tabler/icons-react@3.57.0"],
+      "files": [
+        { "path": "src/components/ui/combobox.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
       "name": "list-controls",
       "type": "registry:component",
       "title": "List controls",

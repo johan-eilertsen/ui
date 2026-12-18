@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 export const ts = createRequire(new URL('./assembly-check/package.json', import.meta.url))('typescript')
 if (ts.version !== '6.0.3') throw new Error('Install the isolated parser: npm ci --prefix scripts/assembly-check --strict-peer-deps')
 
-const catalogPrimitives = new Set(['badge.tsx', 'button.tsx', 'csp-provider.tsx', 'dialog.tsx', 'input.tsx', 'select.tsx', 'table-controls.tsx'].map((file) => `src/components/ui/${file}`))
+const catalogPrimitives = new Set(['badge.tsx', 'button.tsx', 'combobox.tsx', 'csp-provider.tsx', 'dialog.tsx', 'input.tsx', 'select.tsx', 'table-controls.tsx'].map((file) => `src/components/ui/${file}`))
 const ignoredDirectories = new Set(['.git', '.next', '.registry-build', '.turbo', '.vite', 'coverage', 'dist', 'node_modules', 'out', 'playwright-report', 'test-results'])
 export const sourceFile = /\.(?:[cm]?[jt]s|[jt]sx|css)$/
 const nativeFields = /^(input|select|textarea|option|optgroup|datalist)$/

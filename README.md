@@ -1,20 +1,49 @@
 # Assembly UI
 
-An interactive component catalog for React. Try [the catalog](https://ui.johaneilertsen.no/) or inspect the [registry index for v0.3.0](https://ui.johaneilertsen.no/r/v0.3.0/registry.json).
+An interactive component catalog for React. Try [the catalog](https://ui.johaneilertsen.no/) or inspect the [registry index for v0.4.0](https://ui.johaneilertsen.no/r/v0.4.0/registry.json).
 
 ## Install
 
 Use a React and TypeScript project initialized for shadcn **Base UI** (`base-nova`), Tabler icons and Tailwind 4. Keep the project's `cn` helper and semantic shadcn theme tokens. Set `save-exact=true` in the project's `.npmrc` before installing. Run the commands for the items you need:
 
 ```sh
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.3.0/select.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.3.0/list-controls.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.3.0/table-controls.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.3.0/button.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.3.0/input.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.3.0/dialog.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.3.0/csp-provider.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.4.0/combobox.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.4.0/select.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.4.0/list-controls.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.4.0/table-controls.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.4.0/button.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.4.0/input.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.4.0/dialog.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.4.0/csp-provider.json
 ```
+
+`combobox` exports the Base UI root as `Combobox` and the styled parts below. Control the choice with `value`/`onValueChange` (`null` means no single selection), and control the text separately with `inputValue`/`onInputValueChange`. The second argument to `onInputValueChange` carries Base UI's `reason`; use it to distinguish typing (`input-change`) from selection (`item-press`) or pressing `ComboboxClear` (`clear-press`). For objects, use `itemToStringLabel` for the visible label and `itemToStringValue` for form submission. Pass `isItemEqualToValue` if equal items may have different object references. Strings can be used directly.
+
+```tsx
+<Combobox items={materials} value={material} onValueChange={setMaterial}
+  inputValue={query} onInputValueChange={(text) => setQuery(text)}
+  itemToStringLabel={(item) => item.name} itemToStringValue={(item) => item.code}
+  filter={(item, text) => item.name.toLowerCase().includes(text.toLowerCase())}
+  autoHighlight>
+  <ComboboxInputGroup>
+    <ComboboxInput aria-label="Stock material" ref={inputRef} />
+    <ComboboxClear aria-label="Clear material" />
+    <ComboboxTrigger aria-label="Show materials" />
+  </ComboboxInputGroup>
+  <ComboboxContent container={fullscreenRef} positionerProps={{ sideOffset: 4 }}>
+    <ComboboxEmpty>No matching materials.</ComboboxEmpty>
+    <ComboboxList<Material>>
+      {(item) => <ComboboxItem key={item.code} value={item} disabled={item.unavailable}>
+        {item.name}<ComboboxItemIndicator />
+      </ComboboxItem>}
+    </ComboboxList>
+  </ComboboxContent>
+</Combobox>
+```
+
+Omit `ComboboxClear` if you do not want a clear button. `ComboboxInput` accepts an `HTMLInputElement` ref. Provide localized accessible names for the input and icon-only actions. Pass `filter={null}` with an application-filtered `items` array (which may also be rendered as direct list children). Omit `container` for the default body portal, or pass the fullscreen element or its ref to keep the popup inside that element. `positionerProps` forwards Base UI placement options such as `anchor`, `side` and `collisionAvoidance`.
+
+`select` preserves the type of each value, including numbers. Give numeric choices a separate `label` in `items` and use `SelectValue` to display it. `SelectTrigger` uses its usual chevrons unless you supply a decorative `icon` (`null` omits it). `SelectContent` accepts `listProps` for the inner list and `positionerProps` for placement and collision handling. Existing top-level placement props take precedence when both are supplied. Alignment to the trigger still defaults to `true`; set `alignItemWithTrigger={false}` to position the popup on the chosen side instead.
 
 `list-controls` includes the same `select` source, so you do not need to install both. Its `filter` and `sort` props each take a label, literal-valued options, the current value, and a change handler. The component owns presentation; your application owns filtering, comparison, and list state. No catalog data or theme is installed.
 
@@ -30,7 +59,7 @@ You can also add a versioned namespace to your existing `components.json`:
 ```json
 {
   "registries": {
-    "@assembly": "https://ui.johaneilertsen.no/r/v0.3.0/{name}.json"
+    "@assembly": "https://ui.johaneilertsen.no/r/v0.4.0/{name}.json"
   }
 }
 ```
@@ -42,17 +71,17 @@ Then run `npx shadcn@4.24.1 add @assembly/list-controls`. Review the diff before
 With the pinned namespace above, install the check and download the original payload for each Assembly item you use. For example:
 
 ```sh
-npx shadcn@4.24.1 add @assembly/button @assembly/input @assembly/dialog @assembly/csp-provider @assembly/build-check
+npx shadcn@4.24.1 add @assembly/combobox @assembly/list-controls @assembly/build-check
 npm ci --prefix scripts/assembly-check --strict-peer-deps
-mkdir -p .assembly/v0.3.0
-for item in button input dialog csp-provider; do
-  curl -fLsS "https://ui.johaneilertsen.no/r/v0.3.0/$item.json" \
-    -o ".assembly/v0.3.0/$item.json"
+mkdir -p .assembly/v0.4.0
+for item in combobox list-controls; do
+  curl -fLsS "https://ui.johaneilertsen.no/r/v0.4.0/$item.json" \
+    -o ".assembly/v0.4.0/$item.json"
 done
-node scripts/check-assembly.mjs button input dialog csp-provider
+node scripts/check-assembly.mjs combobox list-controls
 ```
 
-Run the two `npm ci` commands after a fresh checkout: one in the project, and the one above for the checker's separate TypeScript 6.0.3 parser. The parser does not replace the app's `tsc`. Prefix the project's `build` script with `node scripts/check-assembly.mjs button input dialog csp-provider && `, listing every Assembly component item you installed. Use a single `tsconfig.json` `paths` target for each shadcn directory alias and keep your project's `rsc` setting. The check accounts for shadcn's import alias and `use client` rewrites. It needs no network at build time.
+Run the two `npm ci` commands after a fresh checkout: one in the project, and the one above for the checker's separate TypeScript 6.0.3 parser. The parser does not replace the app's `tsc`. Prefix the project's `build` script with `node scripts/check-assembly.mjs combobox list-controls && `, listing every Assembly component item you installed. Use a single `tsconfig.json` `paths` target for each shadcn directory alias and keep your project's `rsc` setting. The check accounts for shadcn's import alias and `use client` rewrites. It needs no network at build time.
 
 The check verifies each item's file inventory and compares the installed files with the trusted downloaded payload before scanning project-root and nested JS, TS and CSS sources. Only exact verified files are exempt. Native form fields, direct behavior-library imports, arbitrary Tailwind spacing, inline styling and non-token CSS spacing fail the build. On `SelectTrigger`, omit `className` or use only the literal `w-full` or `w-full min-w-max`. Pass props explicitly, without spreads. This checks direct JSX names, renamed named imports and JSX members such as `UI.SelectTrigger`; it does not trace custom wrappers. Do not target the `select-trigger` data slot in CSS. Set local theme token values instead. Commit the original payloads, check scripts and parser lock with the installed source, configuration and app lockfile. Never regenerate the reference payload from your installed files.
 
@@ -61,7 +90,8 @@ The check verifies each item's file inventory and compares the installed files w
 Use Node 26.13.0, as in `.node-version`, and npm.
 
 ```sh
-npm ci
+npm ci --strict-peer-deps
+npm ci --prefix scripts/assembly-check --strict-peer-deps
 npm run dev
 npm test
 npm run build
@@ -70,16 +100,16 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-The catalog is a client-rendered single page with anchor navigation, local state, and synthetic data. Vite builds root-relative asset URLs for deployment at the domain root. The registry index is available at `/r/`. `npm run build` runs TypeScript, UI boundary and spacing checks, snapshot comparison, and an allowlist of publishable files and URL origins. It writes only the app, license notices and versioned registry files to `dist/`. `test:install` serves those files over loopback HTTP and exercises real shadcn installs, alias rewriting, both RSC modes, consumer builds that reject violations before bundling, and rollback. Browser tests cover pointer and keyboard use at desktop and touch widths, including file selection and focus return from the dialog. Set `PLAYWRIGHT_CHROME=1` to use a locally installed Chrome instead of Playwright Chromium.
+The catalog is a client-rendered single page with anchor navigation, local state, and synthetic data. Vite builds root-relative asset URLs for deployment at the domain root. The registry index is available at `/r/`. `npm run build` runs TypeScript, UI boundary and spacing checks, snapshot comparison, and an allowlist of publishable files and URL origins. It writes only the app, license notices and versioned registry files to `dist/`. `test:install` serves those files over loopback HTTP and exercises real shadcn installs, alias rewriting, both RSC modes, consumer builds that reject violations before bundling, and rollback. Browser tests cover pointer and keyboard use at desktop and touch widths, including file selection and focus return from the dialog. Set `PLAYWRIGHT_CHROME=1` to use locally installed Chrome for `test:browser` and to also exercise the installed esbuild consumer in `test:install`.
 
 ## Releases and rollback
 
 `registry.json` is the authoring manifest and `releases/v<version>` contains distributable snapshots generated by `npm run registry:build`. Never revise a published snapshot in place. For a change, update the npm version and exact dependency pins as needed, generate and review a new snapshot, update these examples, and keep previous snapshots deployed. Verify the released consumer diff, installation, and browser tests after upgrades.
 
-Check local changes against the pinned version, not the newest release. For example, run `npx shadcn@4.24.1 add @assembly/list-controls --diff` with the versioned namespace above to inspect changes without writing files. To return from v0.3.0 to v0.2.0, revert the upgrade as one change: restore the v0.2.0 namespace, source, build check and command, trusted payloads, package manifest and lockfiles; remove the new items and their usage. Run `npm ci --strict-peer-deps` in the project and repeat the clean install for the restored parser if it is used. Then build and exercise the restored UI. To reconstruct an earlier release, use its versioned URL in a clean consumer. For an upstream security advisory, verify the affected versions, review the minimum fixed dependency pins and the lockfile diff, run `npm audit` and the build, install, negative and browser checks, then create a new snapshot rather than changing an existing URL. Do not roll back to a known vulnerable dependency.
+Check local changes against the pinned version, not the newest release. For example, run `npx shadcn@4.24.1 add @assembly/list-controls --diff` with the versioned namespace above to inspect changes without writing files. To return from v0.4.0 to v0.3.0, revert the upgrade as one change: restore the v0.3.0 namespace, Select source (including the copy supplied by `list-controls`), build check and command, trusted payloads, package manifest and lockfiles; remove Combobox and its usage. Run `npm ci --strict-peer-deps` in the project and repeat the clean install for the restored parser if it is used. Then build and exercise the restored UI. To reconstruct an earlier release, use its versioned URL in a clean consumer. For an upstream security advisory, verify the affected versions, review the minimum fixed dependency pins and the lockfile diff, run `npm audit` and the build, install, negative and browser checks, then create a new snapshot rather than changing an existing URL. Do not roll back to a known vulnerable dependency.
 
 For offline HTML, build into a clean output directory on both upgrade and rollback. Exclude previously generated HTML from Tailwind's source scan. Compute CSP hashes from the final script and stylesheet as embedded in the rebuilt HTML.
 
 ## License
 
-[MIT](LICENSE). The registry Select, Button, Input and Dialog are derived from [shadcn/ui](https://ui.shadcn.com/) using its Base UI `base-nova` style. See the [upstream MIT notice](LICENSE.shadcn.md) and [distributed notices](docs/registry-license.md).
+[MIT](LICENSE). The registry Combobox, Select, Button, Input and Dialog are derived from [shadcn/ui](https://ui.shadcn.com/) using its Base UI `base-nova` style. See the [upstream MIT notice](LICENSE.shadcn.md) and [distributed notices](docs/registry-license.md).

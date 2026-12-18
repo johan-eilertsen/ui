@@ -31,9 +31,11 @@ function SelectTrigger({
   className,
   size = "default",
   children,
+  icon = <IconSelector />,
   ...props
 }: SelectPrimitive.Trigger.Props & {
   size?: "sm" | "default"
+  icon?: React.ReactNode
 }) {
   return (
     <SelectPrimitive.Trigger
@@ -46,9 +48,11 @@ function SelectTrigger({
       {...props}
     >
       {children}
-      <SelectPrimitive.Icon className="pointer-events-none text-muted-foreground">
-        <IconSelector />
-      </SelectPrimitive.Icon>
+      {icon != null && (
+        <SelectPrimitive.Icon aria-hidden="true" className="pointer-events-none text-muted-foreground">
+          {icon}
+        </SelectPrimitive.Icon>
+      )}
     </SelectPrimitive.Trigger>
   )
 }
@@ -56,35 +60,45 @@ function SelectTrigger({
 function SelectContent({
   className,
   children,
-  side = "bottom",
-  sideOffset = 4,
-  align = "center",
-  alignOffset = 0,
-  alignItemWithTrigger = true,
+  side,
+  sideOffset,
+  align,
+  alignOffset,
+  alignItemWithTrigger,
+  positionerProps,
+  listProps,
   ...props
 }: SelectPrimitive.Popup.Props &
   Pick<
     SelectPrimitive.Positioner.Props,
     "align" | "alignOffset" | "side" | "sideOffset" | "alignItemWithTrigger"
-  >) {
+  > & {
+    positionerProps?: Omit<SelectPrimitive.Positioner.Props, "children">
+    listProps?: Omit<SelectPrimitive.List.Props, "children">
+  }) {
+  const { className: positionerClassName, ...positioner } = positionerProps ?? {}
+  const alignTrigger = alignItemWithTrigger ?? positioner.alignItemWithTrigger ?? true
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Positioner
-        side={side}
-        sideOffset={sideOffset}
-        align={align}
-        alignOffset={alignOffset}
-        alignItemWithTrigger={alignItemWithTrigger}
-        className="isolate z-50"
+        {...positioner}
+        side={side ?? positioner.side ?? "bottom"}
+        sideOffset={sideOffset ?? positioner.sideOffset ?? 4}
+        align={align ?? positioner.align ?? "center"}
+        alignOffset={alignOffset ?? positioner.alignOffset ?? 0}
+        alignItemWithTrigger={alignTrigger}
+        className={typeof positionerClassName === "function"
+          ? (state) => cn("isolate z-50", positionerClassName(state))
+          : cn("isolate z-50", positionerClassName)}
       >
         <SelectPrimitive.Popup
           data-slot="select-content"
-          data-align-trigger={alignItemWithTrigger}
+          data-align-trigger={alignTrigger}
           className={cn("relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
           {...props}
         >
           <SelectScrollUpButton />
-          <SelectPrimitive.List>{children}</SelectPrimitive.List>
+          <SelectPrimitive.List {...listProps}>{children}</SelectPrimitive.List>
           <SelectScrollDownButton />
         </SelectPrimitive.Popup>
       </SelectPrimitive.Positioner>
