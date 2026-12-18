@@ -8,7 +8,7 @@ if (ts.version !== '6.0.3') throw new Error('Install the isolated parser: npm ci
 
 const catalogPrimitives = new Set([
   'alert', 'alert-dialog', 'badge', 'button', 'card', 'combobox', 'csp-provider', 'dialog',
-  'input', 'label', 'menu', 'select', 'sheet', 'skeleton', 'table-controls', 'textarea',
+  'input', 'label', 'menu', 'popover', 'select', 'sheet', 'skeleton', 'slider', 'table-controls', 'tabs', 'textarea',
 ].map((name) => `src/components/ui/${name}.tsx`))
 const ignoredDirectories = new Set(['.git', '.next', '.registry-build', '.turbo', '.vite', 'coverage', 'dist', 'node_modules', 'out', 'playwright-report', 'test-results'])
 export const sourceFile = /\.(?:[cm]?[jt]s|[jt]sx|css)$/

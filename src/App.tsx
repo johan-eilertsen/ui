@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { IconArrowDown, IconArrowUpRight, IconBrandGithub } from '@tabler/icons-react'
 import { ComboboxSample } from '@/components/catalog/combobox-sample'
+import { PopoverSample, SliderSample, TabsSample } from '@/components/catalog/control-samples'
 import { Library } from '@/components/catalog/library'
 import { NoteSample } from '@/components/catalog/note-sample'
 import { SelectSample } from '@/components/catalog/select-sample'
@@ -21,6 +22,9 @@ const links = [
   { id: 'writing-fields', name: 'Label & Textarea', number: '08' },
   { id: 'proof-actions', name: 'Menu & Alert dialog', number: '09' },
   { id: 'sheet', name: 'Sheet', number: '10' },
+  { id: 'popover', name: 'Popover', number: '11' },
+  { id: 'slider', name: 'Slider', number: '12' },
+  { id: 'tabs', name: 'Tabs', number: '13' },
 ] as const
 
 const noteItems = [
@@ -279,6 +283,31 @@ export function App() {
   </SheetContent>
 </Sheet>`}>
                 <SheetSample />
+              </Specimen>
+              <Specimen index="11" item="popover" title="Popover" summary="Keep a short note beside the control that opens it, without blocking the page." usage={`<Popover open={open} onOpenChange={setOpen}>
+  <PopoverTrigger render={<Button />}>Paper details</PopoverTrigger>
+  <PopoverContent aria-label="Cotton proof stock"
+    positionerProps={{ side: 'bottom', align: 'start' }}>
+    A warm white sheet for checking ink density.
+  </PopoverContent>
+</Popover>`}>
+                <PopoverSample />
+              </Specimen>
+              <Specimen index="12" item="slider" title="Slider" summary="Set proof magnification in quarter steps using keys, a pointer or touch." usage={`<span id="proof-scale">Proof scale</span>
+<Slider min={1} max={3} step={0.25}
+  value={scale} onValueChange={setScale}
+  aria-labelledby="proof-scale" getAriaLabel={() => 'Proof scale'} />`}>
+                <SliderSample />
+              </Specimen>
+              <Specimen index="13" item="tabs" title="Tabs" summary="Browse related panels. Arrow keys move focus; Enter or Space selects a panel." usage={`<Tabs defaultValue="matte">
+  <TabsList variant="line" aria-label="Proof finish">
+    <TabsTrigger value="matte">Matte finish</TabsTrigger>
+    <TabsTrigger value="satin">Satin finish</TabsTrigger>
+  </TabsList>
+  <TabsContent value="matte">Less reflection.</TabsContent>
+  <TabsContent value="satin">A slight sheen.</TabsContent>
+</Tabs>`}>
+                <TabsSample />
               </Specimen>
             </div>
           </div>

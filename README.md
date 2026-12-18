@@ -1,20 +1,20 @@
 # Assembly UI
 
-An interactive component catalog for React. Try [the catalog](https://ui.johaneilertsen.no/) or inspect the [registry index for v0.5.0](https://ui.johaneilertsen.no/r/v0.5.0/registry.json).
+An interactive component catalog for React. Try [the catalog](https://ui.johaneilertsen.no/) or inspect the [registry index for v0.6.0](https://ui.johaneilertsen.no/r/v0.6.0/registry.json).
 
 ## Install
 
 Use a React and TypeScript project initialized for shadcn **Base UI** (`base-nova`), Tabler icons and Tailwind 4. Keep the project's `cn` helper and semantic shadcn theme tokens. Set `save-exact=true` in the project's `.npmrc` before installing. Run the commands for the items you need:
 
 ```sh
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.5.0/combobox.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.5.0/select.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.5.0/list-controls.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.5.0/table-controls.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.5.0/button.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.5.0/input.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.5.0/dialog.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.5.0/csp-provider.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.0/combobox.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.0/select.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.0/list-controls.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.0/table-controls.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.0/button.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.0/input.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.0/dialog.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.0/csp-provider.json
 ```
 
 `combobox` exports the Base UI root as `Combobox` and the styled parts below. Control the choice with `value`/`onValueChange` (`null` means no single selection), and control the text separately with `inputValue`/`onInputValueChange`. The second argument to `onInputValueChange` carries Base UI's `reason`; use it to distinguish typing (`input-change`) from selection (`item-press`) or pressing `ComboboxClear` (`clear-press`). For objects, use `itemToStringLabel` for the visible label and `itemToStringValue` for form submission. Pass `isItemEqualToValue` if equal items may have different object references. Strings can be used directly.
@@ -77,12 +77,24 @@ npx shadcn@4.24.1 add @assembly/alert-dialog @assembly/menu @assembly/sheet @ass
 
 All items reuse your existing React and `cn` setup and Tailwind's semantic shadcn colors. For Alert success and warning, optionally set `--alert-success-background` / `--alert-success-foreground` and `--alert-warning-background` / `--alert-warning-foreground` in your own theme or a local wrapper. Otherwise they use the accent and secondary pairs. For a local overlay theme, place the tokens where the body portal inherits them. Verify contrast in each theme; no theme or icon data is installed by these nine items. Use Tabler for any icons you supply and hide decorative icons from assistive technology.
 
-You can also add a versioned namespace to your existing `components.json`:
+### Interactive controls
+
+After configuring the pinned namespace below, install each item you need. Each depends only on the pinned `@base-ui/react@1.9.0` in addition to the common setup.
+
+```sh
+npx shadcn@4.24.1 add @assembly/popover @assembly/slider @assembly/tabs
+```
+
+- `popover` exports `Popover`, `PopoverTrigger` and `PopoverContent`. The root is non-modal by default. Use `open`/`onOpenChange` to control it, or omit them for local state. Use `PopoverTrigger render={<Button />}` with a separately installed button, or use the default button trigger. Name the popup with `aria-labelledby` or `aria-label`. Escape closes it and returns focus to the trigger; an outside click can still activate the clicked control. `positionerProps` forwards placement such as `side`, `align`, `sideOffset`, `anchor` and `collisionAvoidance`. The popup is portalled to the body unless you pass a `container` (or its ref). Set semantic colors and the optional `--popover-duration` and `--popover-easing` tokens where the portal can inherit them. The default transition animates opacity and transform around the anchor-derived origin and is disabled for reduced motion, without catalog CSS.
+- `slider` exports `Slider`. Use a controlled array such as `[1.5]` with `onValueChange`, `min={1}`, `max={3}` and `step={0.25}`. Pass `aria-labelledby` for a visible label and `getAriaLabel` to name a thumb, or use `aria-label` for a single thumb without visible text. The accessible name and formatted value belong to the thumb, not the track. Use `disabled` to prevent changes. The app owns value and formatting decisions.
+- `tabs` exports `Tabs`, `TabsList`, `TabsTrigger` and `TabsContent`. Use matching values for each trigger and panel. Give the list an accessible name. Use `defaultValue` for local selection or `value`/`onValueChange` for app-owned state. `TabsList` uses the default pill style or `variant="line"`. By default arrows move focus without selecting; Enter or Space activates the focused tab. Put app state that must outlive the selected panel above the panel.
+
+You can add a versioned namespace to your existing `components.json`:
 
 ```json
 {
   "registries": {
-    "@assembly": "https://ui.johaneilertsen.no/r/v0.5.0/{name}.json"
+    "@assembly": "https://ui.johaneilertsen.no/r/v0.6.0/{name}.json"
   }
 }
 ```
@@ -96,10 +108,10 @@ With the pinned namespace above, install the check and download the original pay
 ```sh
 npx shadcn@4.24.1 add @assembly/combobox @assembly/list-controls @assembly/build-check
 npm ci --prefix scripts/assembly-check --strict-peer-deps
-mkdir -p .assembly/v0.5.0
+mkdir -p .assembly/v0.6.0
 for item in combobox list-controls; do
-  curl -fLsS "https://ui.johaneilertsen.no/r/v0.5.0/$item.json" \
-    -o ".assembly/v0.5.0/$item.json"
+  curl -fLsS "https://ui.johaneilertsen.no/r/v0.6.0/$item.json" \
+    -o ".assembly/v0.6.0/$item.json"
 done
 node scripts/check-assembly.mjs combobox list-controls
 ```
@@ -123,7 +135,7 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-The catalog is a client-rendered single page with anchor navigation, local state, and synthetic data. Its [themes](DESIGN.md) apply only to the catalog. Vite builds root-relative asset URLs for deployment at the domain root. The registry index is available at `/r/`. `npm run build` runs TypeScript, UI boundary and spacing checks, snapshot comparison, and an allowlist of publishable files and URL origins. It writes only the app, license notices and versioned registry files to `dist/`. The catalog embeds its Latin WOFF2 fonts in the stylesheet and publishes the pinned packages' OFL 1.1 notices at `/FONT-LICENSES.txt`; neither is included in the registry. `test:install` serves the build over loopback HTTP and exercises real shadcn installs, alias rewriting, both RSC modes, consumer builds that reject violations before bundling, and rollback. Browser tests cover pointer and keyboard use at desktop and touch widths, including theme switching, file selection and focus return from the dialog. Set `PLAYWRIGHT_CHROME=1` to use locally installed Chrome for `test:browser` and to also exercise the installed esbuild consumer in `test:install`.
+The catalog is a client-rendered single page with anchor navigation, local state, and synthetic data. Its [themes](DESIGN.md) apply only to the catalog. Vite builds root-relative asset URLs for deployment at the domain root. The registry index is available at `/r/`. `npm run build` runs TypeScript, UI boundary and spacing checks, snapshot comparison, and an allowlist of publishable files and URL origins. It writes only the app, license notices and versioned registry files to `dist/`. The catalog embeds its Latin WOFF2 fonts in the stylesheet and publishes the pinned packages' OFL 1.1 notices at `/FONT-LICENSES.txt`; neither is included in the registry. `test:install` serves the build over loopback HTTP and exercises real shadcn installs, alias rewriting, both RSC modes, consumer builds that reject violations before bundling, and rollback. Browser tests cover pointer, keyboard and touch interactions, including anchored popover focus, reduced motion, quarter-step slider values and manual tab selection. Set `PLAYWRIGHT_CHROME=1` to use locally installed Chrome for `test:browser` and to also exercise the installed esbuild consumer in `test:install`.
 
 ## Releases and rollback
 
@@ -131,7 +143,7 @@ The catalog is a client-rendered single page with anchor navigation, local state
 
 Check local changes against the pinned version, not the newest release. For example, run `npx shadcn@4.24.1 add @assembly/list-controls --diff` with the versioned namespace above to inspect changes without writing files.
 
-To upgrade from v0.4.0, save your working consumer in Git. Change the namespace to v0.5.0 and reinstall the pinned `build-check` and every Assembly item you use. Download the corresponding trusted v0.5.0 payloads and list every installed item in the build command. Re-run both clean installs, the consumer build and interaction checks. To roll back, restore the v0.4.0 namespace, item sources (including the shared license), check scripts and invocation, payloads, usage, manifest and lockfiles together. Remove items first installed during the upgrade, run both clean installs again, and build and exercise the restored UI.
+To upgrade from v0.5.0, save your working consumer in Git. Change the namespace to v0.6.0 and reinstall the pinned `build-check` and every Assembly item you use. Download the corresponding trusted v0.6.0 payloads and list every installed item in the build command. Re-run both clean installs, the consumer build and interaction checks. To roll back, restore the v0.5.0 namespace, item sources (including the shared license), check scripts and invocation, payloads, usage, manifest and lockfiles together. Remove items first installed during the upgrade, run both clean installs again, and build and exercise the restored UI.
 
 To reconstruct an earlier release, use its versioned URL in a clean consumer. For an upstream security advisory, verify the affected versions, review the minimum fixed dependency pins and the lockfile diff, run `npm audit` and the build, install, negative and browser checks, then create a new snapshot rather than changing an existing URL. Do not roll back to a known vulnerable dependency.
 

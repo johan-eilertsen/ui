@@ -82,7 +82,7 @@ const items = process.argv.slice(2)
 const uiFile = (name) => [`src/components/ui/${name}.tsx`, { type: 'registry:ui' }]
 const known = new Map([
   'select', 'combobox', 'table-controls', 'button', 'input', 'dialog', 'csp-provider',
-  'alert', 'card', 'badge', 'label', 'textarea', 'alert-dialog', 'menu', 'sheet', 'skeleton',
+  'alert', 'card', 'badge', 'label', 'textarea', 'alert-dialog', 'menu', 'sheet', 'skeleton', 'popover', 'slider', 'tabs',
 ].map((name) => [name, [uiFile(name)]]))
 known.set('list-controls', [
   ['src/components/assembly/list-controls.tsx', { type: 'registry:component', target: '@components/assembly/list-controls.tsx' }],

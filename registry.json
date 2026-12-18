@@ -188,6 +188,39 @@
       ]
     },
     {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "An anchored, non-modal information surface with optional local motion and placement.",
+      "dependencies": ["@base-ui/react@1.9.0"],
+      "files": [
+        { "path": "src/components/ui/popover.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "A stepped range control with keyboard, pointer and touch input and named thumbs.",
+      "dependencies": ["@base-ui/react@1.9.0"],
+      "files": [
+        { "path": "src/components/ui/slider.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "title": "Tabs",
+      "description": "Manually activated tabs with default and line styles and consumer-owned selection.",
+      "dependencies": ["@base-ui/react@1.9.0"],
+      "files": [
+        { "path": "src/components/ui/tabs.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
       "name": "build-check",
       "type": "registry:item",
       "title": "Assembly build check",

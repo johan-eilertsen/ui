@@ -14,3 +14,6 @@
 - **Card inset** — a distinct surface inside card content, with a sharp corner or a radius following the card.
 - **Sheet** — a modal panel anchored to the top edge that scrolls on short screens.
 - **Skeleton** — a visual loading placeholder; any announcement belongs to the surrounding UI.
+- **Popover** — a non-modal information surface anchored to its trigger.
+- **Slider** — a bounded number field with one thumb per value and support for keyboard, pointer and touch input.
+- **Tabs** — a named group of choices and their associated panels. Selection and focus are separate by default.
