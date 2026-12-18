@@ -15,7 +15,16 @@ const baseline = 'v0.2.0'
 const choicesBaseline = 'v0.3.0'
 const primitives = ['button', 'input', 'dialog', 'csp-provider']
 const typedItems = ['combobox', 'select', 'list-controls']
-const itemsFor = (item) => item === 'note-review' ? ['table-controls', ...primitives] : item === 'typed-choices' ? typedItems : [item]
+const standardBaseline = 'v0.4.0'
+const standardItems = ['alert', 'card', 'badge', 'label', 'textarea', 'alert-dialog', 'menu', 'sheet', 'skeleton']
+const standardClients = new Set(['badge', 'alert-dialog', 'menu', 'sheet'])
+const itemGroups = new Map([
+  ['note-review', ['table-controls', ...primitives]],
+  ['typed-choices', typedItems],
+  ['standard-set', ['button', ...standardItems]],
+  ['standard-upgrade', [...typedItems, 'button', ...standardItems]],
+])
+const itemsFor = (item) => itemGroups.get(item) ?? [item]
 const usesTable = (item) => itemsFor(item).includes('table-controls')
 const cli = resolve('node_modules/shadcn/dist/index.js')
 const root = await mkdtemp(join(tmpdir(), 'assembly-install-'))
@@ -26,6 +35,18 @@ const tablePath = 'app/widgets/primitives/table-controls.tsx'
 const licensePath = 'app/widgets/primitives/assembly-license.md'
 const notePath = 'app/features/notes/sample.tsx'
 const choicesPath = 'app/features/stock/choices.tsx'
+const standardPath = 'app/features/standard/samples.tsx'
+const standalones = {
+  alert: ['Alert, AlertDescription', '<Alert role="status"><AlertDescription>Stock available</AlertDescription></Alert>'],
+  card: ['Card, CardHeader, CardTitle, CardDescription, CardContent, CardInset', '<Card><CardHeader><CardTitle as="h1">Stock</CardTitle><CardDescription>Paper</CardDescription></CardHeader><CardContent><CardTitle as="h2">Details</CardTitle><CardInset shape="sharp"><CardTitle as="h3">Weight</CardTitle></CardInset></CardContent></Card>'],
+  badge: ['Badge', '<Badge variant="outline" render={<a href="#stock" />}>Stock</Badge>'],
+  label: ['Label', '<Label htmlFor="note">Note</Label>'],
+  textarea: ['Textarea', '<Textarea id="note" name="note" defaultValue="Paper" rows={3} required />'],
+  'alert-dialog': ['AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogTitle, AlertDialogDescription, AlertDialogCancel, AlertDialogAction', '<AlertDialog><AlertDialogTrigger>Delete</AlertDialogTrigger><AlertDialogContent><AlertDialogTitle>Delete stock?</AlertDialogTitle><AlertDialogDescription>Remove it from the list.</AlertDialogDescription><AlertDialogCancel>Keep</AlertDialogCancel><AlertDialogAction>Delete</AlertDialogAction></AlertDialogContent></AlertDialog>'],
+  menu: ['Menu, MenuTrigger, MenuContent, MenuItem', '<Menu><MenuTrigger>Options</MenuTrigger><MenuContent><MenuItem onClick={() => {}}>Pin</MenuItem><MenuItem href="#stock" render={<a />}>Stock</MenuItem></MenuContent></Menu>'],
+  sheet: ['Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle, SheetClose', '<Sheet><SheetTrigger>Open</SheetTrigger><SheetContent side="top"><SheetHeader><SheetTitle>Stock</SheetTitle><SheetClose aria-label="Close">×</SheetClose></SheetHeader></SheetContent></Sheet>'],
+  skeleton: ['Skeleton', '<Skeleton className="h-4 w-1/2" />'],
+}
 const primitivePath = (name) => `app/widgets/primitives/${name}.tsx`
 const payloadPath = (version, item) => `.assembly/${version}/${item}.json`
 const checkerPaths = [
@@ -99,6 +120,17 @@ async function app(cwd, item) {
       await put(cwd, notePath, notes.replaceAll('@/components/ui/', '~/widgets/primitives/'))
       source = `import { TableSample } from '~/features/stock/sample'\nimport { NoteSample } from '~/features/notes/sample'\nimport { CSPProvider } from '~/widgets/primitives/csp-provider'\nconst view = <CSPProvider><TableSample /><NoteSample /></CSPProvider>`
     }
+  } else if (item === 'standard-set' || item === 'standard-upgrade') {
+    const sample = await readFile('src/components/catalog/standard-samples.tsx', 'utf8')
+    await put(cwd, standardPath, sample.replaceAll('@/components/ui/', '~/widgets/primitives/'))
+    const samples = '<AlertSample /><CardSample /><WritingSample /><ActionsSample /><SheetSample />'
+    source = `import { AlertSample, CardSample, WritingSample, ActionsSample, SheetSample } from '~/features/standard/samples'\n`
+    if (item === 'standard-upgrade') {
+      source += `import { TypedChoicesFixture } from '~/features/stock/choices'\nconst view = <>${samples}<TypedChoicesFixture /></>`
+    } else source += `const view = <>${samples}</>`
+  } else if (Object.hasOwn(standalones, item)) {
+    const [names, view] = standalones[item]
+    source = `import { ${names} } from '~/widgets/primitives/${item}'\nconst view = ${view}`
   } else if (item === 'typed-choices') {
     const sample = await readFile('tests/typed-choices-fixture.tsx', 'utf8')
     await put(cwd, choicesPath, sample.replaceAll('@/components/ui/', '~/widgets/primitives/').replace('@/components/assembly/', '~/widgets/assembly/'))
@@ -120,10 +152,12 @@ async function fixture(name, version, item, rsc, typescript, esbuild = false) {
     ...(esbuild ? [] : ['vite', '@vitejs/plugin-react', '@tailwindcss/vite']),
   ].map((dependency) => [dependency, release.devDependencies[dependency]]))
   if (esbuild) Object.assign(devDependencies, { esbuild: '0.28.2', '@tailwindcss/cli': release.devDependencies.tailwindcss })
+  const appDependencies = { react, 'react-dom': reactDom, clsx, 'tailwind-merge': tailwindMerge }
+  if (item === 'standard-set') appDependencies['@tabler/icons-react'] = release.dependencies['@tabler/icons-react']
   await put(cwd, 'package.json', {
     name: `assembly-install-${name}`, type: 'module', private: true,
     scripts: esbuild ? { bundle: `esbuild main.tsx --bundle --minify --outfile=dist/assets/index-choices.js && tailwindcss -i app/theme.css -o dist/assets/index-choices.css --minify && node -e "require('node:fs').copyFileSync('index.html','dist/index.html')"` } : {},
-    dependencies: { react, 'react-dom': reactDom, clsx, 'tailwind-merge': tailwindMerge },
+    dependencies: appDependencies,
     devDependencies: { ...devDependencies, typescript },
   })
   await put(cwd, '.npmrc', 'save-exact=true\n')
@@ -131,7 +165,7 @@ async function fixture(name, version, item, rsc, typescript, esbuild = false) {
     compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'Bundler', jsx: 'react-jsx', strict: true, paths: { '~/*': ['./app/*'] }, types: esbuild ? [] : ['vite/client'], skipLibCheck: true, noEmit: true }, include: ['main.tsx', 'app'],
   })
   await put(cwd, 'app/shared/cn.ts', `import { clsx, type ClassValue } from 'clsx'\nimport { twMerge } from 'tailwind-merge'\nexport const cn = (...values: ClassValue[]) => twMerge(clsx(values))\n`)
-  await put(cwd, 'app/theme.css', `@import 'tailwindcss';\n@import 'tw-animate-css';\n@import 'shadcn/tailwind.css';\n@theme static { --color-background: #faf6ef; --color-popover: #f9f5ec; --color-foreground: #242424; --color-popover-foreground: #242424; --color-accent: #ececf5; --color-accent-foreground: #222; --color-input: #777; --color-border: #999; --color-ring: #246; --color-muted-foreground: #555; --color-muted: #efebe0; --color-destructive: #a22; }\nbody { padding: calc(var(--spacing) * 3); }\n`)
+  await put(cwd, 'app/theme.css', `@import 'tailwindcss';\n@import 'tw-animate-css';\n@import 'shadcn/tailwind.css';\n@theme static { --color-background: #faf6ef; --color-popover: #f9f5ec; --color-foreground: #242424; --color-popover-foreground: #242424; --color-accent: #ececf5; --color-accent-foreground: #222; --color-input: #777; --color-border: #999; --color-ring: #246; --color-muted-foreground: #555; --color-muted: #efebe0; --color-destructive: #a22; --color-card: #fcf9f2; --color-card-foreground: #242424; --color-primary: #246; --color-primary-foreground: white; --color-secondary: #eee0cd; --color-secondary-foreground: #303030; --radius-md: 8px; }\nbody { padding: calc(var(--spacing) * 3); }\n`)
   const stylesheet = esbuild ? '<link rel="stylesheet" href="/assets/index-choices.css">' : ''
   await put(cwd, 'index.html', `<!doctype html><html lang="en"><head><title>Assembly installation</title>${stylesheet}</head><body><div id="root"></div><script type="module" src="${esbuild ? '/assets/index-choices.js' : '/main.tsx'}"></script></body></html>`)
   if (!esbuild) await put(cwd, 'vite.config.mjs', `import tailwind from '@tailwindcss/vite';\nimport react from '@vitejs/plugin-react';\nimport { fileURLToPath } from 'node:url'\nexport default { plugins: [react(), tailwind()], resolve: { alias: { '~': fileURLToPath(new URL('./app', import.meta.url)) } } }\n`)
@@ -146,10 +180,36 @@ async function fixture(name, version, item, rsc, typescript, esbuild = false) {
   assert.equal((await npm(cwd, 'exec', '--', 'tsc', '--version')).stdout.trim(), `Version ${typescript}`)
   assert.equal((await npm(cwd, 'exec', '--prefix', 'scripts/assembly-check', '--', 'tsc', '--version')).stdout.trim(), 'Version 6.0.3')
   const installed = JSON.parse(await read(cwd, 'package.json'))
-  for (const name of ['@base-ui/react', '@tabler/icons-react']) assert.equal(installed.dependencies[name], release.dependencies[name])
-  const sourcePath = usesTable(item) ? tablePath : selectPath
-  assert.match(await read(cwd, sourcePath), /from ["']~\/shared\/cn["']/)
-  assert.equal((await read(cwd, sourcePath)).startsWith("'use client'"), usesTable(item) && rsc)
+  const expectedDeps = new Map(Object.entries(appDependencies))
+  for (const name of itemsFor(item)) {
+    const payload = JSON.parse(await read(cwd, payloadPath(version, name)))
+    const notice = payload.files.find((file) => file.path === 'docs/registry-license.md').content
+    assert.match(notice, /MIT License[\s\S]+Copyright \(c\) 2023 shadcn/)
+    assert.equal(await read(cwd, licensePath), notice)
+    for (const dependency of payload.dependencies ?? []) {
+      const versionSeparator = dependency.lastIndexOf('@')
+      const name = dependency.slice(0, versionSeparator)
+      const pinned = dependency.slice(versionSeparator + 1)
+      assert.equal(pinned, release.dependencies[name])
+      expectedDeps.set(name, pinned)
+    }
+    if (standardItems.includes(name)) {
+      const path = primitivePath(name)
+      const source = await read(cwd, path)
+      assert.match(source, /from ["']~\/shared\/cn["']/)
+      const distributed = payload.files.find((file) => file.path === `src/components/ui/${name}.tsx`).content
+      const clientEntry = standardClients.has(name)
+      assert.equal(/^['"]use client['"]/.test(distributed), clientEntry, `${name} snapshot directive`)
+      if (rsc || !clientEntry) assert.equal(/^['"]use client['"]/.test(source), clientEntry, `${name} installed directive`)
+    }
+  }
+  if (usesTable(item)) expectedDeps.set('@tanstack/react-table', release.dependencies['@tanstack/react-table'])
+  assert.deepEqual(installed.dependencies, Object.fromEntries(expectedDeps))
+  if (usesTable(item) || itemsFor(item).some((name) => name === 'select' || name === 'list-controls')) {
+    const source = await read(cwd, usesTable(item) ? tablePath : selectPath)
+    assert.match(source, /from ["']~\/shared\/cn["']/)
+    assert.equal(source.startsWith("'use client'"), usesTable(item) && rsc)
+  }
   if (item === 'note-review') {
     assert.equal(installed.dependencies['class-variance-authority'], release.dependencies['class-variance-authority'])
     for (const name of ['button', 'input', 'dialog']) {
@@ -167,7 +227,6 @@ async function fixture(name, version, item, rsc, typescript, esbuild = false) {
     assert.equal(source.startsWith("'use client'"), rsc)
     assert.match(await read(cwd, selectPath), /^"use client"/)
   }
-  assert.equal(await read(cwd, licensePath), await readFile('docs/registry-license.md', 'utf8'))
   await build(cwd, version)
   console.log(`Installed and built ${version}/${item} with rewritten aliases, RSC ${rsc}, TypeScript ${typescript}, ${esbuild ? 'esbuild' : 'Vite'} and local theme.`)
   return cwd
@@ -243,6 +302,93 @@ async function upgradeChoicesAndRollback(cwd) {
   console.log(`Upgraded ${choicesBaseline} to ${current}, then built after byte-for-byte rollback of source, payloads, configuration and locks.`)
 }
 
+async function upgradeStandardAndRollback(cwd) {
+  const original = ['components.json', 'package.json', 'package-lock.json', 'main.tsx', 'app/theme.css', choicesPath,
+    selectPath, listPath, primitivePath('combobox'), licensePath, ...typedItems.map((item) => payloadPath(standardBaseline, item)), ...checkerPaths]
+  const saved = new Map(await Promise.all(original.map(async (path) => [path, await read(cwd, path)])))
+  const added = [standardPath, 'button', ...standardItems].map((name) => name === standardPath ? name : primitivePath(name))
+    .concat(itemsFor('standard-upgrade').map((name) => payloadPath(current, name)))
+  await selectVersion(cwd, current, 'standard-upgrade', false)
+  await install(cwd, '@assembly/build-check', ...itemsFor('standard-upgrade').map((name) => `@assembly/${name}`))
+  await app(cwd, 'standard-upgrade')
+  await npm(cwd, 'ci', '--strict-peer-deps', '--no-fund')
+  await build(cwd, current)
+  for (const path of [selectPath, listPath, primitivePath('combobox'), choicesPath]) assert.equal(await read(cwd, path), saved.get(path))
+  for (const path of [licensePath, checkerPaths[0], 'package-lock.json']) assert.notEqual(await read(cwd, path), saved.get(path))
+  for (const path of added) await rm(join(cwd, path))
+  for (const [path, contents] of saved) await put(cwd, path, contents)
+  await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
+  await npm(cwd, 'ci', '--strict-peer-deps', '--no-fund')
+  await build(cwd, standardBaseline)
+  for (const [path, contents] of saved) assert.equal(await read(cwd, path), contents)
+  for (const path of added) await assert.rejects(read(cwd, path), { code: 'ENOENT' })
+  console.log(`Upgraded ${standardBaseline} to ${current} and restored the full pinned consumer byte for byte.`)
+}
+
+async function exerciseStandard(cwd) {
+  const { server: preview, url: local } = await servePages(0, join(cwd, 'dist'))
+  try {
+    const browser = await chromium.launch({ channel: 'chrome' })
+    try {
+      const page = await browser.newPage({ viewport: { width: 320, height: 430 }, reducedMotion: 'reduce' })
+      const errors = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      await page.goto(local)
+      const success = page.locator('[data-slot=alert]').filter({ hasText: 'Proof ready to review.' })
+      await success.evaluate((node) => node.classList.add('local-success'))
+      await page.addStyleTag({ content: '.local-success { --alert-success-background: #e2f4e5; --alert-success-foreground: #14351c; }' })
+      await expect(success).toHaveCSS('background-color', 'rgb(226, 244, 229)')
+      await expect(success).toHaveCSS('color', 'rgb(20, 53, 28)')
+      await page.locator('label[for=proof-note]').click()
+      const field = page.getByRole('textbox', { name: 'Proofing note' })
+      await expect(field).toBeFocused()
+      await field.fill('Trim the offcut')
+      await page.getByRole('button', { name: 'Save note' }).click()
+      await expect(page.getByText('Saved: Trim the offcut')).toBeVisible()
+      const trigger = page.getByRole('button', { name: 'Discard proof' })
+      await trigger.click()
+      const dialog = page.getByRole('alertdialog')
+      await expect(dialog.getByRole('button', { name: 'Keep proof' })).toBeFocused()
+      await page.keyboard.press('Escape')
+      await expect(trigger).toBeFocused()
+      assert.deepEqual(errors, [])
+    } finally {
+      await browser.close()
+    }
+  } finally {
+    await new Promise((done) => preview.close(done))
+  }
+  console.log('Installed standard set passed Chrome checks for local alert colors, submitted textarea and safe cancel focus.')
+}
+
+async function checkStandardItems() {
+  for (let start = 0; start < standardItems.length; start += 3) {
+    const results = await Promise.allSettled(standardItems.slice(start, start + 3).map((item) =>
+      fixture(`standalone-${item}`, current, item, false, release.devDependencies.typescript)))
+    const failure = results.find((result) => result.status === 'rejected')
+    if (failure) throw failure.reason
+  }
+  for (const rsc of [false, true]) {
+    const cwd = await fixture(rsc ? 'standard-rsc' : 'standard-client', current, 'standard-set', rsc,
+      rsc ? release.devDependencies.typescript : '7.0.2')
+    if (!rsc && process.env.PLAYWRIGHT_CHROME === '1') await exerciseStandard(cwd)
+    for (const item of standardItems) {
+      const path = primitivePath(item)
+      await rejectBuild(cwd, path, `${await read(cwd, path)}\nexport const modified = true\n`, /Assembly source drift/)
+    }
+    const path = payloadPath(current, 'textarea')
+    const payload = JSON.parse(await read(cwd, path))
+    const extra = { ...payload.files[0], path: 'src/components/ui/unapproved.tsx' }
+    await rejectBuild(cwd, path, JSON.stringify({ ...payload, files: [...payload.files, extra] }), /Invalid frozen item inventory/)
+    await rejectBuild(cwd, path, JSON.stringify({ ...payload, files: [extra, ...payload.files.slice(1)] }), /Invalid frozen item inventory/)
+    await rejectBuild(cwd, 'native.tsx', 'export const field = <textarea />\n', /native form field/)
+    await rejectBuild(cwd, 'app/features/standard/local.tsx', 'export const layout = <div className="px-[13px]" />\n', /local spacing overrides/)
+    await build(cwd, current)
+    console.log(`Standard set, RSC ${rsc}: rejected nine modified primitives, extra and substituted files, native fields and local spacing.`)
+  }
+  await upgradeStandardAndRollback(await fixture('standard-v040', standardBaseline, 'typed-choices', false, '7.0.2'))
+}
+
 async function exerciseChoices(cwd) {
   const { server: preview, url: local } = await servePages(0, join(cwd, 'dist'))
   try {
@@ -305,6 +451,7 @@ async function exerciseChoices(cwd) {
 }
 
 try {
+  await checkStandardItems()
   const choices = await fixture('choices-esbuild', current, 'typed-choices', false, '7.0.2', true)
   if (process.env.PLAYWRIGHT_CHROME === '1') await exerciseChoices(choices)
   const rscChoices = await fixture('choices-rsc', current, 'typed-choices', true, release.devDependencies.typescript)

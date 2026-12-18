@@ -9,3 +9,8 @@
 - **Combobox** — a searchable choice field. The selected value can be an object or a scalar, independent of the text used to find it.
 - **CSP provider** — a wrapper that prevents Base UI from injecting style elements. The consuming application still owns its Content Security Policy.
 - **Theme** — local semantic token values applied to the same primitives. The catalog starts in Portefølje and also offers Nordøy, Hysvær and the separate dark Ink theme. These themes are not installed with the components.
+- **Alert** — a status or error surface. The caller decides whether a change should be announced.
+- **Alert dialog** — a modal confirmation that moves focus to the safe choice by default.
+- **Card inset** — a distinct surface inside card content, with a sharp corner or a radius following the card.
+- **Sheet** — a modal panel anchored to the top edge that scrolls on short screens.
+- **Skeleton** — a visual loading placeholder; any announcement belongs to the surrounding UI.

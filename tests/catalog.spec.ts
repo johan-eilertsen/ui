@@ -339,7 +339,7 @@ test('keeps table controls usable in ink and exposes the pinned install command 
   await section.getByText('Install & code').click()
   await section.getByRole('button', { name: 'Copy Table controls install command' }).click()
   await expect(section.getByText('Command copied.')).toBeVisible()
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/r\/v0\.4\.0\/table-controls\.json$/)
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/r\/v0\.5\.0\/table-controls\.json$/)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width)
 })
 
@@ -423,7 +423,7 @@ test('ports the note dialog over the catalog, restores focus and supports both t
   await section.getByText('Install & code').click()
   for (const [item, label] of [['button', 'Button'], ['input', 'Input'], ['dialog', 'Dialog'], ['csp-provider', 'CSP provider']]) {
     await section.getByRole('button', { name: `Copy ${label} install command` }).click()
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.4.0/${item}.json`)
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.5.0/${item}.json`)
     const href = await section.getByRole('link', { name: `View ${label} registry source` }).getAttribute('href')
     const response = await request.get(href!)
     expect(response.ok()).toBe(true)
