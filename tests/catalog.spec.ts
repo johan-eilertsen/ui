@@ -114,3 +114,22 @@ test('opens a deep link and keeps instructions available when clipboard fails', 
   await expect(section.getByText('Copy unavailable. You can select the command above.')).toBeVisible()
   await expect(section.getByText(/shadcn@.*\/select\.json/)).toBeVisible()
 })
+
+test('resolves registry, license and home links from both catalog paths', async ({ page, request }) => {
+  for (const path of ['/', '/r/']) {
+    await page.goto(path)
+    for (const [section, item] of [['Select', 'select'], ['List controls', 'list-controls']] as const) {
+      const link = page.getByRole('region', { name: section, exact: true }).getByRole('link', { name: 'View registry source', includeHidden: true })
+      const href = await link.evaluate((element: HTMLAnchorElement) => element.href)
+      const response = await request.get(href)
+      expect.soft(response.status(), `${path} ${item}`).toBe(200)
+      if (response.ok()) expect.soft((await response.json()).name).toBe(item)
+    }
+    const license = await page.getByRole('link', { name: 'MIT licensed.' }).evaluate((element: HTMLAnchorElement) => element.href)
+    const response = await request.get(license)
+    expect.soft(response.status(), `${path} license`).toBe(200)
+    if (response.ok()) expect.soft(await response.text()).toContain('MIT License')
+    const home = await page.getByRole('link', { name: 'Assembly UI home' }).evaluate((element: HTMLAnchorElement) => element.pathname)
+    expect.soft(home, `${path} home`).toBe('/')
+  }
+})

@@ -48,7 +48,7 @@ export function App() {
       <a className="skip-link" href="#catalog">Skip to catalog</a>
       <header className="site-header">
         <div className="page-axis site-header-inner">
-          <a className="wordmark" href="./" aria-label="Assembly UI home">
+          <a className="wordmark" href="/" aria-label="Assembly UI home">
             <svg viewBox="0 0 30 30" width="30" height="30" fill="none" aria-hidden="true">
               <rect width="30" height="30" rx="6" fill="currentColor" />
               <path d="m7 12 8-4 8 4-8 4-8-4Zm0 4 8 4 8-4m-16 4 8 4 8-4" stroke="var(--primary-foreground)" strokeWidth="1.3" strokeLinejoin="round" />
@@ -126,7 +126,7 @@ export function App() {
       <footer className="site-footer">
         <div className="page-axis site-footer-inner">
           <span>Assembly / UI</span>
-          <p>Built with <a href="https://ui.shadcn.com/">shadcn/ui</a> and <a href="https://base-ui.com/">Base UI</a>. <a href="./LICENSE.txt">MIT licensed.</a></p>
+          <p>Built with <a href="https://ui.shadcn.com/">shadcn/ui</a> and <a href="https://base-ui.com/">Base UI</a>. <a href="/LICENSE.txt">MIT licensed.</a></p>
         </div>
       </footer>
     </>
