@@ -7,6 +7,7 @@ const asset = /^assets\/index-[A-Za-z0-9_-]+\.(js|css)$/
 const allowedOrigins = new Set([
   'https://base-ui.com',
   'https://github.com',
+  'https://ui.johaneilertsen.no',
   'https://johan-eilertsen.github.io',
   'https://react.dev',
   'https://tailwindcss.com',
@@ -23,14 +24,14 @@ export function assertPublicText(name, text) {
     const url = URL.parse(match[0].replace(/[.,;]+$/, ''))
     if (!url || !allowedOrigins.has(url.origin) ||
         (url.hostname === 'github.com' && url.pathname !== '/johan-eilertsen/ui') ||
-        (url.hostname === 'johan-eilertsen.github.io' && !url.pathname.startsWith('/ui/'))) {
+        (url.hostname === 'johan-eilertsen.github.io' && (!/^r\/v0\.1\.0\/(?:registry|select|list-controls)\.json$/.test(name) || !url.pathname.startsWith('/ui/')))) {
       throw new Error(`Unapproved URL in ${name}: ${match[0]}`)
     }
   }
 }
 
 async function inspect() {
-  const required = new Set(['index.html', 'LICENSE.txt'])
+  const required = new Set(['index.html', 'r/index.html', 'LICENSE.txt'])
   for (const [release, names] of await releaseInventories()) {
     for (const name of names) required.add(`r/${release}/${name}`)
   }
@@ -61,10 +62,10 @@ async function inspect() {
   if ([...required].some((file) => !seen.has(file))) throw new Error('Missing required static output')
   const html = await readFile('dist/index.html', 'utf8')
   const urls = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(([, path]) => path)
-  if (assets.size !== 2 || ![...assets].every((name) => urls.includes(`./${name}`)) || urls.some((url) => !assets.has(url.slice(2)))) {
-    throw new Error('Expected only relative, fingerprinted CSS and JS in index.html')
+  if (assets.size !== 2 || ![...assets].every((name) => urls.includes(`/${name}`)) || urls.some((url) => !assets.has(url.slice(1)))) {
+    throw new Error('Expected only root-relative, fingerprinted CSS and JS in index.html')
   }
-  console.log('Static artifact allowlist, contents, and relative asset URLs passed.')
+  console.log('Static artifact allowlist, contents, and root-relative asset URLs passed.')
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) await inspect()

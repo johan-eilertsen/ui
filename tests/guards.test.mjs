@@ -38,3 +38,9 @@ test('accepts expected public links and rejects unapproved links and runtime rem
   assert.throws(() => assertPublicText('artifact', 'https://github.com/example/hidden'), /Unapproved URL/)
   assert.throws(() => assertPublicText('artifact', 'sourceMappingURL=fixture'), /Forbidden artifact content/)
 })
+
+test('permits the old origin only in frozen release artifacts', () => {
+  const old = 'https://johan-eilertsen.github.io/ui/'
+  assert.doesNotThrow(() => assertPublicText('r/v0.1.0/registry.json', old))
+  for (const name of ['index.html', 'r/v0.1.1/registry.json', 'r/v0.1.0/other.json']) assert.throws(() => assertPublicText(name, old), /Unapproved URL/)
+})

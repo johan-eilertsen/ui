@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "assembly",
+  "homepage": "https://ui.johaneilertsen.no/",
+  "items": [
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "The shadcn base-nova Select, backed by Base UI and styled with local theme tokens.",
+      "dependencies": ["@base-ui/react@1.9.0", "@tabler/icons-react@3.57.0"],
+      "files": [
+        { "path": "src/components/ui/select.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
+      "name": "list-controls",
+      "type": "registry:component",
+      "title": "List controls",
+      "description": "Two controlled Selects for filtering and sorting a consumer-owned collection.",
+      "dependencies": ["@base-ui/react@1.9.0", "@tabler/icons-react@3.57.0"],
+      "files": [
+        { "path": "src/components/assembly/list-controls.tsx", "target": "@components/assembly/list-controls.tsx", "type": "registry:component" },
+        { "path": "src/components/ui/select.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    }
+  ]
+}

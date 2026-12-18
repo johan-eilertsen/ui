@@ -1,14 +1,14 @@
 # Assembly UI
 
-An interactive component catalog for React. Try [the catalog](https://johan-eilertsen.github.io/ui/) or inspect the [registry index for v0.1.0](https://johan-eilertsen.github.io/ui/r/v0.1.0/registry.json).
+An interactive component catalog for React. Try [the catalog](https://ui.johaneilertsen.no/) or inspect the [registry index for v0.1.1](https://ui.johaneilertsen.no/r/v0.1.1/registry.json).
 
 ## Install
 
 Use a React and TypeScript project initialized for shadcn **Base UI** (`base-nova`) and Tailwind 4. Keep the project's `cn` helper and semantic shadcn theme tokens. Run one of these commands in that project:
 
 ```sh
-npx shadcn@4.24.1 add https://johan-eilertsen.github.io/ui/r/v0.1.0/select.json
-npx shadcn@4.24.1 add https://johan-eilertsen.github.io/ui/r/v0.1.0/list-controls.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.1.1/select.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.1.1/list-controls.json
 ```
 
 `list-controls` includes the same `select` source, so you do not need to install both. Its `filter` and `sort` props each take a label, literal-valued options, the current value, and a change handler. The component owns presentation; your application owns filtering, comparison, and list state. No catalog data or theme is installed.
@@ -18,7 +18,7 @@ You can also add a versioned namespace to your existing `components.json`:
 ```json
 {
   "registries": {
-    "@assembly": "https://johan-eilertsen.github.io/ui/r/v0.1.0/{name}.json"
+    "@assembly": "https://ui.johaneilertsen.no/r/v0.1.1/{name}.json"
   }
 }
 ```
@@ -39,7 +39,7 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-The catalog is a client-rendered single page with anchor navigation, local state, and synthetic data. Vite builds relative asset URLs for GitHub Pages under `/ui/`. `npm run build` runs TypeScript, UI boundary and spacing checks, snapshot comparison, and an allowlist of publishable files and URL origins. It writes only the app, license notices and versioned registry files to `dist/`. `test:install` serves those files over loopback HTTP and installs each entry independently in a fresh consumer with non-default aliases. Browser tests cover pointer and keyboard use at desktop and touch widths. Set `PLAYWRIGHT_CHROME=1` to use a locally installed Chrome instead of Playwright Chromium.
+The catalog is a client-rendered single page with anchor navigation, local state, and synthetic data. Vite builds root-relative asset URLs for deployment at the domain root. The registry index is available at `/r/`. `npm run build` runs TypeScript, UI boundary and spacing checks, snapshot comparison, and an allowlist of publishable files and URL origins. It writes only the app, license notices and versioned registry files to `dist/`. `test:install` serves those files over loopback HTTP and installs each entry independently in a fresh consumer with non-default aliases. Browser tests cover pointer and keyboard use at desktop and touch widths. Set `PLAYWRIGHT_CHROME=1` to use a locally installed Chrome instead of Playwright Chromium.
 
 ## Releases and rollback
 
