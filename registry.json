@@ -93,6 +93,101 @@
       ]
     },
     {
+      "name": "alert",
+      "type": "registry:ui",
+      "title": "Alert",
+      "description": "A presentational alert with optional live-region semantics and caller-owned content.",
+      "dependencies": ["class-variance-authority@0.7.1"],
+      "files": [
+        { "path": "src/components/ui/alert.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "title": "Card",
+      "description": "A card with semantic headings and a sharp or concentric inset.",
+      "files": [
+        { "path": "src/components/ui/card.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "A small label with semantic styles and optional element composition.",
+      "dependencies": ["@base-ui/react@1.9.0", "class-variance-authority@0.7.1"],
+      "files": [
+        { "path": "src/components/ui/badge.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
+      "name": "label",
+      "type": "registry:ui",
+      "title": "Label",
+      "description": "A native label for an associated form field.",
+      "files": [
+        { "path": "src/components/ui/label.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "A resizable multiline field with native form semantics.",
+      "files": [
+        { "path": "src/components/ui/textarea.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
+      "name": "alert-dialog",
+      "type": "registry:ui",
+      "title": "Alert dialog",
+      "description": "A portalled Base UI confirmation dialog with safe cancel focus.",
+      "dependencies": ["@base-ui/react@1.9.0"],
+      "files": [
+        { "path": "src/components/ui/alert-dialog.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
+      "name": "menu",
+      "type": "registry:ui",
+      "title": "Menu",
+      "description": "A Base UI menu with portalled actions and navigation links.",
+      "dependencies": ["@base-ui/react@1.9.0"],
+      "files": [
+        { "path": "src/components/ui/menu.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
+      "name": "sheet",
+      "type": "registry:ui",
+      "title": "Sheet",
+      "description": "A scrollable, top-aligned panel built with Base UI Dialog.",
+      "dependencies": ["@base-ui/react@1.9.0"],
+      "files": [
+        { "path": "src/components/ui/sheet.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton",
+      "description": "A visual loading placeholder hidden from assistive technology.",
+      "files": [
+        { "path": "src/components/ui/skeleton.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
       "name": "build-check",
       "type": "registry:item",
       "title": "Assembly build check",

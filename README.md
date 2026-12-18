@@ -1,20 +1,20 @@
 # Assembly UI
 
-An interactive component catalog for React. Try [the catalog](https://ui.johaneilertsen.no/) or inspect the [registry index for v0.4.0](https://ui.johaneilertsen.no/r/v0.4.0/registry.json).
+An interactive component catalog for React. Try [the catalog](https://ui.johaneilertsen.no/) or inspect the [registry index for v0.5.0](https://ui.johaneilertsen.no/r/v0.5.0/registry.json).
 
 ## Install
 
 Use a React and TypeScript project initialized for shadcn **Base UI** (`base-nova`), Tabler icons and Tailwind 4. Keep the project's `cn` helper and semantic shadcn theme tokens. Set `save-exact=true` in the project's `.npmrc` before installing. Run the commands for the items you need:
 
 ```sh
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.4.0/combobox.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.4.0/select.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.4.0/list-controls.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.4.0/table-controls.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.4.0/button.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.4.0/input.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.4.0/dialog.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.4.0/csp-provider.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.5.0/combobox.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.5.0/select.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.5.0/list-controls.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.5.0/table-controls.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.5.0/button.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.5.0/input.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.5.0/dialog.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.5.0/csp-provider.json
 ```
 
 `combobox` exports the Base UI root as `Combobox` and the styled parts below. Control the choice with `value`/`onValueChange` (`null` means no single selection), and control the text separately with `inputValue`/`onInputValueChange`. The second argument to `onInputValueChange` carries Base UI's `reason`; use it to distinguish typing (`input-change`) from selection (`item-press`) or pressing `ComboboxClear` (`clear-press`). For objects, use `itemToStringLabel` for the visible label and `itemToStringValue` for form submission. Pass `isItemEqualToValue` if equal items may have different object references. Strings can be used directly.
@@ -54,12 +54,35 @@ Omit `ComboboxClear` if you do not want a clear button. `ComboboxInput` accepts 
 - `dialog` exports `Dialog`, `DialogTrigger`, `DialogContent`, `DialogTitle`, `DialogDescription`, and `DialogClose`. Use `open` and `onOpenChange` for controlled state. `DialogContent` provides a portal and backdrop; Base UI manages focus and Escape. Render a visible `DialogTitle` and a `DialogClose` with localized text or an accessible label. No close button or text is added automatically. Use `render={<Button variant="outline" />}` on `DialogClose` for a styled button if you installed `button`.
 - `csp-provider` exports `CSPProvider`. Wrap the app using the components in `<CSPProvider>`. It always enables Base UI's `disableStyleElements`, including for portalled children. It does not generate a Content Security Policy or make arbitrary app code safe to run offline. Build and review your app's own resource policy: for one offline HTML file, hash the exact emitted script and stylesheet with SHA-256, disallow network connections, limit images to `data:` if needed, and verify the finished file without `unsafe-inline` or external resources.
 
+### Standard components
+
+After configuring the pinned namespace below, install only the items you use. Each item can be installed on its own:
+
+```sh
+npx shadcn@4.24.1 add @assembly/alert @assembly/card @assembly/badge
+npx shadcn@4.24.1 add @assembly/label @assembly/textarea
+npx shadcn@4.24.1 add @assembly/alert-dialog @assembly/menu @assembly/sheet @assembly/skeleton
+```
+
+| Item | Usage | Extra runtime dependencies |
+| --- | --- | --- |
+| `alert` | `Alert` and `AlertDescription` take ordinary div props. Variants: `default`, `success`, `warning`, `destructive`. Sizes: `default`, `compact`, `flush` (no padding or border; compose spacing outside). Supply `role="status"` for polite updates, `role="alert"` for urgent changes, or neither for static content. Set only one live region per message. For a retry or other action, place the button outside the live region. | `class-variance-authority@0.7.1` |
+| `card` | Use `CardHeader`, `CardTitle` (`as="h1"`, `"h2"`, or `"h3"`, default `h3`), `CardDescription`, `CardContent`, and an optional `CardInset` (`shape="concentric"` or `"sharp"`). Put the inset directly in `CardContent` for matching corners. Compose links in the card content; the card itself does not provide navigation. | None |
+| `badge` | Use `Badge` for a short label. Choose an existing variant such as `secondary` or `outline`; use `render` to compose a real link when needed. Give the label meaningful text rather than relying on color. | `@base-ui/react@1.9.0`, `class-variance-authority@0.7.1` |
+| `label`, `textarea` | Connect `Label htmlFor` to `Textarea id`. Pass `name` for submission and use native props such as `rows`, `required`, `disabled`, `defaultValue`, and `value`/`onChange`. | None |
+| `alert-dialog` | Compose `AlertDialogTrigger`, `AlertDialogContent`, `AlertDialogTitle`, `AlertDialogDescription`, `AlertDialogCancel` and `AlertDialogAction`. Include a safe cancel button; it receives focus by default even if it follows the action. Both buttons can use `render={<Button />}` from a separately installed `button` item. Use `open`/`onOpenChange` for controlled state. The close controls and Escape return focus to the trigger by default. | `@base-ui/react@1.9.0` |
+| `menu` | Use `Menu`, `MenuTrigger`, `MenuContent`, and `MenuItem`. Supply `onClick` for an action or `href` for a genuine link. Compose a custom link with `render` and pass the destination to `MenuItem`. Use `open`/`onOpenChange` for controlled state. Navigation remains in the app. | `@base-ui/react@1.9.0` |
+| `sheet` | Compose `SheetTrigger`, `SheetContent side="top"`, `SheetHeader`, `SheetTitle`, and `SheetClose`. Give the close control localized text or an accessible label; it is never inserted automatically. Use `open`/`onOpenChange` to close the sheet after a navigation choice. The panel scrolls on short screens and supports Escape. | `@base-ui/react@1.9.0` |
+| `skeleton` | Supply layout classes for the placeholder's size. It is always `aria-hidden`; use one separate status message and set `aria-busy` on the loading content when needed. | None |
+
+All items reuse your existing React and `cn` setup and Tailwind's semantic shadcn colors. For Alert success and warning, optionally set `--alert-success-background` / `--alert-success-foreground` and `--alert-warning-background` / `--alert-warning-foreground` in your own theme or a local wrapper. Otherwise they use the accent and secondary pairs. For a local overlay theme, place the tokens where the body portal inherits them. Verify contrast in each theme; no theme or icon data is installed by these nine items. Use Tabler for any icons you supply and hide decorative icons from assistive technology.
+
 You can also add a versioned namespace to your existing `components.json`:
 
 ```json
 {
   "registries": {
-    "@assembly": "https://ui.johaneilertsen.no/r/v0.4.0/{name}.json"
+    "@assembly": "https://ui.johaneilertsen.no/r/v0.5.0/{name}.json"
   }
 }
 ```
@@ -73,10 +96,10 @@ With the pinned namespace above, install the check and download the original pay
 ```sh
 npx shadcn@4.24.1 add @assembly/combobox @assembly/list-controls @assembly/build-check
 npm ci --prefix scripts/assembly-check --strict-peer-deps
-mkdir -p .assembly/v0.4.0
+mkdir -p .assembly/v0.5.0
 for item in combobox list-controls; do
-  curl -fLsS "https://ui.johaneilertsen.no/r/v0.4.0/$item.json" \
-    -o ".assembly/v0.4.0/$item.json"
+  curl -fLsS "https://ui.johaneilertsen.no/r/v0.5.0/$item.json" \
+    -o ".assembly/v0.5.0/$item.json"
 done
 node scripts/check-assembly.mjs combobox list-controls
 ```
@@ -106,10 +129,14 @@ The catalog is a client-rendered single page with anchor navigation, local state
 
 `registry.json` is the authoring manifest and `releases/v<version>` contains distributable snapshots generated by `npm run registry:build`. Never revise a published snapshot in place. For a change, update the npm version and exact dependency pins as needed, generate and review a new snapshot, update these examples, and keep previous snapshots deployed. Verify the released consumer diff, installation, and browser tests after upgrades.
 
-Check local changes against the pinned version, not the newest release. For example, run `npx shadcn@4.24.1 add @assembly/list-controls --diff` with the versioned namespace above to inspect changes without writing files. To return from v0.4.0 to v0.3.0, revert the upgrade as one change: restore the v0.3.0 namespace, Select source (including the copy supplied by `list-controls`), build check and command, trusted payloads, package manifest and lockfiles; remove Combobox and its usage. Run `npm ci --strict-peer-deps` in the project and repeat the clean install for the restored parser if it is used. Then build and exercise the restored UI. To reconstruct an earlier release, use its versioned URL in a clean consumer. For an upstream security advisory, verify the affected versions, review the minimum fixed dependency pins and the lockfile diff, run `npm audit` and the build, install, negative and browser checks, then create a new snapshot rather than changing an existing URL. Do not roll back to a known vulnerable dependency.
+Check local changes against the pinned version, not the newest release. For example, run `npx shadcn@4.24.1 add @assembly/list-controls --diff` with the versioned namespace above to inspect changes without writing files.
+
+To upgrade from v0.4.0, save your working consumer in Git. Change the namespace to v0.5.0 and reinstall the pinned `build-check` and every Assembly item you use. Download the corresponding trusted v0.5.0 payloads and list every installed item in the build command. Re-run both clean installs, the consumer build and interaction checks. To roll back, restore the v0.4.0 namespace, item sources (including the shared license), check scripts and invocation, payloads, usage, manifest and lockfiles together. Remove items first installed during the upgrade, run both clean installs again, and build and exercise the restored UI.
+
+To reconstruct an earlier release, use its versioned URL in a clean consumer. For an upstream security advisory, verify the affected versions, review the minimum fixed dependency pins and the lockfile diff, run `npm audit` and the build, install, negative and browser checks, then create a new snapshot rather than changing an existing URL. Do not roll back to a known vulnerable dependency.
 
 For offline HTML, build into a clean output directory on both upgrade and rollback. Exclude previously generated HTML from Tailwind's source scan. Compute CSP hashes from the final script and stylesheet as embedded in the rebuilt HTML.
 
 ## License
 
-[MIT](LICENSE). The registry Combobox, Select, Button, Input and Dialog are derived from [shadcn/ui](https://ui.shadcn.com/) using its Base UI `base-nova` style. See the [upstream MIT notice](LICENSE.shadcn.md) and [distributed notices](docs/registry-license.md).
+[MIT](LICENSE). The [distributed notices](docs/registry-license.md) list the registry components derived from [shadcn/ui](https://ui.shadcn.com/) using its Base UI `base-nova` style. See the [upstream MIT notice](LICENSE.shadcn.md).

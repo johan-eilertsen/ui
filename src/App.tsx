@@ -5,6 +5,7 @@ import { Library } from '@/components/catalog/library'
 import { NoteSample } from '@/components/catalog/note-sample'
 import { SelectSample } from '@/components/catalog/select-sample'
 import { Specimen } from '@/components/catalog/specimen'
+import { ActionsSample, AlertSample, CardSample, SheetSample, WritingSample } from '@/components/catalog/standard-samples'
 import { TableSample } from '@/components/catalog/table-sample'
 import { Button } from '@/components/ui/button'
 import { registry } from '@/lib/registry'
@@ -15,6 +16,11 @@ const links = [
   { id: 'table-controls', name: 'Table controls', number: '03' },
   { id: 'note-review', name: 'Note review', number: '04' },
   { id: 'combobox', name: 'Combobox', number: '05' },
+  { id: 'alert', name: 'Alert', number: '06' },
+  { id: 'material-card', name: 'Card, Badge & Skeleton', number: '07' },
+  { id: 'writing-fields', name: 'Label & Textarea', number: '08' },
+  { id: 'proof-actions', name: 'Menu & Alert dialog', number: '09' },
+  { id: 'sheet', name: 'Sheet', number: '10' },
 ] as const
 
 const noteItems = [
@@ -217,6 +223,62 @@ export function App() {
   </ComboboxContent>
 </Combobox>`}>
                 <ComboboxSample />
+              </Specimen>
+              <Specimen index="06" item="alert" title="Alert" summary="Separate a quiet update from an interruption, with room for a link or action." usage={`<Alert role="status" size="compact">
+  <AlertDescription>{stockMessage}</AlertDescription>
+</Alert>
+<Alert variant="destructive">
+  <AlertDescription role="alert">{errorMessage}</AlertDescription>
+  <Button onClick={retry}>Retry</Button>
+</Alert>`}>
+                <AlertSample />
+              </Specimen>
+              <Specimen index="07" item="material-card" title="Card, Badge & Skeleton" summary="Group a material's details, label the stock and preview a loading state." installItems={[{ item: 'card', label: 'Card' }, { item: 'badge', label: 'Badge' }, { item: 'skeleton', label: 'Skeleton' }]} usage={`<Card aria-busy={loading}>
+  <CardHeader>
+    <CardTitle as="h3">Cotton paper</CardTitle>
+    <CardDescription>Untrimmed, warm white stock</CardDescription>
+  </CardHeader>
+  <CardContent>
+    <CardInset shape="concentric">
+      {loading ? <Skeleton className="h-4 w-3/4" /> : <Badge>In stock</Badge>}
+    </CardInset>
+  </CardContent>
+</Card>`}>
+                <CardSample />
+              </Specimen>
+              <Specimen index="08" item="writing-fields" title="Label & Textarea" summary="Connect a visible label to a multiline field and save its submitted value." installItems={[{ item: 'label', label: 'Label' }, { item: 'textarea', label: 'Textarea' }]} usage={`<Label htmlFor="proof-note">Proofing note</Label>
+<Textarea id="proof-note" name="note" rows={3} required />`}>
+                <WritingSample />
+              </Specimen>
+              <Specimen index="09" item="proof-actions" title="Menu & Alert dialog" summary="Group links and actions in a menu. Ask for confirmation before discarding work." installItems={[{ item: 'menu', label: 'Menu' }, { item: 'alert-dialog', label: 'Alert dialog' }]} usage={`<Menu>
+  <MenuTrigger render={<Button />}>Proof options</MenuTrigger>
+  <MenuContent>
+    <MenuItem onClick={pin}>Pin proof</MenuItem>
+    <MenuItem href="#material-card">View material</MenuItem>
+  </MenuContent>
+</Menu>
+<AlertDialog>
+  <AlertDialogTrigger render={<Button />}>Discard proof</AlertDialogTrigger>
+  <AlertDialogContent>
+    <AlertDialogTitle>Discard the workshop proof?</AlertDialogTitle>
+    <AlertDialogDescription>The proof will be removed.</AlertDialogDescription>
+    <AlertDialogCancel render={<Button variant="outline" />}>Keep proof</AlertDialogCancel>
+    <AlertDialogAction render={<Button variant="destructive" />} onClick={discard}>Discard</AlertDialogAction>
+  </AlertDialogContent>
+</AlertDialog>`}>
+                <ActionsSample />
+              </Specimen>
+              <Specimen index="10" item="sheet" title="Sheet" summary="Open a top-aligned checklist that scrolls on short screens." usage={`<Sheet open={open} onOpenChange={setOpen}>
+  <SheetTrigger render={<Button />}>Open print checklist</SheetTrigger>
+  <SheetContent side="top">
+    <SheetHeader>
+      <SheetTitle>Print checklist</SheetTitle>
+      <SheetClose render={<Button variant="outline" />}>Done</SheetClose>
+    </SheetHeader>
+    {checklist}
+  </SheetContent>
+</Sheet>`}>
+                <SheetSample />
               </Specimen>
             </div>
           </div>

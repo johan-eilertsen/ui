@@ -3,7 +3,7 @@ import { IconArrowUpRight, IconCheck, IconChevronDown, IconCode, IconCopy } from
 import { Button } from '@/components/ui/button'
 import { registry } from '@/lib/registry'
 
-type InstallItem = 'list-controls' | 'select' | 'combobox' | 'table-controls' | 'button' | 'input' | 'dialog' | 'csp-provider'
+type InstallItem = 'list-controls' | 'select' | 'combobox' | 'table-controls' | 'button' | 'input' | 'dialog' | 'csp-provider' | 'alert' | 'card' | 'badge' | 'skeleton' | 'label' | 'textarea' | 'menu' | 'alert-dialog' | 'sheet'
 
 function InstallCommand({ item, label, grouped }: { item: InstallItem; label: string; grouped: boolean }) {
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle')
@@ -50,7 +50,7 @@ type SpecimenProps = {
   usage: string
   children: ReactNode
 } & ({ item: InstallItem; installItems?: never } | {
-  item: 'note-review'
+  item: 'note-review' | 'material-card' | 'writing-fields' | 'proof-actions'
   installItems: readonly { item: InstallItem; label: string }[]
 })
 
