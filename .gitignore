@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.registry-build/
+.openclaw/
+playwright-report/
+test-results/
+.env*
+.DS_Store

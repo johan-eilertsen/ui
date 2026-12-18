@@ -1,0 +1,8 @@
+# Assembly UI glossary
+
+- **Catalog** — the public collection of live, inspectable component specimens. Upstream shadcn links are not catalog entries.
+- **Specimen** — an interactive example for one installable entry, with usage and source.
+- **Registry item** — the named, installable source and dependency description for one contribution.
+- **Release snapshot** — the frozen set of registry items at a versioned address. The latest catalog can change without changing an earlier snapshot.
+- **List controls** — a filter and a sort order presented together. They do not own or transform the collection.
+- **Theme** — local semantic token values applied to the same primitives. Paper and Ink are the catalog themes, not installation dependencies.
