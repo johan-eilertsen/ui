@@ -1,29 +1,49 @@
 # Assembly UI
 
-An interactive component catalog for React. Try [the catalog](https://ui.johaneilertsen.no/) or inspect the [registry index for v0.1.1](https://ui.johaneilertsen.no/r/v0.1.1/registry.json).
+An interactive component catalog for React. Try [the catalog](https://ui.johaneilertsen.no/) or inspect the [registry index for v0.2.0](https://ui.johaneilertsen.no/r/v0.2.0/registry.json).
 
 ## Install
 
-Use a React and TypeScript project initialized for shadcn **Base UI** (`base-nova`) and Tailwind 4. Keep the project's `cn` helper and semantic shadcn theme tokens. Run one of these commands in that project:
+Use a React and TypeScript project initialized for shadcn **Base UI** (`base-nova`), Tabler icons and Tailwind 4. Keep the project's `cn` helper and semantic shadcn theme tokens. Set `save-exact=true` in the project's `.npmrc` before installing. Run the commands for the items you need:
 
 ```sh
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.1.1/select.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.1.1/list-controls.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.2.0/select.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.2.0/list-controls.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.2.0/table-controls.json
 ```
 
 `list-controls` includes the same `select` source, so you do not need to install both. Its `filter` and `sort` props each take a label, literal-valued options, the current value, and a change handler. The component owns presentation; your application owns filtering, comparison, and list state. No catalog data or theme is installed.
+
+`table-controls` exports two controlled components. `SearchFilter` takes distinct nonempty string `items`, a `value`, an `onValueChange` handler, and localized `label`, `emptyText`, `triggerLabel` and `clearLabel` strings. The empty value (`''`) means no filter. `SortButton` takes a `label`, `direction` (`false`, `'asc'`, or `'desc'`), and `onClick`. Your table owns the sort cycle, row order, and `aria-sort` on the sorted column header. TanStack Table works with these controls but is not installed by the item.
 
 You can also add a versioned namespace to your existing `components.json`:
 
 ```json
 {
   "registries": {
-    "@assembly": "https://ui.johaneilertsen.no/r/v0.1.1/{name}.json"
+    "@assembly": "https://ui.johaneilertsen.no/r/v0.2.0/{name}.json"
   }
 }
 ```
 
 Then run `npx shadcn@4.24.1 add @assembly/list-controls`. Review the diff before replacing an already customized Select. Keep the installed MIT notice alongside any copied component.
+
+### Check the consumer build
+
+With the pinned namespace above, install the check and download the original payload for each Assembly item you use. For example:
+
+```sh
+npx shadcn@4.24.1 add @assembly/table-controls @assembly/build-check
+npm ci --prefix scripts/assembly-check --strict-peer-deps
+mkdir -p .assembly/v0.2.0
+curl -fLsS https://ui.johaneilertsen.no/r/v0.2.0/table-controls.json \
+  -o .assembly/v0.2.0/table-controls.json
+node scripts/check-assembly.mjs table-controls
+```
+
+Run the two `npm ci` commands after a fresh checkout: one in the project, and the one above for the checker's separate TypeScript 6.0.3 parser. The parser does not replace the app's `tsc`. Prefix the project's `build` script with `node scripts/check-assembly.mjs table-controls && `, substituting the item names you actually installed. Use a single `tsconfig.json` `paths` target for each shadcn directory alias and keep your project's `rsc` setting. The check accounts for shadcn's import alias and `use client` rewrites. It needs no network at build time.
+
+The check compares files with the downloaded payload before scanning project-root and nested JS, TS and CSS sources. Only exact verified files are exempt. Native form fields, direct behavior-library imports, arbitrary Tailwind spacing, inline styling and non-token CSS spacing fail the build. Local theme token values still work. Commit the original payloads, check scripts and parser lock with the installed source, configuration and app lockfile. Never regenerate the reference payload from your installed files.
 
 ## Develop and verify
 
@@ -39,13 +59,13 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-The catalog is a client-rendered single page with anchor navigation, local state, and synthetic data. Vite builds root-relative asset URLs for deployment at the domain root. The registry index is available at `/r/`. `npm run build` runs TypeScript, UI boundary and spacing checks, snapshot comparison, and an allowlist of publishable files and URL origins. It writes only the app, license notices and versioned registry files to `dist/`. `test:install` serves those files over loopback HTTP and installs each entry independently in a fresh consumer with non-default aliases. Browser tests cover pointer and keyboard use at desktop and touch widths. Set `PLAYWRIGHT_CHROME=1` to use a locally installed Chrome instead of Playwright Chromium.
+The catalog is a client-rendered single page with anchor navigation, local state, and synthetic data. Vite builds root-relative asset URLs for deployment at the domain root. The registry index is available at `/r/`. `npm run build` runs TypeScript, UI boundary and spacing checks, snapshot comparison, and an allowlist of publishable files and URL origins. It writes only the app, license notices and versioned registry files to `dist/`. `test:install` serves those files over loopback HTTP and exercises real shadcn installs, alias rewriting, both RSC modes, consumer builds that reject violations before bundling, and rollback. Browser tests cover pointer and keyboard use at desktop and touch widths. Set `PLAYWRIGHT_CHROME=1` to use a locally installed Chrome instead of Playwright Chromium.
 
 ## Releases and rollback
 
 `registry.json` is the authoring manifest and `releases/v<version>` contains distributable snapshots generated by `npm run registry:build`. Never revise a published snapshot in place. For a change, update the npm version and exact dependency pins as needed, generate and review a new snapshot, update these examples, and keep previous snapshots deployed. Verify the released consumer diff, installation, and browser tests after upgrades.
 
-Consumers should commit the installed source and lockfile and keep a record of the chosen registry version. Check local changes against that pinned version, not the newest release. For example, run `npx shadcn@4.24.1 add @assembly/list-controls --diff` with the versioned namespace above to inspect changes without writing files. To roll back, revert the install or upgrade commit (including its lockfile), run `npm ci` and build. To reconstruct the release, use its earlier versioned URL in a clean consumer. When addressing an upstream security advisory, update the affected pins and release a new snapshot rather than silently changing an existing URL.
+Check local changes against the pinned version, not the newest release. For example, run `npx shadcn@4.24.1 add @assembly/list-controls --diff` with the versioned namespace above to inspect changes without writing files. To roll back, revert the upgrade as one change: restore the old namespace, source, build script, trusted payloads, package manifest and lockfiles, including files the upgrade removed; remove files it added. Run both `npm ci` commands and build again. To reconstruct the release, use its earlier versioned URL in a clean consumer. For an upstream security advisory, verify the affected versions, review the minimum fixed dependency pins and the lockfile diff, run `npm audit` and the build, install, negative and browser checks, then create a new snapshot rather than changing an existing URL. Do not roll back to a known vulnerable dependency.
 
 ## License
 

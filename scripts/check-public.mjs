@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { releaseInventories } from './registry.mjs'
 
 const asset = /^assets\/index-[A-Za-z0-9_-]+\.(js|css)$/
+const buildCheck = /^r\/v\d+\.\d+\.\d+\/build-check\.json$/
 const allowedOrigins = new Set([
   'https://base-ui.com',
   'https://github.com',
@@ -22,6 +23,7 @@ export function assertPublicText(name, text) {
   }
   for (const match of text.matchAll(/https?:\/\/[^\s"'`<>\\)]+/g)) {
     const url = URL.parse(match[0].replace(/[.,;]+$/, ''))
+    if (buildCheck.test(name) && url?.href === 'https://registry.npmjs.org/typescript/-/typescript-6.0.3.tgz') continue
     if (!url || !allowedOrigins.has(url.origin) ||
         (url.hostname === 'github.com' && url.pathname !== '/johan-eilertsen/ui') ||
         (url.hostname === 'johan-eilertsen.github.io' && (!/^r\/v0\.1\.0\/(?:registry|select|list-controls)\.json$/.test(name) || !url.pathname.startsWith('/ui/')))) {

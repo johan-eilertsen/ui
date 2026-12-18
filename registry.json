@@ -25,6 +25,29 @@
         { "path": "src/components/ui/select.tsx", "type": "registry:ui" },
         { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
       ]
+    },
+    {
+      "name": "table-controls",
+      "type": "registry:ui",
+      "title": "Table controls",
+      "description": "A searchable filter and a three-state sort button for a consumer-owned table.",
+      "dependencies": ["@base-ui/react@1.9.0", "@tabler/icons-react@3.57.0"],
+      "files": [
+        { "path": "src/components/ui/table-controls.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
+      "name": "build-check",
+      "type": "registry:item",
+      "title": "Assembly build check",
+      "description": "Check shared UI use and installed source before bundling.",
+      "files": [
+        { "path": "scripts/check-assembly.mjs", "target": "~/scripts/check-assembly.mjs", "type": "registry:file" },
+        { "path": "scripts/check-ui.mjs", "target": "~/scripts/check-ui.mjs", "type": "registry:file" },
+        { "path": "scripts/assembly-check/package.json", "target": "~/scripts/assembly-check/package.json", "type": "registry:file" },
+        { "path": "scripts/assembly-check/package-lock.json", "target": "~/scripts/assembly-check/package-lock.json", "type": "registry:file" }
+      ]
     }
   ]
 }
