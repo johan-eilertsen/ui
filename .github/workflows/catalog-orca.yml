@@ -1,0 +1,32 @@
+name: Catalog Orca trial
+on:
+  pull_request:
+    paths:
+      - .github/workflows/catalog-orca.yml
+      - tests/orca/**
+permissions:
+  contents: read
+jobs:
+  orca:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - run: npm ci --strict-peer-deps
+      - run: npm run build
+      - name: Install Ubuntu accessibility tools and locked Firefox
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends \
+            at-spi2-core dbus-daemon orca speech-dispatcher \
+            speech-dispatcher-audio-plugins speech-dispatcher-espeak-ng \
+            xauth xdotool xvfb
+          ./node_modules/.bin/playwright install --with-deps firefox
+      - name: Probe catalog speech without audio output
+        run: timeout --kill-after=5s 90s bash tests/orca/session.sh
