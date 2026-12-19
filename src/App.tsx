@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { IconArrowDown, IconArrowUpRight, IconBrandGithub } from '@tabler/icons-react'
 import { ComboboxSample } from '@/components/catalog/combobox-sample'
 import { PopoverSample, SliderSample, TabsSample } from '@/components/catalog/control-samples'
+import { FilterComboboxSample } from '@/components/catalog/filter-combobox-sample'
 import { Library } from '@/components/catalog/library'
 import { NoteSample } from '@/components/catalog/note-sample'
 import { SelectSample } from '@/components/catalog/select-sample'
@@ -25,6 +26,7 @@ const links = [
   { id: 'popover', name: 'Popover', number: '11' },
   { id: 'slider', name: 'Slider', number: '12' },
   { id: 'tabs', name: 'Tabs', number: '13' },
+  { id: 'filter-combobox', name: 'Filter combobox', number: '14' },
 ] as const
 
 const noteItems = [
@@ -308,6 +310,20 @@ export function App() {
   <TabsContent value="satin">A slight sheen.</TabsContent>
 </Tabs>`}>
                 <TabsSample />
+              </Specimen>
+              <Specimen index="14" item="filter-combobox" title="Filter combobox" summary="Search workshop choices, then edit or remove each filter without leaving the field." usage={`<FilterCombobox
+  items={matchingChoices} value={filters} inputValue={query}
+  open={open} editingId={editingId}
+  onValueChange={setFilters} onInputValueChange={setQuery}
+  onOpenChange={setOpen} onEditingIdChange={setEditingId}
+  texts={{
+    label: 'Workshop filters', placeholder: 'Search',
+    triggerLabel: 'Show workshop choices', emptyText: 'No matching choices.',
+    editLabel: (item) => \`Edit \${item.category}: \${item.label}\`,
+    removeLabel: (item) => \`Remove \${item.category}: \${item.label}\`,
+  }}
+/>`}>
+                <FilterComboboxSample />
               </Specimen>
             </div>
           </div>

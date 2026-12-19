@@ -46,7 +46,9 @@ const choicesPath = 'app/features/stock/choices.tsx'
 const standardPath = 'app/features/standard/samples.tsx'
 const interactivePath = 'app/features/interactive/samples.tsx'
 const heightsPath = 'app/features/forms/control-heights.tsx'
+const filterPath = 'app/features/stock/filter-combobox.tsx'
 const standalones = {
+  combobox: ['Combobox, ComboboxInput', '<Combobox items={["Papir"]}><ComboboxInput aria-label="Søk etter lagervarer" /></Combobox>'],
   button: ['Button', '<Button>Save note</Button>'],
   alert: ['Alert, AlertDescription', '<Alert role="status"><AlertDescription>Stock available</AlertDescription></Alert>'],
   card: ['Card, CardHeader, CardTitle, CardDescription, CardContent, CardInset', '<Card><CardHeader><CardTitle as="h1">Stock</CardTitle><CardDescription>Paper</CardDescription></CardHeader><CardContent><CardTitle as="h2">Details</CardTitle><CardInset shape="sharp"><CardTitle as="h3">Weight</CardTitle></CardInset></CardContent></Card>'],
@@ -152,6 +154,10 @@ async function app(cwd, item, version = current) {
       .replaceAll('@/components/ui/', '~/widgets/primitives/').replace('@/lib/utils', '~/shared/cn')
     await put(cwd, heightsPath, sample.replace('size={12}', 'size={12} controlSize="sm"'))
     source = `import { ControlHeightsFixture } from '~/features/forms/control-heights'\nconst view = <ControlHeightsFixture />`
+  } else if (item === 'filter-combobox') {
+    const sample = await readFile('tests/filter-combobox-fixture.tsx', 'utf8')
+    await put(cwd, filterPath, sample.replaceAll('@/components/ui/', '~/widgets/primitives/'))
+    source = `import { FilterComboboxFixture } from '~/features/stock/filter-combobox'\nconst view = <FilterComboboxFixture />`
   } else if (Object.hasOwn(standalones, item)) {
     const [names, view] = standalones[item]
     source = `import { ${names} } from '~/widgets/primitives/${item}'\nconst view = ${view}`
@@ -898,7 +904,96 @@ async function upgradeGuidanceAndRollback(cwd, old) {
   console.log(`Upgraded ${old} to ${current}, checked class guidance and source drift in both, and rebuilt after byte-for-byte rollback.`)
 }
 
+async function exerciseFilterCombobox(cwd) {
+  const { server: preview, url: local } = await servePages(0, join(cwd, 'dist'))
+  try {
+    const browser = await chromium.launch({ channel: 'chrome' })
+    try {
+      const page = await browser.newPage({ viewport: { width: 390, height: 600 } })
+      const errors = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      await page.goto(local)
+      const input = page.getByRole('combobox', { name: 'Filtrer lager' })
+      const list = page.getByRole('listbox')
+      const status = page.locator('p[role=status]')
+      const preset = page.getByRole('button', { name: 'Bruk lagret filter' })
+      await preset.click()
+      await expect(input).toBeFocused()
+      await expect(input).toHaveValue('a')
+      await expect(status).toHaveText('11, 21')
+      await expect(list.getByRole('option')).toHaveText(['Kartong', 'Papir'])
+      await list.getByRole('option', { name: 'Kartong' }).click()
+      await expect(status).toHaveText('12, 21')
+      await expect(list).toBeHidden()
+      await expect(input).toHaveValue('')
+      const edit = page.getByRole('button', { name: 'Endre Kartong' })
+      await edit.click()
+      await expect(list.getByRole('option')).toHaveText(['Lin', 'Kartong', 'Papir'])
+      await page.locator('body').click({ position: { x: 2, y: 2 } })
+      await expect(list).toBeHidden()
+      await expect(edit).toHaveAttribute('aria-expanded', 'false')
+      await page.getByRole('button', { name: 'Fjern Kartong' }).click()
+      await expect(input).toBeFocused()
+      await expect(status).toHaveText('21')
+      assert.deepEqual(errors, [])
+    } finally {
+      await browser.close()
+    }
+  } finally {
+    await new Promise((done) => preview.close(done))
+  }
+}
+
+async function checkFilterCombobox(cwd, rsc) {
+  const path = primitivePath('filter-combobox')
+  const installed = await read(cwd, path)
+  const snapshotPath = payloadPath(current, 'filter-combobox')
+  const snapshot = JSON.parse(await read(cwd, snapshotPath))
+  for (const dependency of ['button', 'combobox']) {
+    assert.match(installed, new RegExp(`from ['"]~/widgets/primitives/${dependency}['"]`))
+    assert.match(await read(cwd, primitivePath(dependency)), /from ["']~\/shared\/cn["']/)
+  }
+  assert.equal(/^['"]use client['"]/.test(installed), rsc)
+  if (process.env.PLAYWRIGHT_CHROME === '1') await exerciseFilterCombobox(cwd)
+  for (const name of ['filter-combobox', 'combobox', 'button']) {
+    const source = primitivePath(name)
+    await rejectBuild(cwd, source, `${await read(cwd, source)}\nexport const changed = true\n`, /Assembly source drift/)
+  }
+  await rejectBuild(cwd, snapshotPath, JSON.stringify({ ...snapshot, files: snapshot.files.slice(1) }), /Invalid frozen item inventory/)
+  await rejectBuild(cwd, 'app/features/stock/local.tsx', 'export const field = <input />\n', /native form field/)
+  await rejectBuild(cwd, 'app/features/stock/local.tsx', 'export const layout = <div className="px-[13px]" />\n', /local spacing overrides/)
+  await build(cwd, current)
+  console.log(`FilterCombobox, RSC ${rsc}: verified aliases, all three pinned sources, and six invalid builds stopped before bundling.`)
+}
+
+async function upgradeFilterComboboxAndRollback(cwd, old) {
+  const original = ['components.json', 'package.json', 'package-lock.json', 'main.tsx', 'app/theme.css',
+    primitivePath('combobox'), licensePath, ...checkerPaths, ...newCheckerPaths, payloadPath(old, 'combobox')]
+  const saved = new Map(await Promise.all(original.map(async (path) => [path, await read(cwd, path)])))
+  await selectVersion(cwd, current, 'filter-combobox', false)
+  await install(cwd, '@assembly/build-check', '@assembly/filter-combobox')
+  await app(cwd, 'filter-combobox')
+  await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
+  await npm(cwd, 'ci', '--strict-peer-deps', '--no-fund')
+  const withoutClientDirective = (source) => source.replace(/^["']use client["'];?\n\n?/, '')
+  assert.equal(withoutClientDirective(await read(cwd, primitivePath('combobox'))), withoutClientDirective(saved.get(primitivePath('combobox'))))
+  await build(cwd, current)
+  await checkFilterCombobox(cwd, false)
+  const added = [filterPath, primitivePath('filter-combobox'), primitivePath('button'), payloadPath(current, 'filter-combobox')]
+  for (const path of added) await rm(join(cwd, path))
+  for (const [path, contents] of saved) await put(cwd, path, contents)
+  await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
+  await npm(cwd, 'ci', '--strict-peer-deps', '--no-fund')
+  await build(cwd, old)
+  for (const [path, contents] of saved) assert.equal(await read(cwd, path), contents, path)
+  for (const path of added) await assert.rejects(read(cwd, path), { code: 'ENOENT' })
+  console.log(`Upgraded ${old} to ${current}, then rebuilt ${old} after byte-for-byte rollback.`)
+}
+
 try {
+  const filterBaseline = 'v0.7.3'
+  await upgradeFilterComboboxAndRollback(await fixture('filter-v073', filterBaseline, 'combobox', false, '7.0.2'), filterBaseline)
+  await checkFilterCombobox(await fixture('filter-rsc', current, 'filter-combobox', true, release.devDependencies.typescript), true)
   const guidanceBaseline = 'v0.7.2'
   await upgradeGuidanceAndRollback(await fixture('guidance', guidanceBaseline, 'button', false, release.devDependencies.typescript), guidanceBaseline)
   await upgradeNestedAndRollback(await fixture('nested-v071', 'v0.7.1', 'select', false, release.devDependencies.typescript))
