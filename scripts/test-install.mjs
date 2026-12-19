@@ -70,6 +70,7 @@ const checkerPaths = [
   'scripts/assembly-check/package.json', 'scripts/assembly-check/package-lock.json',
 ]
 const newCheckerPaths = ['scripts/ui-style.mjs', 'scripts/ui-text.mjs', 'scripts/check-button-labels.mjs']
+const extraCheckerPaths = ['scripts/check-ui-journey.mjs', 'scripts/assembly-check/shadcn-lint.mjs']
 const read = (cwd, path) => readFile(join(cwd, path), 'utf8')
 const npm = (cwd, ...args) => exec('npm', args, { cwd })
 const address = (version, item) => `${url}r/${version}/${item}.json`
@@ -107,6 +108,7 @@ async function build(cwd, version) {
   const assets = (await read(cwd, 'dist/index.html')).match(/href="(\/assets\/[^\"]+\.css)"/)
   assert.ok(assets)
   assert.match(await read(cwd, `dist${assets[1]}`), /--color-background:#faf6ef/)
+  return stderr
 }
 
 async function rejectBuild(cwd, path, contents, error) {
@@ -282,7 +284,7 @@ async function upgradeAndRollback(cwd) {
   await assert.rejects(read(cwd, selectPath), { code: 'ENOENT' })
   await assert.rejects(read(cwd, listPath), { code: 'ENOENT' })
   assert.notEqual(await read(cwd, 'package-lock.json'), saved.find(([path]) => path === 'package-lock.json')[1])
-  for (const path of [...newCheckerPaths, tablePath, 'app/features/stock/sample.tsx', `.assembly/${current}/table-controls.json`]) await rm(join(cwd, path))
+  for (const path of [...newCheckerPaths, ...extraCheckerPaths, tablePath, 'app/features/stock/sample.tsx', `.assembly/${current}/table-controls.json`]) await rm(join(cwd, path))
   for (const [path, contents] of saved) await put(cwd, path, contents)
   await npm(cwd, 'ci', '--strict-peer-deps', '--no-fund')
   await build(cwd, previous)
@@ -296,7 +298,7 @@ async function upgradePrimitivesAndRollback(cwd) {
     'components.json', 'package.json', 'package-lock.json', 'main.tsx', 'app/theme.css',
     'app/features/stock/sample.tsx', tablePath, licensePath, payloadPath(baseline, 'table-controls'), ...checkerPaths,
   ]
-  const added = [...newCheckerPaths, notePath, ...primitives.map(primitivePath), ...itemsFor('note-review').map((item) => payloadPath(current, item))]
+  const added = [...newCheckerPaths, ...extraCheckerPaths, notePath, ...primitives.map(primitivePath), ...itemsFor('note-review').map((item) => payloadPath(current, item))]
   const saved = new Map(await Promise.all(originalPaths.map(async (path) => [path, await read(cwd, path)])))
   await selectVersion(cwd, current, 'note-review', false)
   await install(cwd, '@assembly/build-check', '@assembly/table-controls')
@@ -320,7 +322,7 @@ async function upgradePrimitivesAndRollback(cwd) {
 async function upgradeChoicesAndRollback(cwd) {
   const originalPaths = ['components.json', 'package.json', 'package-lock.json', 'main.tsx',
     selectPath, listPath, licensePath, payloadPath(choicesBaseline, 'list-controls'), ...checkerPaths]
-  const added = [...newCheckerPaths, choicesPath, primitivePath('combobox'), primitivePath('button'), ...typedItems.map((item) => payloadPath(current, item))]
+  const added = [...newCheckerPaths, ...extraCheckerPaths, choicesPath, primitivePath('combobox'), primitivePath('button'), ...typedItems.map((item) => payloadPath(current, item))]
   const saved = new Map(await Promise.all(originalPaths.map(async (path) => [path, await read(cwd, path)])))
   await selectVersion(cwd, current, 'typed-choices', false)
   await install(cwd, '@assembly/build-check', '@assembly/list-controls', '@assembly/combobox', '@assembly/button')
@@ -346,7 +348,7 @@ async function upgradeStandardAndRollback(cwd) {
     selectPath, listPath, primitivePath('combobox'), primitivePath('button'), licensePath, ...typedItems.map((item) => payloadPath(standardBaseline, item)), ...checkerPaths]
   const saved = new Map(await Promise.all(original.map(async (path) => [path, await read(cwd, path)])))
   const added = [standardPath, ...standardItems].map((name) => name === standardPath ? name : primitivePath(name))
-    .concat(newCheckerPaths, itemsFor('standard-upgrade').map((name) => payloadPath(current, name)))
+    .concat(newCheckerPaths, extraCheckerPaths, itemsFor('standard-upgrade').map((name) => payloadPath(current, name)))
   await selectVersion(cwd, current, 'standard-upgrade', false)
   await install(cwd, '@assembly/build-check', ...itemsFor('standard-upgrade').map((name) => `@assembly/${name}`))
   await app(cwd, 'standard-upgrade')
@@ -436,7 +438,7 @@ async function upgradeInteractiveAndRollback(cwd) {
     ...originalItems.map(primitivePath), ...originalItems.map((name) => payloadPath(interactiveBaseline, name)), ...checkerPaths]
   const saved = new Map(await Promise.all(original.map(async (path) => [path, await read(cwd, path)])))
   const installed = itemsFor('interactive-upgrade')
-  const added = [...newCheckerPaths, interactivePath, ...interactiveItems.map(primitivePath), ...installed.map((name) => payloadPath(current, name))]
+  const added = [...newCheckerPaths, ...extraCheckerPaths, interactivePath, ...interactiveItems.map(primitivePath), ...installed.map((name) => payloadPath(current, name))]
   await selectVersion(cwd, current, 'interactive-upgrade', false)
   await install(cwd, '@assembly/build-check', ...installed.map((name) => `@assembly/${name}`))
   await app(cwd, 'interactive-upgrade')
@@ -756,7 +758,7 @@ html.large-text { font-size: var(--test-text-size); }
   for (const path of sources) await rejectBuild(cwd, path, `${await read(cwd, path)}\nexport const proofDrift = true\n`, /Assembly source drift/)
   await proveQualityRules(cwd)
   await build(cwd, current)
-  for (const path of newCheckerPaths) await rm(join(cwd, path))
+  for (const path of [...newCheckerPaths, ...extraCheckerPaths]) await rm(join(cwd, path))
   for (const item of heightItems) await rm(join(cwd, payloadPath(current, item)))
   for (const [path, contents] of saved) await put(cwd, path, contents)
   await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
@@ -806,6 +808,7 @@ async function upgradeVendorAndRollback(cwd) {
   }
   await rm(join(cwd, font))
   for (const path of [first, second]) await rm(join(cwd, path))
+  for (const path of extraCheckerPaths) await rm(join(cwd, path))
   await rm(join(cwd, payloadPath(current, 'select')))
   for (const [path, contents] of saved) await put(cwd, path, contents)
   await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
@@ -839,6 +842,7 @@ async function upgradeNestedAndRollback(cwd) {
       } finally { await rm(join(cwd, path)) }
     }
   }
+  for (const path of extraCheckerPaths) await rm(join(cwd, path))
   await rm(join(cwd, payloadPath(current, 'select')))
   for (const [path, contents] of saved) await put(cwd, path, contents)
   await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
@@ -894,6 +898,7 @@ async function upgradeGuidanceAndRollback(cwd, old) {
     await rejectBuild(cwd, button, `${saved.get(button)}\n`, /Assembly source drift/)
   }
   await rm(join(cwd, path))
+  for (const file of extraCheckerPaths) await rm(join(cwd, file))
   await rm(join(cwd, payloadPath(current, 'button')))
   for (const [path, contents] of saved) await put(cwd, path, contents)
   await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
@@ -981,7 +986,7 @@ async function upgradeFilterComboboxAndRollback(cwd, old) {
   assert.equal(withoutClientDirective(await read(cwd, primitivePath('combobox'))), withoutClientDirective(saved.get(primitivePath('combobox'))))
   await build(cwd, current)
   await checkFilterCombobox(cwd, false)
-  const added = [filterPath, primitivePath('filter-combobox'), primitivePath('button'), payloadPath(current, 'filter-combobox')]
+  const added = [...extraCheckerPaths, filterPath, primitivePath('filter-combobox'), primitivePath('button'), payloadPath(current, 'filter-combobox')]
   for (const path of added) await rm(join(cwd, path))
   for (const [path, contents] of saved) await put(cwd, path, contents)
   await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
@@ -992,7 +997,61 @@ async function upgradeFilterComboboxAndRollback(cwd, old) {
   console.log(`Upgraded ${old} to ${current}, then rebuilt ${old} after byte-for-byte rollback.`)
 }
 
-try {
+async function checkDistributedJourney() {
+  const old = 'v0.8.0'
+  const cwd = await fixture('journey-upgrade', old, 'button', false, release.devDependencies.typescript)
+  const button = primitivePath('button')
+  const theme = 'app/theme.css'
+  const savedPaths = ['components.json', 'package.json', 'package-lock.json', 'main.tsx', button, theme, licensePath, ...checkerPaths, ...newCheckerPaths]
+  const saved = new Map(await Promise.all(savedPaths.map(async (path) => [path, await read(cwd, path)])))
+  await selectVersion(cwd, current, 'button', false)
+  await install(cwd, '@assembly/build-check', '@assembly/button')
+  await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
+  await rejectBuild(cwd, button, `${await read(cwd, button)}\n`, /Assembly source drift/)
+  const usage = `import { Button } from '~/widgets/primitives/button'\nexport const ProofButton = () => <Button className="p-4">Publish proof</Button>\n`
+  await rejectBuild(cwd, 'app/widgets/usage.tsx', usage, /shadcn\/no-restyle/)
+  const localStyle = 'app/region.css'
+  await put(cwd, localStyle, '.region-grid { display: grid; }\n')
+  await put(cwd, 'main.tsx', `import './app/theme.css'
+import './app/region.css'
+import { useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { Button } from '~/widgets/primitives/button'
+function Proof() {
+  const [saved, setSaved] = useState(false)
+  return <main><div className="region-grid"><Button className="mt-4 w-full" onClick={() => setSaved(true)}>Save proof</Button></div>{saved && <span role="status">Proof saved</span>}</main>
+}
+createRoot(document.getElementById('root')!).render(<Proof />)
+`)
+  const advice = await build(cwd, current)
+  assert.match(advice, /advice: \[shadcn\/no-unknown-classes\] "region-grid" is not recognized by Tailwind\. Check whether it comes from local CSS before changing it\./)
+  const { server: preview, url: pageUrl } = await servePages(0, join(cwd, 'dist'))
+  try {
+    const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROME === '1' ? 'chrome' : undefined })
+    try {
+      const page = await browser.newPage({ viewport: { width: 390, height: 640 } })
+      const { textLayoutProblems, responseProblems, contrastResults } = await import(pathToFileURL(join(cwd, 'scripts/check-ui-journey.mjs')).href)
+      await page.goto(pageUrl)
+      await page.getByRole('button', { name: 'Save proof' }).click()
+      const status = page.getByRole('status')
+      assert.deepEqual(await responseProblems(status, 'Proof saved'), [])
+      assert.deepEqual(await textLayoutProblems(status), [])
+      const region = page.getByRole('main')
+      assert.deepEqual(await textLayoutProblems(region), [])
+      assert.deepEqual((await contrastResults(region)).violations, [])
+    } finally { await browser.close() }
+  } finally { await new Promise((done) => preview.close(done)) }
+  for (const path of [...extraCheckerPaths, payloadPath(current, 'button'), localStyle]) await rm(join(cwd, path))
+  for (const [path, content] of saved) await put(cwd, path, content)
+  await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
+  await npm(cwd, 'ci', '--strict-peer-deps', '--no-fund')
+  await build(cwd, old)
+  for (const [path, content] of saved) assert.equal(await read(cwd, path), content, path)
+  for (const path of extraCheckerPaths) await assert.rejects(read(cwd, path), { code: 'ENOENT' })
+  console.log(`Installed the ${current} checker, exercised the consumer in Chromium, and restored ${old} byte for byte.`)
+}
+
+async function checkExistingInstalls() {
   const filterBaseline = 'v0.7.3'
   await upgradeFilterComboboxAndRollback(await fixture('filter-v073', filterBaseline, 'combobox', false, '7.0.2'), filterBaseline)
   await checkFilterCombobox(await fixture('filter-rsc', current, 'filter-combobox', true, release.devDependencies.typescript), true)
@@ -1039,6 +1098,11 @@ try {
     await build(consumer, current)
     console.log(`RSC ${rsc}: twelve separate invalid builds stopped before bundling; restored build passed.`)
   }
+}
+
+try {
+  await checkDistributedJourney()
+  if (process.env.ASSEMBLY_INSTALL_CHECKER_ONLY !== '1') await checkExistingInstalls()
 } catch (error) {
   console.error(error.stdout, error.stderr)
   throw error
