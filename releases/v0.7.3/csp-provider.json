@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "csp-provider",
+  "title": "CSP provider",
+  "description": "Disable runtime style elements injected by Base UI under this provider.",
+  "dependencies": [
+    "@base-ui/react@1.9.0"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/csp-provider.tsx",
+      "content": "\"use client\"\n\nimport { CSPProvider as CSPProviderPrimitive } from \"@base-ui/react/csp-provider\"\nimport type { PropsWithChildren } from \"react\"\n\nfunction CSPProvider({ children }: PropsWithChildren) {\n  return <CSPProviderPrimitive disableStyleElements>{children}</CSPProviderPrimitive>\n}\n\nexport { CSPProvider }\n",
+      "type": "registry:ui"
+    },
+    {
+      "path": "docs/registry-license.md",
+      "content": "# Assembly UI license notices\n\n## Assembly UI\n\nMIT License\n\nCopyright (c) 2026 johan-eilertsen\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n\n## shadcn/ui\n\nThe Alert, AlertDialog, Badge, Button, Card, Combobox, Dialog, Input, Label,\nMenu, Popover, Select, Sheet, Skeleton, Slider, Tabs and Textarea implementations\nadapt shadcn/ui Base UI components.\n\nMIT License\n\nCopyright (c) 2023 shadcn\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+      "type": "registry:file",
+      "target": "@ui/assembly-license.md"
+    }
+  ],
+  "type": "registry:ui"
+}

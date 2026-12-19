@@ -160,9 +160,49 @@ const paintClass = /^(?:(?:inset-)?ring(?:-offset)?|bg|text|(?:inset-)?shadow|dr
 const typeClass = /^(?:font(?:-stretch)?|leading|tracking|text)$/
 const dimensionHint = /^(?:length|size|number):/
 
+function withVariants(token, classes) {
+  const variants = splitClasses(token, /:/).slice(0, -1)
+  return classes.split(' ').map((name) => [...variants, name].join(':')).join(' ')
+}
+
+const paintTokens = { bg: 'background', border: 'border', 'ring-offset': 'background', ring: 'ring', 'inset-ring': 'ring', from: 'primary', via: 'muted', to: 'accent' }
+
+function classMessage(category, token, prefix, property) {
+  if (category === 'color') {
+    const paint = prefix?.replace(/^gradient-/, '')
+    const color = paintTokens[paint] ?? (/^(?:border-|divide)/.test(paint) ? 'border' : 'foreground')
+    const example = property === 'background-image' ? '[background-image:linear-gradient(var(--color-primary),var(--color-background))]'
+      : property && (colorProperty.test(property) || /^(?:background|border|outline|text-decoration|column-rule)$/.test(property))
+        ? `[${property}:var(--color-${/^background/.test(property) ? 'background' : 'foreground'})]`
+      : paint && paintClass.test(paint) ? `${paint}-${color}` : undefined
+    const replacement = example ? `Use a token for the same paint role here, e.g. \`${withVariants(token, example)}\`.`
+      : 'Replace the raw paint here with a theme value such as `var(--color-foreground)`, keeping the property and any variants.'
+    return `local color overrides (${token}) bypass the theme. ${replacement} Re-run your build.`
+  }
+  if (category === 'spacing') {
+    const stack = prefix === 'space-y' ? 'flex flex-col gap-4' : prefix === 'space-x' ? 'flex gap-4' : undefined
+    const scale = /^(?:grid-|auto-)/.test(prefix) ? (prefix.startsWith('auto-') ? 'fr' : '2') : '4'
+    const example = property ? `[${property}:var(--spacing)]` : stack || `${prefix}-${scale}`
+    const where = stack ? 'on the parent, using flex or grid' : 'here'
+    return `local spacing overrides (${token}) bypass shared spacing. Use the shared scale ${where}, e.g. \`${withVariants(token, example)}\`. Re-run your build.`
+  }
+  return `use semantic tokens or the shared scale instead of local ${category} overrides (${token})`
+}
+
+const classChoices = { w: ['w-full', 'w-auto'], mt: ['mt-4', 'mt-2'], bg: ['bg-primary', 'bg-muted'], text: ['text-foreground', 'text-muted-foreground'] }
+
+export function staticClassMessage(fragment = '') {
+  const token = fragment.endsWith('-') ? splitClasses(fragment, /\s/).at(-1) ?? '' : ''
+  const prefix = splitClasses(token, /:/).at(-1)?.slice(0, -1)
+  const choices = Object.hasOwn(classChoices, prefix) ? classChoices[prefix].map((name) => withVariants(token, name)) : classChoices.w
+  return `this class expression is not statically checkable: Tailwind needs complete utility names in source. Choose explicit classes here using your condition, e.g. \`wide ? "${choices[0]}" : "${choices[1]}"\`. Re-run your build.`
+}
+
 export function classDiagnostics(text) {
-  const violations = new Set()
-  const report = (category, utility) => violations.add(`use semantic tokens or the shared scale instead of local ${category} overrides (${utility})`)
+  const violations = new Map()
+  const report = (category, token, prefix, property) => {
+    if (!violations.has(token)) violations.set(token, classMessage(category, token, prefix, property))
+  }
   for (const token of splitClasses(text, /\s/)) {
     const utility = splitClasses(token, /:/).at(-1).replace(/^[!-]+|!$/g, '')
     const arbitrary = /^([\w-]+)-([[(])(.*)[\])](?:\/(.*))?$/.exec(utility)
@@ -171,7 +211,7 @@ export function classDiagnostics(text) {
       const [, name, raw] = property
       const value = raw.replaceAll('_', ' ')
       const category = name.startsWith('--') && !/^var\(--[\w-]+\)$/.test(value) ? 'token' : valueViolation(name, value)
-      if (category) report(category, token)
+      if (category) report(category, token, undefined, name)
       continue
     }
     if (arbitrary) {
@@ -179,21 +219,21 @@ export function classDiagnostics(text) {
       let value = raw.replaceAll('_', ' ').replace(/^(?:length|size|number|color|family-name):/, '')
       if (opener === '(' && /^--_?[a-z][\w-]*$/i.test(value)) value = `var(${value})`
       const nodes = valueParser(value).nodes
-      if (rawColor(nodes)) report('color', token)
-      else if (spacingClass.test(prefix) && (!semanticMetric(nodes, /^(?:size|(?:min-|max-)?[wh]|basis|grid-|auto-)/.test(prefix) ? 'size' : 'spacing') || modifier)) report('spacing', token)
+      if (rawColor(nodes)) report('color', token, prefix)
+      else if (spacingClass.test(prefix) && (!semanticMetric(nodes, /^(?:size|(?:min-|max-)?[wh]|basis|grid-|auto-)/.test(prefix) ? 'size' : 'spacing') || modifier)) report('spacing', token, prefix)
       else if (typeClass.test(prefix) && (prefix !== 'text' || dimensionHint.test(raw) || /^(?:[-+.\d]|calc\(|clamp\(|min\(|max\()/.test(value) && !/^var/.test(value))) {
         if (!semanticMetric(nodes, 'typography') || modifier) report('typography', token)
       } else if (paintClass.test(prefix) && !semanticColorValue(nodes) &&
         !(prefix === 'bg' && semanticPaint(nodes)) &&
-        !(/^(?:stroke|border|outline|ring|decoration)$/.test(prefix) && /^(?:\d*\.)?\d+(?:px)?$/.test(value))) report('color', token)
+        !(/^(?:stroke|border|outline|ring|decoration)$/.test(prefix) && /^(?:\d*\.)?\d+(?:px)?$/.test(value))) report('color', token, prefix)
       else if (prefix === 'text' && modifier && !/^\d+(?:\.\d+)?$/.test(modifier)) report('typography', token)
       continue
     }
     const match = /^(.+?)-((?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|mauve|olive|mist|taupe)-\d{2,3}(?:\/.*)?|(?:white|black)(?:\/.*)?)$/.exec(utility)
-    if (match && paintClass.test(match[1]) && (palette.test(match[2]) || /^(?:white|black)/.test(match[2]))) report('color', token)
+    if (match && paintClass.test(match[1]) && (palette.test(match[2]) || /^(?:white|black)/.test(match[2]))) report('color', token, match[1])
     const [base, modifier] = splitClasses(utility, /\//)
-    if (modifier && /^\[|^\(/.test(modifier)) report(base.startsWith('text-') ? 'typography' : 'color', token)
-    if (/^space-[xy]-/.test(utility)) report('spacing', token)
+    if (/^space-[xy]-/.test(utility)) report('spacing', token, utility.slice(0, 7))
+    if (modifier && /^\[|^\(/.test(modifier)) report(base.startsWith('text-') ? 'typography' : 'color', token, base.split('-').slice(0, -1).join('-'))
   }
-  return [...violations]
+  return [...violations.values()]
 }

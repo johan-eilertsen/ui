@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { classDiagnostics, colorViolation, cssDiagnostics } from './ui-style.mjs'
+import { classDiagnostics, colorViolation, cssDiagnostics, staticClassMessage } from './ui-style.mjs'
 import { includesVisibleLabel, isClickHere, normalizeText, textAdvice } from './ui-text.mjs'
 
 export const ts = createRequire(new URL('./assembly-check/package.json', import.meta.url))('typescript')
@@ -229,7 +229,12 @@ function sourceDiagnostics(path, text, approved, uiDir, authoring) {
   const checkClasses = (node) => {
     if (!node || checked.has(node)) return
     checked.add(node)
-    if (!visitClasses(node)) finding(node, 'use statically checkable className values: literal classes, local constants, CSS Modules or cn with explicit branches')
+    if (!visitClasses(node)) {
+      const expression = unwrap(node)
+      const fragment = ts.isTemplateExpression(expression) ? expression.head.text
+        : ts.isBinaryExpression(expression) && expression.operatorToken.kind === ts.SyntaxKind.PlusToken ? valueOf(expression.left) : undefined
+      finding(node, staticClassMessage(fragment))
+    }
   }
   const visuallyHidden = (node) => /(?:^|\s)sr-only(?:\s|$)/.test(valueOf(initializer(namedAttr(node, 'className'))) ?? '')
   const isHidden = (node) => valueOf(initializer(namedAttr(node, 'aria-hidden'))) === 'true' ||
@@ -324,13 +329,14 @@ function sourceDiagnostics(path, text, approved, uiDir, authoring) {
       const genuineLink = tag === 'a' && Boolean(namedAttr(node, 'href'))
       if (!genuineLink && /^(?:div|span|p|li|a|section|article|img|svg|path)$/i.test(tag) && ['onClick', 'onKeyDown', 'onKeyUp', 'onKeyPress'].some((attr) => namedAttr(node, attr))) finding(node, 'use a shared control or a real link instead of a clickable non-control element')
     }
-    if (tag === 'SelectTrigger' && !approved) {
+    const selectTrigger = tag === 'SelectTrigger' && !approved
+    if (selectTrigger) {
       for (const attr of node.attributes.properties) {
         if (ts.isJsxSpreadAttribute(attr)) finding(attr, 'pass SelectTrigger props explicitly instead of spreading them')
         else if (attr.name.getText(tree) === 'className') {
           const init = initializer(attr)
           const value = init && (ts.isStringLiteral(init) || ts.isNoSubstitutionTemplateLiteral(init)) ? init.text.trim().split(/\s+/).sort().join(' ') : ''
-          if (!selectTriggerLayouts.has(value)) finding(attr, 'use only the static SelectTrigger layout classes w-full or w-full min-w-max')
+          if (!selectTriggerLayouts.has(value)) finding(attr, 'SelectTrigger only accepts static layout classes to keep shared sizing. Omit className or use `w-full` or `w-full min-w-max` here; put other layout on a wrapper. Re-run your build.')
         }
       }
     }
@@ -338,7 +344,7 @@ function sourceDiagnostics(path, text, approved, uiDir, authoring) {
       if (!ts.isJsxAttribute(attr)) continue
       const name = attr.name.getText(tree)
       if (name === 'style') finding(attr, 'use shared CSS tokens instead of inline styles')
-      if (name === 'className') checkClasses(initializer(attr))
+      if (name === 'className' && !selectTrigger) checkClasses(initializer(attr))
       if (paintAttributes.test(name)) {
         const init = initializer(attr)
         const value = valueOf(init)
