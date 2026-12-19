@@ -927,7 +927,8 @@ async function exerciseFilterCombobox(cwd) {
       await expect(list).toBeHidden()
       await expect(input).toHaveValue('')
       const edit = page.getByRole('button', { name: 'Endre Kartong' })
-      await edit.click()
+      await expect(edit).toHaveAttribute('title', 'Kartong')
+      await edit.getByText('Kartong', { exact: true }).click()
       await expect(list.getByRole('option')).toHaveText(['Lin', 'Kartong', 'Papir'])
       await page.locator('body').click({ position: { x: 2, y: 2 } })
       await expect(list).toBeHidden()
@@ -935,6 +936,7 @@ async function exerciseFilterCombobox(cwd) {
       await page.getByRole('button', { name: 'Fjern Kartong' }).click()
       await expect(input).toBeFocused()
       await expect(status).toHaveText('21')
+      await expect(list).toBeHidden()
       assert.deepEqual(errors, [])
     } finally {
       await browser.close()

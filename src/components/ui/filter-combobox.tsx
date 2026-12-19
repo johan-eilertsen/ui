@@ -1,7 +1,7 @@
 'use client'
 
 import { useImperativeHandle, useRef, type ComponentProps, type FocusEvent, type Ref } from 'react'
-import { IconPencil, IconX } from '@tabler/icons-react'
+import { IconX } from '@tabler/icons-react'
 import { Button } from '@/components/ui/button'
 import {
   Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxInputGroup,
@@ -107,16 +107,17 @@ export function FilterCombobox<Item extends FilterComboboxItem>({
           <div data-slot="filter-combobox-chips" className="flex min-w-0 items-center gap-1 overflow-x-auto overscroll-x-contain scrollbar-none">
             {value.map((item) => (
               <div key={item.id} data-slot="filter-combobox-chip" className="flex max-w-full shrink-0 items-center rounded-md bg-secondary text-secondary-foreground">
-                <span className="min-w-0 max-w-40 truncate ps-1.5 text-xs" title={item.label}>{item.label}</span>
                 <Button
-                  type="button" variant="ghost" size="icon-xs" className={chipButton}
+                  type="button" variant="ghost" size="xs"
+                  className={`${chipButton} min-w-0 shrink justify-start rounded-s-md rounded-e-none`}
+                  title={item.label}
                   aria-haspopup="listbox" aria-expanded={open && editingId === item.id}
                   aria-label={texts.editLabel(item)} onFocus={revealChipAction} onClick={() => edit(item)}
                 >
-                  <IconPencil aria-hidden="true" className="size-3.5" />
+                  <span className="min-w-0 max-w-40 truncate">{item.label}</span>
                 </Button>
                 <Button
-                  type="button" variant="ghost" size="icon-xs" className={chipButton}
+                  type="button" variant="ghost" size="icon-xs" className={`${chipButton} rounded-s-none rounded-e-md`}
                   aria-label={texts.removeLabel(item)} onFocus={revealChipAction} onClick={() => remove(item)}
                 >
                   <IconX aria-hidden="true" className="size-3.5" />
