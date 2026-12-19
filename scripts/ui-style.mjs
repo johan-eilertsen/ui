@@ -166,25 +166,83 @@ function withVariants(token, classes) {
 }
 
 const paintTokens = { bg: 'background', border: 'border', 'ring-offset': 'background', ring: 'ring', 'inset-ring': 'ring', from: 'primary', via: 'muted', to: 'accent' }
+const simplePaintClass = /^(?:(?:inset-)?ring(?:-offset)?|bg|text|(?:inset-)?shadow|drop-shadow|fill|stroke|border(?:-[xytrblse])?|outline|decoration|accent|caret|from|via|to|divide)$/
+const sharedPaint = /^(?:background|foreground|primary(?:-foreground)?|secondary(?:-foreground)?|muted(?:-foreground)?|accent(?:-foreground)?|border|ring|input|destructive(?:-foreground)?|card(?:-foreground)?|popover(?:-foreground)?)$/
+const simpleSpacing = /^(-?)(?:\d+(?:\.\d+)?|\.\d+)(?:px|rem|em|ch|lh)?$/i
+const signedSpacingClass = /^(?:m[trblxyse]?|scroll-m[trblxyse]?|inset(?:-[xy])?|top|right|bottom|left|start|end|indent|translate(?:-[xyz])?)$/
+
+function plainPaint(value) {
+  return /^(?:#(?:[\da-f]{3}|[\da-f]{6})|[a-z]+)$/i.test(value)
+}
+
+function opacitySuffix(modifier) {
+  if (!modifier) return ''
+  const numeric = /^(?:\d+(?:\.\d+)?|\.\d+)$/
+  if (numeric.test(modifier) && Number(modifier) <= 100) return `/${modifier}`
+  const wrapped = /^\[(\d{0,3}(?:\.\d{1,4})?)(%?)\]$/.exec(modifier)
+  if (wrapped && numeric.test(wrapped[1])) {
+    const opacity = Number(wrapped[1]) * (wrapped[2] ? 1 : 100)
+    if (opacity <= 100) return `/${Number(opacity.toFixed(4))}`
+  }
+}
+
+function colorAdvice(base, modifier, prefix, property) {
+  const color = paintTokens[prefix] ?? (/^(?:border-|divide)/.test(prefix) ? 'border' : 'foreground')
+  const themeValue = `var(--color-${color})`
+  const opacity = opacitySuffix(modifier)
+  if (opacity === undefined) return { instruction: `Keep the opacity expression and variants; replace the raw paint with a theme value such as \`${themeValue}\`. Put the combined color and opacity in a theme token if the class cannot express both.` }
+  if (property) {
+    const raw = base.slice(property.length + 2, -1).replaceAll('_', ' ')
+    const propertyValue = property.startsWith('background') ? 'var(--color-background)' : themeValue
+    if ((colorProperty.test(property) || property === 'background') && plainPaint(raw)) return { example: `[${property}:${propertyValue}]` }
+    if (/gradient\(/i.test(raw)) return { instruction: `Keep the gradient layers, direction and stop positions; replace only the raw colors with theme values such as \`var(--color-primary)\`.` }
+    return { instruction: `Keep the property, variants, dimensions, offsets and layers, and preserve opacity; replace only the raw paint with a theme value such as \`${propertyValue}\`.` }
+  }
+  const arbitrary = /^[\w-]+-\[(.*)\]$/.exec(base)
+  const rawPaint = arbitrary?.[1].replace(/^color:/, '').replaceAll('_', ' ')
+  const namedPaint = base.startsWith(`${prefix}-`) ? base.slice(prefix.length + 1) : ''
+  if (simplePaintClass.test(prefix)) {
+    if (sharedPaint.test(namedPaint)) return { example: `${base}${opacity}` }
+    if (rawPaint ? plainPaint(rawPaint) : palette.test(namedPaint) || /^(?:black|white)$/.test(namedPaint)) {
+      return { example: `${prefix}-${color}${opacity}` }
+    }
+  }
+  return { instruction: `Keep the paint role, variants, opacity and any dimensions, layers or stop positions; replace only the raw paint with a theme value such as \`${themeValue}\`.` }
+}
+
+function spacingAdvice(base, modifier, prefix, property) {
+  if (/^(?:grid-(?:template|auto)-(?:columns|rows))$/.test(property) || /^(?:grid|auto)-(?:cols|rows)$/.test(prefix)) {
+    return { instruction: 'For the grid tracks, keep the template, track count and order, flexible tracks and functions; replace only the off-scale fixed length with a shared value such as `var(--spacing)`.' }
+  }
+  const negative = base.startsWith('-')
+  const raw = property ? base.slice(property.length + 2, -1) : /^-?[\w-]+-\[(.*)\]$/.exec(base)?.[1]
+  const simple = simpleSpacing.exec(raw ?? '')
+  const stack = prefix === 'space-y' ? 'flex flex-col gap-4' : prefix === 'space-x' ? 'flex gap-4' : undefined
+  if (!negative && !modifier && stack && (simple?.[1] === '' || /^space-[xy]-\d+$/.test(base))) {
+    return { example: stack, where: 'on the parent, using flex or grid' }
+  }
+  if (simple && !modifier && !stack) {
+    const sign = negative !== (simple[1] === '-') ? '-' : ''
+    if (property) return { example: `[${property}:${sign ? 'calc(var(--spacing)*-1)' : 'var(--spacing)'}]` }
+    if (!sign || signedSpacingClass.test(prefix)) return { example: `${sign}${prefix}-4` }
+  }
+  return { instruction: 'Keep the property or utility, variants, direction and layout structure; replace only off-scale lengths with a shared value such as `var(--spacing)`.' }
+}
 
 function classMessage(category, token, prefix, property) {
+  const utility = splitClasses(token, /:/).at(-1)
+  const important = utility.endsWith('!') || utility.startsWith('!')
+  const [base, modifier] = splitClasses(utility.replace(/^!|!$/g, ''), /\//)
+  const exampleAtUse = (example) => withVariants(token, example.split(' ').map((name) => `${name}${important ? '!' : ''}`).join(' '))
   if (category === 'color') {
-    const paint = prefix?.replace(/^gradient-/, '')
-    const color = paintTokens[paint] ?? (/^(?:border-|divide)/.test(paint) ? 'border' : 'foreground')
-    const example = property === 'background-image' ? '[background-image:linear-gradient(var(--color-primary),var(--color-background))]'
-      : property && (colorProperty.test(property) || /^(?:background|border|outline|text-decoration|column-rule)$/.test(property))
-        ? `[${property}:var(--color-${/^background/.test(property) ? 'background' : 'foreground'})]`
-      : paint && paintClass.test(paint) ? `${paint}-${color}` : undefined
-    const replacement = example ? `Use a token for the same paint role here, e.g. \`${withVariants(token, example)}\`.`
-      : 'Replace the raw paint here with a theme value such as `var(--color-foreground)`, keeping the property and any variants.'
+    const { example, instruction } = colorAdvice(base, modifier, prefix, property)
+    const replacement = example ? `Use a token for the same paint role here, e.g. \`${exampleAtUse(example)}\`.` : instruction
     return `local color overrides (${token}) bypass the theme. ${replacement} Re-run your build.`
   }
   if (category === 'spacing') {
-    const stack = prefix === 'space-y' ? 'flex flex-col gap-4' : prefix === 'space-x' ? 'flex gap-4' : undefined
-    const scale = /^(?:grid-|auto-)/.test(prefix) ? (prefix.startsWith('auto-') ? 'fr' : '2') : '4'
-    const example = property ? `[${property}:var(--spacing)]` : stack || `${prefix}-${scale}`
-    const where = stack ? 'on the parent, using flex or grid' : 'here'
-    return `local spacing overrides (${token}) bypass shared spacing. Use the shared scale ${where}, e.g. \`${withVariants(token, example)}\`. Re-run your build.`
+    const { example, where = 'here', instruction } = spacingAdvice(base, modifier, prefix, property)
+    const replacement = example ? `Use the shared scale ${where}, e.g. \`${exampleAtUse(example)}\`.` : instruction
+    return `local spacing overrides (${token}) bypass shared spacing. ${replacement} Re-run your build.`
   }
   return `use semantic tokens or the shared scale instead of local ${category} overrides (${token})`
 }

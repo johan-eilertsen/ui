@@ -852,6 +852,10 @@ async function upgradeGuidanceAndRollback(cwd, old) {
     ['"sm:text-red-500"', '"sm:text-foreground"', /local color overrides/, '`sm:text-foreground`'],
     ['"grid sm:gap-[17px]"', '"grid sm:gap-4"', /local spacing overrides/, '`sm:gap-4`'],
     ['{`sm:w-${size}`}', '{wide ? "sm:w-full" : "sm:w-auto"}', /statically checkable/, '`wide ? "sm:w-full" : "sm:w-auto"`'],
+    ['"bg-blue-600/50"', '"bg-background/50"', /local color overrides/, '`bg-background/50`'],
+    ['"-mt-[13px]"', '"-mt-4"', /local spacing overrides/, '`-mt-4`'],
+    ['"sm:hover:-translate-x-[13px]"', '"sm:hover:-translate-x-4"', /local spacing overrides/, '`sm:hover:-translate-x-4`'],
+    ['"sm:[grid-template-columns:17px_1fr]"', '"sm:[grid-template-columns:var(--spacing)_1fr]"', /local spacing overrides/, 'keep the template, track count and order'],
   ]
   const source = (classes) => `export function Example(wide: boolean, size: number) {\n  return <div className=${classes} />\n}\n`
   for (const version of [old, current]) {
