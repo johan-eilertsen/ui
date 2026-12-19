@@ -1,6 +1,6 @@
 import { readFile, lstat } from 'node:fs/promises'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
-import { scan, ts } from './check-ui.mjs'
+import { enforce, scan, ts } from './check-ui.mjs'
 
 const root = process.cwd()
 const config = JSON.parse(await readFile('components.json', 'utf8'))
@@ -112,6 +112,4 @@ for (const item of new Set(items)) {
   }
 }
 
-const problems = await scan('.', { approved, uiDir })
-if (problems.length) throw new Error(problems.join('\n'))
-console.log(`Assembly ${release} source and UI checks passed.`)
+if (enforce(await scan('.', { approved, uiDir, authoring: false }))) console.log(`Assembly ${release} source and UI checks passed.`)

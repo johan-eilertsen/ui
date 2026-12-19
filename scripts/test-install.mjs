@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
+import { pathToFileURL } from 'node:url'
 import { dirname, join, resolve } from 'node:path'
 import { promisify } from 'node:util'
 import { chromium, expect } from '@playwright/test'
@@ -14,19 +15,19 @@ const previous = 'v0.1.1'
 const baseline = 'v0.2.0'
 const choicesBaseline = 'v0.3.0'
 const primitives = ['button', 'input', 'dialog', 'csp-provider']
-const typedItems = ['combobox', 'select', 'list-controls']
+const typedItems = ['combobox', 'select', 'list-controls', 'button']
 const standardBaseline = 'v0.4.0'
 const standardItems = ['alert', 'card', 'badge', 'label', 'textarea', 'alert-dialog', 'menu', 'sheet', 'skeleton']
 const standardClients = new Set(['badge', 'alert-dialog', 'menu', 'sheet'])
 const interactiveBaseline = 'v0.5.0'
 const interactiveItems = ['popover', 'slider', 'tabs']
-const heightsBaseline = 'v0.6.0'
-const heightItems = ['select', 'input', 'button', 'textarea']
+const heightsBaseline = 'v0.6.1'
+const heightItems = ['select', 'input', 'button', 'textarea', 'combobox']
 const itemGroups = new Map([
   ['note-review', ['table-controls', ...primitives]],
   ['typed-choices', typedItems],
   ['standard-set', ['button', ...standardItems]],
-  ['standard-upgrade', [...typedItems, 'button', ...standardItems]],
+  ['standard-upgrade', [...typedItems, ...standardItems]],
   ['interactive-controls', ['button', ...interactiveItems]],
   ['interactive-upgrade', ['button', ...standardItems, ...interactiveItems]],
   ['control-heights', heightItems],
@@ -65,6 +66,7 @@ const checkerPaths = [
   'scripts/check-assembly.mjs', 'scripts/check-ui.mjs',
   'scripts/assembly-check/package.json', 'scripts/assembly-check/package-lock.json',
 ]
+const newCheckerPaths = ['scripts/ui-style.mjs', 'scripts/ui-text.mjs', 'scripts/check-button-labels.mjs']
 const read = (cwd, path) => readFile(join(cwd, path), 'utf8')
 const npm = (cwd, ...args) => exec('npm', args, { cwd })
 const address = (version, item) => `${url}r/${version}/${item}.json`
@@ -147,7 +149,7 @@ async function app(cwd, item, version = current) {
   } else if (item === 'control-heights') {
     const sample = (await readFile('tests/control-heights-fixture.tsx', 'utf8'))
       .replaceAll('@/components/ui/', '~/widgets/primitives/').replace('@/lib/utils', '~/shared/cn')
-    await put(cwd, heightsPath, version === heightsBaseline ? sample : sample.replace('size={12}', 'size={12} controlSize="sm"'))
+    await put(cwd, heightsPath, sample.replace('size={12}', 'size={12} controlSize="sm"'))
     source = `import { ControlHeightsFixture } from '~/features/forms/control-heights'\nconst view = <ControlHeightsFixture />`
   } else if (Object.hasOwn(standalones, item)) {
     const [names, view] = standalones[item]
@@ -198,7 +200,7 @@ async function fixture(name, version, item, rsc, typescript, esbuild = false) {
   if (!esbuild) await put(cwd, 'vite.config.mjs', `import tailwind from '@tailwindcss/vite';\nimport react from '@vitejs/plugin-react';\nimport { fileURLToPath } from 'node:url'\nexport default { plugins: [react(), tailwind()], resolve: { alias: { '~': fileURLToPath(new URL('./app', import.meta.url)) } } }\n`)
   await selectVersion(cwd, version, item, rsc)
   await npm(cwd, 'install', '--strict-peer-deps', '--no-audit', '--no-fund')
-  await install(cwd, address(version === previous ? current : version, 'build-check'),
+  await install(cwd, address(version === previous ? heightsBaseline : version, 'build-check'),
     ...itemsFor(item).map((name) => name === 'select' ? address(version, name) : `@assembly/${name}`))
   await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
   if (usesTable(item)) await npm(cwd, 'install', '--save-exact', '--strict-peer-deps', '--no-fund', `@tanstack/react-table@${release.dependencies['@tanstack/react-table']}`)
@@ -260,10 +262,11 @@ async function fixture(name, version, item, rsc, typescript, esbuild = false) {
 }
 
 async function upgradeAndRollback(cwd) {
-  const oldPaths = ['components.json', 'package.json', 'package-lock.json', 'main.tsx', 'app/theme.css', selectPath, listPath, licensePath, `.assembly/${previous}/list-controls.json`]
+  const oldPaths = [...checkerPaths, 'components.json', 'package.json', 'package-lock.json', 'main.tsx', 'app/theme.css', selectPath, listPath, licensePath, `.assembly/${previous}/list-controls.json`]
   const saved = await Promise.all(oldPaths.map(async (path) => [path, await read(cwd, path)]))
   await selectVersion(cwd, current, 'table-controls', false)
-  await install(cwd, '@assembly/table-controls')
+  await install(cwd, '@assembly/table-controls', '@assembly/build-check')
+  await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
   await npm(cwd, 'install', '--save-exact', '--strict-peer-deps', '--no-fund', `@tanstack/react-table@${release.dependencies['@tanstack/react-table']}`)
   await app(cwd, 'table-controls')
   await rm(join(cwd, selectPath))
@@ -272,7 +275,7 @@ async function upgradeAndRollback(cwd) {
   await assert.rejects(read(cwd, selectPath), { code: 'ENOENT' })
   await assert.rejects(read(cwd, listPath), { code: 'ENOENT' })
   assert.notEqual(await read(cwd, 'package-lock.json'), saved.find(([path]) => path === 'package-lock.json')[1])
-  for (const path of [tablePath, 'app/features/stock/sample.tsx', `.assembly/${current}/table-controls.json`]) await rm(join(cwd, path))
+  for (const path of [...newCheckerPaths, tablePath, 'app/features/stock/sample.tsx', `.assembly/${current}/table-controls.json`]) await rm(join(cwd, path))
   for (const [path, contents] of saved) await put(cwd, path, contents)
   await npm(cwd, 'ci', '--strict-peer-deps', '--no-fund')
   await build(cwd, previous)
@@ -286,12 +289,13 @@ async function upgradePrimitivesAndRollback(cwd) {
     'components.json', 'package.json', 'package-lock.json', 'main.tsx', 'app/theme.css',
     'app/features/stock/sample.tsx', tablePath, licensePath, payloadPath(baseline, 'table-controls'), ...checkerPaths,
   ]
-  const added = [notePath, ...primitives.map(primitivePath), ...itemsFor('note-review').map((item) => payloadPath(current, item))]
+  const added = [...newCheckerPaths, notePath, ...primitives.map(primitivePath), ...itemsFor('note-review').map((item) => payloadPath(current, item))]
   const saved = new Map(await Promise.all(originalPaths.map(async (path) => [path, await read(cwd, path)])))
   await selectVersion(cwd, current, 'note-review', false)
   await install(cwd, '@assembly/build-check', '@assembly/table-controls')
   for (const primitive of primitives) await install(cwd, `@assembly/${primitive}`)
   await app(cwd, 'note-review')
+  await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
   await npm(cwd, 'ci', '--strict-peer-deps', '--no-fund')
   await build(cwd, current)
   assert.notEqual(await read(cwd, 'package-lock.json'), saved.get('package-lock.json'))
@@ -309,11 +313,12 @@ async function upgradePrimitivesAndRollback(cwd) {
 async function upgradeChoicesAndRollback(cwd) {
   const originalPaths = ['components.json', 'package.json', 'package-lock.json', 'main.tsx',
     selectPath, listPath, licensePath, payloadPath(choicesBaseline, 'list-controls'), ...checkerPaths]
-  const added = [choicesPath, primitivePath('combobox'), ...typedItems.map((item) => payloadPath(current, item))]
+  const added = [...newCheckerPaths, choicesPath, primitivePath('combobox'), primitivePath('button'), ...typedItems.map((item) => payloadPath(current, item))]
   const saved = new Map(await Promise.all(originalPaths.map(async (path) => [path, await read(cwd, path)])))
   await selectVersion(cwd, current, 'typed-choices', false)
-  await install(cwd, '@assembly/build-check', '@assembly/list-controls', '@assembly/combobox')
+  await install(cwd, '@assembly/build-check', '@assembly/list-controls', '@assembly/combobox', '@assembly/button')
   await app(cwd, 'typed-choices')
+  await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
   await npm(cwd, 'ci', '--strict-peer-deps', '--no-fund')
   await build(cwd, current)
   assert.notEqual(await read(cwd, selectPath), saved.get(selectPath))
@@ -331,18 +336,19 @@ async function upgradeChoicesAndRollback(cwd) {
 
 async function upgradeStandardAndRollback(cwd) {
   const original = ['components.json', 'package.json', 'package-lock.json', 'main.tsx', 'app/theme.css', choicesPath,
-    selectPath, listPath, primitivePath('combobox'), licensePath, ...typedItems.map((item) => payloadPath(standardBaseline, item)), ...checkerPaths]
+    selectPath, listPath, primitivePath('combobox'), primitivePath('button'), licensePath, ...typedItems.map((item) => payloadPath(standardBaseline, item)), ...checkerPaths]
   const saved = new Map(await Promise.all(original.map(async (path) => [path, await read(cwd, path)])))
-  const added = [standardPath, 'button', ...standardItems].map((name) => name === standardPath ? name : primitivePath(name))
-    .concat(itemsFor('standard-upgrade').map((name) => payloadPath(current, name)))
+  const added = [standardPath, ...standardItems].map((name) => name === standardPath ? name : primitivePath(name))
+    .concat(newCheckerPaths, itemsFor('standard-upgrade').map((name) => payloadPath(current, name)))
   await selectVersion(cwd, current, 'standard-upgrade', false)
   await install(cwd, '@assembly/build-check', ...itemsFor('standard-upgrade').map((name) => `@assembly/${name}`))
   await app(cwd, 'standard-upgrade')
+  await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
   await npm(cwd, 'ci', '--strict-peer-deps', '--no-fund')
   await build(cwd, current)
-  for (const path of [listPath, primitivePath('combobox'), choicesPath]) assert.equal(await read(cwd, path), saved.get(path))
+  for (const path of [listPath, choicesPath, 'package-lock.json']) assert.equal(await read(cwd, path), saved.get(path), path)
   assert.notEqual(await read(cwd, selectPath), saved.get(selectPath))
-  for (const path of [licensePath, checkerPaths[0], 'package-lock.json']) assert.notEqual(await read(cwd, path), saved.get(path))
+  for (const path of [licensePath, checkerPaths[0], 'scripts/assembly-check/package-lock.json']) assert.notEqual(await read(cwd, path), saved.get(path))
   for (const path of added) await rm(join(cwd, path))
   for (const [path, contents] of saved) await put(cwd, path, contents)
   await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
@@ -423,7 +429,7 @@ async function upgradeInteractiveAndRollback(cwd) {
     ...originalItems.map(primitivePath), ...originalItems.map((name) => payloadPath(interactiveBaseline, name)), ...checkerPaths]
   const saved = new Map(await Promise.all(original.map(async (path) => [path, await read(cwd, path)])))
   const installed = itemsFor('interactive-upgrade')
-  const added = [interactivePath, ...interactiveItems.map(primitivePath), ...installed.map((name) => payloadPath(current, name))]
+  const added = [...newCheckerPaths, interactivePath, ...interactiveItems.map(primitivePath), ...installed.map((name) => payloadPath(current, name))]
   await selectVersion(cwd, current, 'interactive-upgrade', false)
   await install(cwd, '@assembly/build-check', ...installed.map((name) => `@assembly/${name}`))
   await app(cwd, 'interactive-upgrade')
@@ -483,7 +489,7 @@ async function exerciseInteractive(cwd) {
       await expect(slider).toHaveAttribute('aria-valuenow', '1.75')
       await expect(page.getByLabel('Current scale')).toHaveText('1.75×')
 
-      const pin = page.getByRole('button', { name: 'Pin current finish' })
+      const pin = page.getByRole('button', { name: 'Pin finish' })
       await pin.click()
       await page.getByRole('tab', { name: 'Matte finish' }).focus()
       await page.keyboard.press('ArrowRight')
@@ -598,8 +604,12 @@ async function exerciseHeights(cwd, themed) {
       const ids = ['select-default', 'select-small', 'field-default', 'field-small', 'file',
         'button-default', 'button-small', 'button-large', 'button-xs', 'icon-default', 'icon-small', 'icon-large', 'icon-xs',
         'note', 'note-compact']
-      const standard = [32, 28, 32, themed ? 28 : 32, 32, 32, 28, 36, 24, 32, 28, 36, 24, 64, 80]
+      const standard = [32, 28, 32, 28, 32, 32, 28, 36, 24, 32, 28, 36, 24, 64, 80]
       const custom = [40, 32, 40, 32, 40, 40, 32, 44, 24, 40, 32, 44, 24, 112, 80]
+      const { buttonLabelProblems } = await import(pathToFileURL(join(cwd, 'scripts/check-button-labels.mjs')).href).catch((error) => {
+        if (!themed && error.code === 'ERR_MODULE_NOT_FOUND') return {}
+        throw error
+      })
       for (const width of [390, 1280]) {
         const page = await browser.newPage({ viewport: { width, height: 800 }, hasTouch: width === 390 })
         const errors = []
@@ -622,24 +632,29 @@ async function exerciseHeights(cwd, themed) {
           }
         }
         await heights(standard, 'standard theme')
+        assert.equal((await dimensions('combobox-group')).height, 32)
+        if (buttonLabelProblems) assert.deepEqual(await buttonLabelProblems(form.getByRole('button')), [])
         await form.evaluate((element) => element.classList.add('wide-spacing'))
         await heights(standard.map((height) => height * 1.25), 'alternate spacing')
         await form.evaluate((element) => element.classList.replace('wide-spacing', 'comfortable-form'))
-        const expected = themed ? custom : standard
+        const expected = custom
+        assert.equal((await dimensions('combobox-group')).height, themed ? 40 : 32)
         await heights(expected, 'custom theme')
         for (const id of ['button-auto', 'link-auto']) {
           const control = page.locator(`#${id}`)
           await expect(control).toHaveClass(/(?:^|\s)h-auto(?:\s|$)/)
           assert.equal((await control.getAttribute('class')).split(/\s+/).filter((name) => name.startsWith('h-')).length, 1)
-          assert.ok((await dimensions(id)).height > expected[7], `${id} fits multiline content`)
+          assert.ok((await dimensions(id)).height > expected[7], `${id} fits its content`)
         }
         assert.ok((await dimensions('note-tall')).height > expected[13], 'textarea honors rows beyond the minimum')
         await expect(page.locator('#note')).toHaveCSS('resize', 'vertical')
         await expect(page.locator('#field-small')).toHaveAttribute('size', '12')
         await expect(page.locator('#field-small')).not.toHaveAttribute('controlsize')
         const select = page.getByRole('combobox', { name: 'Material', exact: true })
+        await page.reload()
         await page.keyboard.press('Tab')
         await expect(select).toBeFocused()
+        await form.evaluate((element) => element.classList.add('comfortable-form'))
         await expect(page.locator('#select-default:focus-visible')).not.toHaveCSS('box-shadow', 'none')
         await page.keyboard.press('Space')
         await expect(page.getByRole('listbox')).toBeVisible()
@@ -652,6 +667,17 @@ async function exerciseHeights(cwd, themed) {
         assert.equal(await field.evaluate((element) => getComputedStyle(element, '::file-selector-button').height), '24px')
         await page.locator('html').evaluate((element) => element.classList.add('large-text'))
         await heights(expected.map((height) => height * 2), '200% text')
+        assert.equal((await dimensions('combobox-group')).height, themed ? 80 : 64)
+        if (buttonLabelProblems) {
+          assert.deepEqual(await buttonLabelProblems(form.getByRole('button')), [])
+          const target = page.locator('#dynamic-name')
+          await expect(target).toHaveAccessibleName('Lagre korrektur')
+          await target.evaluate((element) => element.setAttribute('aria-label', ''))
+          assert.match((await buttonLabelProblems(target)).join(' '), /no accessible name/)
+        }
+        assert.ok(await page.locator('html').evaluate((element) => element.scrollWidth === element.clientWidth), 'no page overflow with custom theme at 200%')
+        await form.evaluate((element) => element.classList.remove('comfortable-form'))
+        assert.equal((await dimensions('combobox-group')).height, 64)
         assert.ok(await page.locator('html').evaluate((element) => element.scrollWidth === element.clientWidth), 'no page overflow at 200%')
         assert.deepEqual(errors, [])
         await page.close()
@@ -662,15 +688,45 @@ async function exerciseHeights(cwd, themed) {
   } finally {
     await new Promise((done) => preview.close(done))
   }
-  console.log(`Installed controls passed Chrome at 390/1280 px and 200% text (${themed ? 'themed heights' : 'unchanged v0.6.0 heights'}).`)
+  console.log(`Installed controls passed Chrome at 390/1280 px and 200% text (${themed ? 'themed heights' : 'v0.6.1 fallback combobox height'}).`)
+}
+
+async function proveQualityRules(cwd) {
+  for (const [file, source, error] of [
+    ['bad.css', '.proof { color: var(--primary, rgb(1 2 3)); }', /CSS color/],
+    ['bad.css', '.proof { font: 600 14px Arial; }', /CSS typography/],
+    ['bad.css', '.proof { gap: var(--gap, 13px); }', /CSS spacing/],
+    ['bad.tsx', 'export const swatch = <svg fill="#abc" />', /local color attribute/],
+    ['bad.tsx', 'export const view = <div className={cn("sm:hover:bg-rose-700")} />', /local color overrides/],
+    ['bad.tsx', 'export const view = <div className="font-[600]" />', /local typography overrides/],
+    ['bad.tsx', 'export const view = <div className={deriveColor()} />', /statically checkable/],
+    ['bad.tsx', 'export const view = <button>Save</button>', /native button/],
+    ['bad.tsx', 'export const view = <div role="dialog" />', /role="dialog"/],
+    ['bad.tsx', 'export const view = <div onClick={() => {}}>Save</div>', /clickable non-control/],
+    ['bad.tsx', 'export const Button = () => <span>Save</span>', /parallel Button/],
+    ['bad.tsx', 'export const view = <Button>Klikk her</Button>', /actual action/],
+    ['bad.tsx', 'export const view = <Button>Save<br />proof</Button>', /explicit line break/],
+    ['bad.tsx', 'export const view = <Button><IconCheck /></Button>', /localized accessible name/],
+  ]) await rejectBuild(cwd, `app/features/forms/${file}`, source, error)
+  const file = 'app/features/forms/advice.tsx'
+  await put(cwd, file, `import { Button } from '~/widgets/primitives/button'\nexport const advice = <><Button>OK</Button><a href="#terms">Read more</a><p>Noe gikk galt.</p></>\n`)
+  try {
+    const { stderr } = await npm(cwd, 'run', 'build')
+    for (const message of ['Name the outcome', 'Name what the link opens', 'Check whether the error']) {
+      assert.match(stderr, new RegExp(`${file}:2: advice: ${message}`))
+    }
+  } finally { await rm(join(cwd, file)) }
 }
 
 async function upgradeHeightsAndRollback(cwd) {
   const theme = 'app/theme.css'
   await put(cwd, theme, `${await read(cwd, theme)}
-.wide-spacing { --spacing: 0.3125rem; }
-.comfortable-form { --control-height-default: 2.5rem; --control-height-sm: 2rem; --control-height-lg: 2.75rem; --textarea-min-height: 7rem; }
-html.large-text { font-size: 200%; }
+@layer theme {
+  .wide-spacing { --spacing: 0.3125rem; }
+  .comfortable-form { --control-height-default: 2.5rem; --control-height-sm: 2rem; --control-height-lg: 2.75rem; --textarea-min-height: 7rem; }
+  .large-text { --test-text-size: 200%; }
+}
+html.large-text { font-size: var(--test-text-size); }
 `)
   const sources = heightItems.map(primitivePath)
   const original = ['components.json', 'package.json', 'package-lock.json', 'main.tsx', theme, heightsPath, licensePath,
@@ -685,13 +741,15 @@ html.large-text { font-size: 200%; }
   await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
   await npm(cwd, 'ci', '--strict-peer-deps', '--no-fund')
   await build(cwd, current)
-  for (const path of sources) assert.notEqual(await read(cwd, path), saved.get(path), path)
-  for (const path of [...checkerPaths, theme, licensePath]) assert.equal(await read(cwd, path), saved.get(path), path)
+  for (const path of ['button', 'combobox'].map(primitivePath)) assert.notEqual(await read(cwd, path), saved.get(path), path)
+  for (const path of [theme, licensePath]) assert.equal(await read(cwd, path), saved.get(path), path)
   if (chrome) await exerciseHeights(cwd, true)
   await rejectBuild(cwd, 'app/features/forms/local.css', '.comfortable-form [data-slot="select-trigger"] { height: 2.5rem; }', /do not target the SelectTrigger slot/)
   await rejectBuild(cwd, heightsPath, saved.get(heightsPath).replace('aria-label="Material"', 'aria-label="Material" className="h-10"'), /SelectTrigger.*layout classes/)
-  for (const path of sources) await rejectBuild(cwd, path, saved.get(path), /Assembly source drift/)
+  for (const path of sources) await rejectBuild(cwd, path, `${await read(cwd, path)}\nexport const proofDrift = true\n`, /Assembly source drift/)
+  await proveQualityRules(cwd)
   await build(cwd, current)
+  for (const path of newCheckerPaths) await rm(join(cwd, path))
   for (const item of heightItems) await rm(join(cwd, payloadPath(current, item)))
   for (const [path, contents] of saved) await put(cwd, path, contents)
   await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
@@ -704,7 +762,7 @@ html.large-text { font-size: 200%; }
 }
 
 try {
-  await upgradeHeightsAndRollback(await fixture('heights-v060', heightsBaseline, 'control-heights', false, release.devDependencies.typescript))
+  await upgradeHeightsAndRollback(await fixture('heights-v061', heightsBaseline, 'control-heights', false, release.devDependencies.typescript))
   await checkInteractiveItems()
   await checkStandardItems()
   const choices = await fixture('choices-esbuild', current, 'typed-choices', false, '7.0.2', true)

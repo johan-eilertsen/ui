@@ -1,4 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+
+const activeRelease = `v${JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version}`
 
 const themes = ['Portefølje', 'Nordøy', 'Hysvær', 'Ink'] as const
 const standard = {
@@ -34,7 +37,7 @@ test('finds each versioned item from the catalog and its source payload', async 
     const region = page.locator(`#${id}`)
     await region.getByText('Install & code').click()
     for (const item of items) {
-      const path = `/r/v0.6.1/${item}.json`
+      const path = `/r/${activeRelease}/${item}.json`
       await expect(region.locator(`a[href="${path}"]`)).toBeVisible()
       await expect(region.getByText(`npx shadcn@4.24.1 add https://ui.johaneilertsen.no${path}`, { exact: true })).toBeVisible()
       const response = await request.get(path)
@@ -52,7 +55,7 @@ test('preserves live semantics, heading, label and submitted value', async ({ pa
   const quiet = alerts.locator('[data-example=stock]')
   await expect(quiet).toHaveAttribute('role', 'status')
   await expect(quiet).toHaveCSS('padding-inline-start', '0px')
-  await alerts.getByRole('button', { name: 'Check sample stock' }).click()
+  await alerts.getByRole('button', { name: 'Check stock' }).click()
   await expect(quiet).toHaveText('Twelve sample sheets are ready.')
   await expect(alerts.getByRole('alert')).toHaveCount(1)
   await expect(alerts.locator('[data-slot=alert][aria-live=polite]')).not.toHaveAttribute('role', /.+/)
@@ -67,7 +70,7 @@ test('preserves live semantics, heading, label and submitted value', async ({ pa
   await expect(heading).toBeVisible()
   const inset = cards.locator('[data-slot=card-inset]')
   await expect(inset).toHaveCSS('border-radius', /^(?!0px).+/)
-  await cards.getByRole('button', { name: 'Use sharp inset' }).click()
+  await cards.getByRole('button', { name: 'Sharp inset' }).click()
   await expect(inset).toHaveCSS('border-radius', '0px')
   await cards.getByRole('button', { name: 'Show loading' }).click()
   await expect(cards.locator('[data-slot=card]')).toHaveAttribute('aria-busy', 'true')
@@ -90,7 +93,7 @@ test('preserves live semantics, heading, label and submitted value', async ({ pa
 test('uses portalled menus and dialogs by keyboard and returns focus', async ({ page }) => {
   await page.goto('./#proof-actions')
   const actions = sample(page, 'proof-actions')
-  const menu = actions.getByRole('button', { name: 'Proof options' })
+  const menu = actions.getByRole('button', { name: 'Options' })
   const confirmation = actions.getByRole('button', { name: 'Discard proof' })
   await menu.focus()
   await page.keyboard.press('ArrowDown')
@@ -137,7 +140,7 @@ test('reflows all four themes at 200% text and keeps the top sheet scrollable', 
   await page.addStyleTag({ content: 'html { font-size: 200%; }' })
   const root = page.locator('html')
   const themeGroup = page.getByRole('group', { name: 'Catalog theme' })
-  const sheet = sample(page, 'sheet').getByRole('button', { name: 'Open print checklist' })
+  const sheet = sample(page, 'sheet').getByRole('button', { name: 'Checklist' })
   await expect(themeGroup.getByRole('button', { name: themes[0] })).toHaveAttribute('aria-pressed', 'true')
   for (const theme of themes) {
     const choice = themeGroup.getByRole('button', { name: theme })
@@ -150,7 +153,7 @@ test('reflows all four themes at 200% text and keeps the top sheet scrollable', 
     expect(alertColor).not.toBe('rgba(0, 0, 0, 0)')
     expect(color).not.toBe(alertColor)
     const actions = sample(page, 'proof-actions')
-    const menu = actions.getByRole('button', { name: 'Proof options' })
+    const menu = actions.getByRole('button', { name: 'Options' })
     await menu.click()
     await expectPortal(page, page.getByRole('menu'))
     const link = page.getByRole('menuitem', { name: /View the full material/ })
@@ -164,7 +167,7 @@ test('reflows all four themes at 200% text and keeps the top sheet scrollable', 
     await safe.click()
     await expect(confirmation).toBeFocused()
     await sheet.click()
-    const panel = page.getByRole('dialog', { name: 'Print checklist for the next workshop proof' })
+    const panel = page.getByRole('dialog', { name: 'Checklist for the next workshop proof' })
     await expectPortal(page, panel)
     const dimensions = await panel.evaluate((el) => ({ scrollHeight: el.scrollHeight, clientHeight: el.clientHeight, top: el.getBoundingClientRect().top }))
     expect(dimensions.top).toBe(0)

@@ -11,7 +11,7 @@ import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger 
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 
-const wrappingButton = 'h-auto min-h-8 max-w-full whitespace-normal wrap-anywhere'
+const flexibleButton = 'h-auto min-h-8'
 
 export function AlertSample() {
   const [checked, setChecked] = useState(false)
@@ -19,7 +19,7 @@ export function AlertSample() {
   return (
     <div className="specimen-body">
       <div className="grid grid-cols-[minmax(0,1fr)] justify-items-start gap-2 rounded-lg bg-muted p-4">
-        <Button className={wrappingButton} variant="outline" onClick={() => setChecked((value) => !value)}>Check sample stock</Button>
+        <Button className={flexibleButton} variant="outline" onClick={() => setChecked((value) => !value)}>Check stock</Button>
         <Alert size="flush" role="status" data-example="stock" className="bg-transparent">
           <AlertDescription>{checked ? 'Twelve sample sheets are ready.' : 'No stock check has run yet.'}</AlertDescription>
         </Alert>
@@ -36,7 +36,7 @@ export function AlertSample() {
       </Alert>
       <Alert variant="destructive">
         <AlertDescription role="alert">{retried ? 'Retry failed. Reconnect the proof printer.' : 'The proof printer did not respond.'}</AlertDescription>
-        <div><Button className={wrappingButton} variant="outline" onClick={() => setRetried(true)}>Retry print</Button></div>
+        <div><Button className={flexibleButton} variant="outline" onClick={() => setRetried(true)}>Retry print</Button></div>
       </Alert>
     </div>
   )
@@ -48,8 +48,8 @@ export function CardSample() {
   return (
     <div className="specimen-body">
       <div className="flex flex-wrap gap-2">
-        <Button className={wrappingButton} variant="outline" aria-pressed={loading} onClick={() => setLoading((value) => !value)}>Show loading</Button>
-        <Button className={wrappingButton} variant="outline" aria-pressed={sharp} onClick={() => setSharp((value) => !value)}>Use sharp inset</Button>
+        <Button className={flexibleButton} variant="outline" aria-pressed={loading} onClick={() => setLoading((value) => !value)}>Show loading</Button>
+        <Button className={flexibleButton} variant="outline" aria-pressed={sharp} onClick={() => setSharp((value) => !value)}>Sharp inset</Button>
       </div>
       <p className="sr-only" role="status">{loading ? 'Loading material details.' : 'Material details available.'}</p>
       <Card aria-busy={loading}>
@@ -79,7 +79,7 @@ export function WritingSample() {
         <Label htmlFor="proof-note">Proofing note</Label>
         <Textarea id="proof-note" name="note" required rows={3} aria-describedby="proof-note-hint" placeholder="Describe the change to make." />
         <p id="proof-note-hint" className="text-sm text-muted-foreground">Use a short note for the next print pass.</p>
-        <Button className={wrappingButton} type="submit">Save note</Button>
+        <Button className={flexibleButton} type="submit">Save note</Button>
       </form>
       <p role="status" className="text-sm wrap-anywhere">{saved ? `Saved: ${saved}` : 'No note saved.'}</p>
     </div>
@@ -95,7 +95,7 @@ export function ActionsSample() {
     <div className="specimen-body">
       <div className="flex flex-wrap gap-2">
         <Menu open={menuOpen} onOpenChange={setMenuOpen}>
-          <MenuTrigger render={<Button className={wrappingButton} variant="outline" />}><IconDots aria-hidden="true" /> Proof options</MenuTrigger>
+          <MenuTrigger render={<Button className={flexibleButton} variant="outline" />}><IconDots aria-hidden="true" /> Options</MenuTrigger>
           <MenuContent>
             <MenuItem onClick={() => setSaved((value) => !value)}>{saved ? 'Unpin proof' : 'Pin proof'}</MenuItem>
             <MenuItem href="#material-card" render={<a />}>View the full material description and production notes</MenuItem>
@@ -103,19 +103,19 @@ export function ActionsSample() {
           </MenuContent>
         </Menu>
         <AlertDialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <AlertDialogTrigger render={<Button className={wrappingButton} variant="outline" />}>Discard proof</AlertDialogTrigger>
+          <AlertDialogTrigger render={<Button className={flexibleButton} variant="outline" />}>Discard proof</AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogTitle>Discard the workshop proof?</AlertDialogTitle>
             <AlertDialogDescription>The proof will be removed from this sample. This does not change a file.</AlertDialogDescription>
             <div className="flex flex-wrap gap-2">
-              <AlertDialogAction render={<Button className={wrappingButton} variant="destructive" />} onClick={() => setDiscarded(true)}>Discard</AlertDialogAction>
-              <AlertDialogCancel render={<Button className={wrappingButton} variant="outline" />}>Keep proof</AlertDialogCancel>
+              <AlertDialogAction render={<Button className={flexibleButton} variant="destructive" />} onClick={() => setDiscarded(true)}>Discard</AlertDialogAction>
+              <AlertDialogCancel render={<Button className={flexibleButton} variant="outline" />}>Keep proof</AlertDialogCancel>
             </div>
           </AlertDialogContent>
         </AlertDialog>
       </div>
       <p role="status" className="text-sm">{discarded ? 'Proof discarded.' : saved ? 'Proof pinned.' : 'Proof in progress.'}</p>
-      {discarded && <div><Button className={wrappingButton} variant="ghost" onClick={() => setDiscarded(false)}>Restore proof</Button></div>}
+      {discarded && <div><Button className={flexibleButton} variant="ghost" onClick={() => setDiscarded(false)}>Restore proof</Button></div>}
     </div>
   )
 }
@@ -134,11 +134,11 @@ export function SheetSample() {
   return (
     <div className="specimen-body justify-items-start">
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetTrigger render={<Button className={wrappingButton} variant="outline" />}>Open print checklist</SheetTrigger>
+        <SheetTrigger render={<Button className={flexibleButton} variant="outline" />}>Checklist</SheetTrigger>
         <SheetContent side="top">
           <div className="mx-auto grid w-full max-w-3xl gap-4">
             <SheetHeader>
-              <SheetTitle>Print checklist for the next workshop proof</SheetTitle>
+              <SheetTitle>Checklist for the next workshop proof</SheetTitle>
               <SheetClose render={<Button variant="outline" size="icon" />} aria-label="Close checklist"><IconX aria-hidden="true" /></SheetClose>
             </SheetHeader>
             <ol className="divide-y border-y">
@@ -149,7 +149,7 @@ export function SheetSample() {
                 </li>
               ))}
             </ol>
-            <div><SheetClose render={<Button className={wrappingButton} variant="outline" />}>Done reading</SheetClose></div>
+            <div><SheetClose render={<Button className={flexibleButton} variant="outline" />}>Done reading</SheetClose></div>
           </div>
         </SheetContent>
       </Sheet>

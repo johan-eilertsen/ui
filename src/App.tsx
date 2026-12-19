@@ -181,7 +181,7 @@ export function App() {
               </Specimen>
               <Specimen index="03" item="table-controls" title="Table controls" summary="Find a material, then sort the stock by column." usage={`<SearchFilter items={materials} value={material}
   onValueChange={setMaterial} label="Search materials"
-  emptyText="No matching materials." triggerLabel="All materials"
+  emptyText="No matching materials." triggerLabel="All stock"
   clearLabel="Clear material filter" />
 
 <th aria-sort={direction === 'asc' ? 'ascending' :
@@ -255,7 +255,7 @@ export function App() {
                 <WritingSample />
               </Specimen>
               <Specimen index="09" item="proof-actions" title="Menu & Alert dialog" summary="Group links and actions in a menu. Ask for confirmation before discarding work." installItems={[{ item: 'menu', label: 'Menu' }, { item: 'alert-dialog', label: 'Alert dialog' }]} usage={`<Menu>
-  <MenuTrigger render={<Button />}>Proof options</MenuTrigger>
+  <MenuTrigger render={<Button />}>Options</MenuTrigger>
   <MenuContent>
     <MenuItem onClick={pin}>Pin proof</MenuItem>
     <MenuItem href="#material-card">View material</MenuItem>
@@ -276,7 +276,7 @@ export function App() {
   <SheetTrigger render={<Button />}>Open print checklist</SheetTrigger>
   <SheetContent side="top">
     <SheetHeader>
-      <SheetTitle>Print checklist</SheetTitle>
+      <SheetTitle>Checklist</SheetTitle>
       <SheetClose render={<Button variant="outline" />}>Done</SheetClose>
     </SheetHeader>
     {checklist}

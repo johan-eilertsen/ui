@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+
+const activeRelease = `v${JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version}`
 
 const items = ['popover', 'slider', 'tabs'] as const
 const themes = ['Portefølje', 'Nordøy', 'Hysvær', 'Ink'] as const
@@ -6,7 +9,7 @@ const themes = ['Portefølje', 'Nordøy', 'Hysvær', 'Ink'] as const
 test('lists each separately installable control with its pinned source', async ({ page, request }) => {
   await page.goto('./')
   for (const item of items) {
-    const path = `/r/v0.6.1/${item}.json`
+    const path = `/r/${activeRelease}/${item}.json`
     await expect(page.getByRole('navigation', { name: 'CATALOG INDEX' }).locator(`a[href="#${item}"]`)).toBeVisible()
     const section = page.locator(`#${item}`)
     await section.getByText('Install & code').click()
@@ -50,10 +53,10 @@ test('opens an anchored non-modal Popover with a composed trigger and restores k
   await expect(outside).toHaveAttribute('aria-pressed', 'true')
   await expect(popup).toBeHidden()
 
-  const grain = page.getByRole('button', { name: 'Grain direction' })
+  const grain = page.getByRole('button', { name: 'Paper grain' })
   await grain.focus()
   await page.keyboard.press('Enter')
-  const note = page.getByRole('dialog', { name: 'Grain direction' })
+  const note = page.getByRole('dialog', { name: 'Paper grain' })
   await expect(note).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(note).toBeHidden()
@@ -126,7 +129,7 @@ test('moves tab focus without changing panels or resetting consumer state', asyn
   await expect(finishes).toHaveAttribute('data-variant', 'line')
   const matte = finishes.getByRole('tab', { name: 'Matte finish' })
   const satin = finishes.getByRole('tab', { name: 'Satin finish' })
-  const pin = sample.getByRole('button', { name: 'Pin current finish' })
+  const pin = sample.getByRole('button', { name: 'Pin finish' })
   await pin.click()
   await matte.focus()
   await page.keyboard.press('ArrowRight')

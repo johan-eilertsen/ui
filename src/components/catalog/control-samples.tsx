@@ -8,7 +8,7 @@ export function PopoverSample() {
   const [open, setOpen] = useState(false)
   const [marked, setMarked] = useState(false)
   const title = useId()
-  const actionClass = 'h-auto min-h-8 max-w-full py-1 whitespace-normal wrap-anywhere'
+  const actionClass = 'h-auto min-h-8 py-1'
 
   return (
     <div className="specimen-body">
@@ -22,8 +22,8 @@ export function PopoverSample() {
           </PopoverContent>
         </Popover>
         <Popover>
-          <PopoverTrigger render={<Button variant="outline" className={actionClass} />}>Grain direction</PopoverTrigger>
-          <PopoverContent aria-label="Grain direction">Fold parallel to the grain for a cleaner crease.</PopoverContent>
+          <PopoverTrigger render={<Button variant="outline" className={actionClass} />}>Paper grain</PopoverTrigger>
+          <PopoverContent aria-label="Paper grain">Fold parallel to the grain for a cleaner crease.</PopoverContent>
         </Popover>
         <Button variant="ghost" className={actionClass} aria-pressed={marked} onClick={() => setMarked(!marked)}>Mark proof</Button>
       </div>
@@ -82,8 +82,8 @@ export function TabsSample() {
           <TabsContent value="matte">Matte reduces reflections under the inspection lamp.</TabsContent>
           <TabsContent value="satin">Satin adds a slight sheen without a glossy reflection.</TabsContent>
         </Tabs>
-        <Button variant="outline" className="h-auto min-h-8 max-w-full py-1 whitespace-normal wrap-anywhere justify-self-start" aria-pressed={pinned} onClick={() => setPinned(!pinned)}>
-          Pin current finish
+        <Button variant="outline" className="h-auto min-h-8 py-1 justify-self-start" aria-pressed={pinned} onClick={() => setPinned(!pinned)}>
+          Pin finish
         </Button>
       </div>
     </div>

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { Button } from '@/components/ui/button'
 import {
   Combobox, ComboboxClear, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxInputGroup,
   ComboboxItem, ComboboxItemIndicator, ComboboxList, ComboboxTrigger,
@@ -28,8 +29,8 @@ export function TypedChoicesFixture() {
 
   return (
     <div ref={panel} className="grid gap-3 bg-background p-3">
-      <button onClick={() => { void panel.current?.requestFullscreen() }}>Full screen</button>
-      <button onClick={() => field.current?.focus()}>Focus part</button>
+      <Button onClick={() => { void panel.current?.requestFullscreen() }}>Full screen</Button>
+      <Button onClick={() => field.current?.focus()}>Focus part</Button>
       <form onSubmit={(event) => {
         event.preventDefault()
         setSubmitted(String(new FormData(event.currentTarget).get('part') ?? ''))
@@ -50,7 +51,7 @@ export function TypedChoicesFixture() {
             )}</ComboboxList>
           </ComboboxContent>
         </Combobox>
-        <button type="submit">Save part</button>
+        <Button type="submit">Save part</Button>
       </form>
       <output aria-label="Part value">{part?.id ?? 'None'}</output>
       <output aria-label="Text event">{reason}</output>

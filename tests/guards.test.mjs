@@ -84,3 +84,56 @@ test('requires the approved embedded font inventory instead of arbitrary URLs', 
     await assert.rejects(assertCatalogFonts(css), /pinned catalog Latin WOFF2/)
   }
 })
+
+test('checks CSS declaration syntax, named themes, scale and fallback values', () => {
+  assert.deepEqual(uiViolations('app/colors.css', `
+    @font-face { font-family: Proof; font-weight: 300 700; src: url(/proof.woff2); }
+    @theme inline { --color-accent: var(--accent); }
+    @layer tokens { .region-theme { --_region-gap: 17px; --accent: rgb(12 50 90); } }
+    .region-theme .key { gap: var(--_region-gap, calc(var(--spacing)*4)); color: var(--accent); font: var(--key-font); }
+    @media (width < 44rem) { .table { min-width: max-content; } }
+  `), [])
+  for (const [declaration, rule] of [
+    ['color: var(--muted, rgb(12 44 55))', /color/], ['background: linear-gradient(var(--primary), red)', /color/],
+    ['gap: calc(var(--spacing) * 2 + 1px)', /spacing/], ['width: var(--width, 31px)', /spacing/],
+    ['font: 650 14px system-ui', /typography/], ['font-family: var(--font, Arial)', /typography/],
+    ['font-weight: calc(200 + 500)', /typography/], ['--_role: #f00', /theme root/],
+  ]) assert.match(uiViolations('app/feature.css', `.feature { ${declaration} }`).join(), rule, declaration)
+  assert.match(uiViolations('app/feature.css', '.proof { @apply sm:hover:text-rose-500; }').join(), /color/)
+})
+
+test('follows class bindings and branches and checks the source of primitives', () => {
+  for (const [source, message] of [
+    ['const tint = "hover:bg-blue-500"; <div className={cn(tint, enabled && "bg-primary")} />', /color/],
+    ['const tokens = { display: "sm:[&>span]:text-[length:17px]" }; <div className={tokens.display} />', /typography/],
+    ['<div className={cn({ "sm:[padding:13px]": ready })} />', /spacing/],
+    ['<div className={`bg-${tone}-700`} />', /statically checkable/],
+    ['<svg><stop stopColor={"rgb(10, 20, 30)"} /></svg>', /semantic color/],
+    ['const b = cva("bg-primary", { variants: { theme: { primary: "bg-red-800" } } });', /color/],
+    ['const b = cva("bg-primary", { compoundVariants: [{ theme: "bright", class: "bg-white" }] });', /color/],
+    ['const b = cva("bg-primary", { compoundVariants: [{ theme: "bright", className: "gap-[8px]" }] });', /spacing/],
+  ]) {
+    assert.match(uiViolations(path, source).join(), message, source)
+    assert.match(uiViolations('src/components/ui/button.tsx', source).join(), message, source)
+  }
+  assert.deepEqual(uiViolations(path, 'function Filter({className}) { return <div className={cn("root", className)}><Button>Find stock</Button></div> }'), [])
+  assert.match(uiViolations(path, 'function Filter({className = "bg-red-500"}) { return <div className={cn("root", className)} /> }').join(), /statically checkable/)
+})
+
+test('stops parallel controls without blocking composition, render props or semantics', () => {
+  assert.deepEqual(uiViolations(path, `<main><a href="/proof" onClick={log}>Proof</a><details><summary>Options</summary><form onSubmit={save}><label htmlFor="name">Name</label><Input id="name" /></form></details><DialogTrigger render={<Button />}>Edit proof</DialogTrigger></main>`), [])
+  for (const source of ['<button>Save</button>', '<dialog />', '<div onKeyDown={submit} />', '<span role="switch" />', 'export function DialogContent() { return <section/> }', 'const Toggle = forwardRef(Render)', 'React.createElement("button")']) assert.notEqual(uiViolations(path, source).length, 0, source)
+})
+
+test('blocks sure button defects and advises on bilingual UI copy without judging data', async () => {
+  const { uiDiagnostics } = await import('../scripts/check-ui.mjs')
+  for (const source of ['<Button>Click here</Button>', '<Button>Klikk her</Button>', '<Button aria-label=" "><IconPlus /></Button>', '<Button><IconPlus aria-hidden="true" /></Button>', '<Button>Save<br />{item}</Button>', '<Button>{item}<br/>Now</Button>', '<Button>{item && <br/>}Now</Button>', '<Button>{"Save\\nproof"}</Button>', '<Button aria-label="Open">Save</Button>']) assert.notEqual(uiDiagnostics(path, source).problems.length, 0, source)
+  assert.deepEqual(uiDiagnostics(path, '<Button><span className="sr-only">Lagre</span><IconPlus aria-hidden="true"/></Button>'), { problems: [], advice: [] })
+  assert.deepEqual(uiDiagnostics(path, '<Button aria-label="Close">×</Button>'), { problems: [], advice: [] })
+  assert.deepEqual(uiDiagnostics(path, 'const unrelated = "Something went wrong"; <Button aria-label="Save proof">Save</Button>'), { problems: [], advice: [] })
+  for (const source of ['<Button>OK</Button>', '<a href="#details">Les mer</a>', '<a href="#details">Read more</a>', '<Alert>Noe gikk galt.</Alert>', '<Alert>Something went wrong.</Alert>', '<p>Det er viktig å merke seg at dette er en test.</p>', '<p>Please note that this is closed.</p>', '<Button>This</Button>']) {
+    const result = uiDiagnostics(path, source)
+    assert.deepEqual(result.problems, [], source)
+    assert.match(result.advice.join(), /^1: advice:/, source)
+  }
+})
