@@ -47,6 +47,7 @@ const standardPath = 'app/features/standard/samples.tsx'
 const interactivePath = 'app/features/interactive/samples.tsx'
 const heightsPath = 'app/features/forms/control-heights.tsx'
 const standalones = {
+  button: ['Button', '<Button>Save note</Button>'],
   alert: ['Alert, AlertDescription', '<Alert role="status"><AlertDescription>Stock available</AlertDescription></Alert>'],
   card: ['Card, CardHeader, CardTitle, CardDescription, CardContent, CardInset', '<Card><CardHeader><CardTitle as="h1">Stock</CardTitle><CardDescription>Paper</CardDescription></CardHeader><CardContent><CardTitle as="h2">Details</CardTitle><CardInset shape="sharp"><CardTitle as="h3">Weight</CardTitle></CardInset></CardContent></Card>'],
   badge: ['Badge', '<Badge variant="outline" render={<a href="#stock" />}>Stock</Badge>'],
@@ -841,7 +842,65 @@ async function upgradeNestedAndRollback(cwd) {
   console.log(`Upgraded ${old} to ${current}, checked nested sources and rebuilt after rollback.`)
 }
 
+async function upgradeGuidanceAndRollback(cwd, old) {
+  const path = 'app/features/forms/guidance.tsx'
+  const button = primitivePath('button')
+  const savedPaths = ['components.json', 'package.json', 'package-lock.json', button, licensePath,
+    ...checkerPaths, ...newCheckerPaths, payloadPath(old, 'button')]
+  const saved = new Map(await Promise.all(savedPaths.map(async (path) => [path, await read(cwd, path)])))
+  const cases = [
+    ['"sm:text-red-500"', '"sm:text-foreground"', /local color overrides/, '`sm:text-foreground`'],
+    ['"grid sm:gap-[17px]"', '"grid sm:gap-4"', /local spacing overrides/, '`sm:gap-4`'],
+    ['{`sm:w-${size}`}', '{wide ? "sm:w-full" : "sm:w-auto"}', /statically checkable/, '`wide ? "sm:w-full" : "sm:w-auto"`'],
+    ['"bg-blue-600/50"', '"bg-background/50"', /local color overrides/, '`bg-background/50`'],
+    ['"-mt-[13px]"', '"-mt-4"', /local spacing overrides/, '`-mt-4`'],
+    ['"sm:hover:-translate-x-[13px]"', '"sm:hover:-translate-x-4"', /local spacing overrides/, '`sm:hover:-translate-x-4`'],
+    ['"sm:[grid-template-columns:17px_1fr]"', '"sm:[grid-template-columns:var(--spacing)_1fr]"', /local spacing overrides/, 'keep the template, track count and order'],
+  ]
+  const source = (classes) => `export function Example(wide: boolean, size: number) {\n  return <div className=${classes} />\n}\n`
+  for (const version of [old, current]) {
+    if (version === current) {
+      await selectVersion(cwd, current, 'button', false)
+      await install(cwd, '@assembly/build-check', '@assembly/button')
+      await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
+      await npm(cwd, 'ci', '--strict-peer-deps', '--no-fund')
+    }
+    for (const [bad, good, rule, example] of cases) {
+      await put(cwd, path, source(bad))
+      await assert.rejects(npm(cwd, 'run', 'build'), (error) => {
+        assert.equal(error.code, 1)
+        assert.doesNotMatch(error.stdout, /source and UI checks passed|transforming|built in/)
+        const lines = error.stderr.trim().split('\n')
+        assert.equal(lines.length, 1, error.stderr)
+        assert.ok(lines[0].startsWith(`${path}:2: `), error.stderr)
+        assert.match(lines[0], rule)
+        if (version === current) {
+          assert.ok(lines[0].includes(example), error.stderr)
+          assert.match(lines[0], /Re-run your build\.$/)
+        }
+        console.log(`${version}: ${lines[0]}`)
+        return true
+      })
+      await put(cwd, path, source(good))
+      await build(cwd, version)
+    }
+    assert.equal(await read(cwd, button), saved.get(button))
+    await rejectBuild(cwd, button, `${saved.get(button)}\n`, /Assembly source drift/)
+  }
+  await rm(join(cwd, path))
+  await rm(join(cwd, payloadPath(current, 'button')))
+  for (const [path, contents] of saved) await put(cwd, path, contents)
+  await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
+  await npm(cwd, 'ci', '--strict-peer-deps', '--no-fund')
+  await build(cwd, old)
+  await rejectBuild(cwd, path, source(cases[0][0]), /local color overrides/)
+  for (const [path, contents] of saved) assert.equal(await read(cwd, path), contents, path)
+  console.log(`Upgraded ${old} to ${current}, checked class guidance and source drift in both, and rebuilt after byte-for-byte rollback.`)
+}
+
 try {
+  const guidanceBaseline = 'v0.7.2'
+  await upgradeGuidanceAndRollback(await fixture('guidance', guidanceBaseline, 'button', false, release.devDependencies.typescript), guidanceBaseline)
   await upgradeNestedAndRollback(await fixture('nested-v071', 'v0.7.1', 'select', false, release.devDependencies.typescript))
   await upgradeVendorAndRollback(await fixture('vendor-v070', 'v0.7.0', 'select', false, release.devDependencies.typescript))
   await upgradeHeightsAndRollback(await fixture('heights-v061', heightsBaseline, 'control-heights', false, release.devDependencies.typescript))
