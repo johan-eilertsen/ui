@@ -367,7 +367,7 @@ export async function scan(dir, policy) {
     const entries = (await readdir(folder, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))
     for (const entry of entries) {
       const path = folder === '.' ? entry.name : `${folder}/${entry.name}`
-      if (entry.isDirectory() && !ignoredDirectories.has(entry.name)) await visit(path)
+      if (entry.isDirectory() && entry.name !== 'node_modules' && !(resolve(folder) === resolve('.') && ignoredDirectories.has(entry.name))) await visit(path)
       else if (entry.isSymbolicLink()) problems.push(`${path}: symbolic links are not checked UI sources`)
       else if (entry.isFile() && sourceFile.test(path)) {
         const bytes = await readFile(path)

@@ -808,7 +808,41 @@ async function upgradeVendorAndRollback(cwd) {
   console.log(`Upgraded ${old} to ${current}, verified vendor and font checks, and rebuilt after rollback.`)
 }
 
+async function upgradeNestedAndRollback(cwd) {
+  const old = 'v0.7.1'
+  const savedPaths = ['components.json', 'package.json', 'package-lock.json', primitivePath('select'), licensePath,
+    ...checkerPaths, ...newCheckerPaths, payloadPath(old, 'select')]
+  const saved = new Map(await Promise.all(savedPaths.map(async (path) => [path, await read(cwd, path)])))
+  await selectVersion(cwd, current, 'select', false)
+  await install(cwd, '@assembly/build-check', '@assembly/select')
+  await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
+  await npm(cwd, 'ci', '--strict-peer-deps', '--no-fund')
+  await build(cwd, current)
+  for (const dir of ['out', 'dist', 'coverage', '.next', 'playwright-report', 'test-results']) {
+    for (const [file, source, error] of [['page.tsx', 'export const field = <input />', /native form field/], ['local.css', '.proof { padding: 13px; }', /spacing/]]) {
+      const path = `src/app/${dir}/${file}`
+      await put(cwd, path, source)
+      try {
+        await assert.rejects(exec(process.execPath, ['scripts/check-assembly.mjs', 'select'], { cwd }), (err) => {
+          assert.equal(err.code, 1)
+          assert.match(err.stderr, error)
+          assert.ok(err.stderr.includes(path))
+          return true
+        })
+      } finally { await rm(join(cwd, path)) }
+    }
+  }
+  await rm(join(cwd, payloadPath(current, 'select')))
+  for (const [path, contents] of saved) await put(cwd, path, contents)
+  await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
+  await npm(cwd, 'ci', '--strict-peer-deps', '--no-fund')
+  await build(cwd, old)
+  for (const [path, contents] of saved) assert.equal(await read(cwd, path), contents, path)
+  console.log(`Upgraded ${old} to ${current}, checked nested sources and rebuilt after rollback.`)
+}
+
 try {
+  await upgradeNestedAndRollback(await fixture('nested-v071', 'v0.7.1', 'select', false, release.devDependencies.typescript))
   await upgradeVendorAndRollback(await fixture('vendor-v070', 'v0.7.0', 'select', false, release.devDependencies.typescript))
   await upgradeHeightsAndRollback(await fixture('heights-v061', heightsBaseline, 'control-heights', false, release.devDependencies.typescript))
   await checkInteractiveItems()
