@@ -79,6 +79,18 @@ test('permits the old origin only in frozen release artifacts', () => {
   for (const name of ['index.html', 'r/v0.1.1/registry.json', 'r/v0.1.0/other.json']) assert.throws(() => assertPublicText(name, old), /Unapproved URL/)
 })
 
+test('permits pinned npm tarballs only in the distributed checker lockfile', () => {
+  const name = 'r/v0.9.0/build-check.json'
+  const path = 'scripts/assembly-check/package-lock.json'
+  const resolved = 'https://registry.npmjs.org/@shadcn/lint/-/lint-0.2.5.tgz'
+  const lock = (fields) => JSON.stringify({ packages: { 'node_modules/@shadcn/lint': { version: '0.2.5', resolved, integrity: 'sha512-AAAA', ...fields } } })
+  const artifact = (content, other = '') => JSON.stringify({ files: [{ path, content }, { path: 'check.mjs', content: other }] })
+  assert.doesNotThrow(() => assertPublicText(name, artifact(lock({}))))
+  assert.throws(() => assertPublicText(name, artifact(lock({}), resolved)), /Unapproved URL/)
+  assert.throws(() => assertPublicText(name, artifact(lock({ integrity: '' }))), /Unapproved npm package resolution/)
+  assert.throws(() => assertPublicText(name, artifact(lock({ resolved: 'https://example.invalid/lint.tgz' }))), /Unapproved npm package resolution/)
+})
+
 test('requires the approved embedded font inventory instead of arbitrary URLs', async () => {
   for (const css of ['', '@font-face { src: url(/unknown.woff2); }', '@font-face { src: url(data:font/woff2;base64,AAAA); }']) {
     await assert.rejects(assertCatalogFonts(css), /pinned catalog Latin WOFF2/)

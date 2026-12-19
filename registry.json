@@ -237,13 +237,15 @@
       "name": "build-check",
       "type": "registry:item",
       "title": "Assembly build check",
-      "description": "Check installed source, semantic styles, shared controls and UI wording. Includes a Playwright button-label probe.",
+      "description": "Check installed source, semantic styles and shared controls with shadcn lint. Includes Playwright probes for labels, text, visible responses and contrast.",
       "files": [
         { "path": "scripts/check-assembly.mjs", "target": "~/scripts/check-assembly.mjs", "type": "registry:file" },
         { "path": "scripts/ui-style.mjs", "target": "~/scripts/ui-style.mjs", "type": "registry:file" },
         { "path": "scripts/ui-text.mjs", "target": "~/scripts/ui-text.mjs", "type": "registry:file" },
         { "path": "scripts/check-button-labels.mjs", "target": "~/scripts/check-button-labels.mjs", "type": "registry:file" },
+        { "path": "scripts/check-ui-journey.mjs", "target": "~/scripts/check-ui-journey.mjs", "type": "registry:file" },
         { "path": "scripts/check-ui.mjs", "target": "~/scripts/check-ui.mjs", "type": "registry:file" },
+        { "path": "scripts/assembly-check/shadcn-lint.mjs", "target": "~/scripts/assembly-check/shadcn-lint.mjs", "type": "registry:file" },
         { "path": "scripts/assembly-check/package.json", "target": "~/scripts/assembly-check/package.json", "type": "registry:file" },
         { "path": "scripts/assembly-check/package-lock.json", "target": "~/scripts/assembly-check/package-lock.json", "type": "registry:file" }
       ]

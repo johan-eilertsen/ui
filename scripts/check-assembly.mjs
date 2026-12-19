@@ -1,5 +1,8 @@
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
 import { readFile, lstat } from 'node:fs/promises'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { enforce, scan, ts } from './check-ui.mjs'
 
 const root = process.cwd()
@@ -113,4 +116,18 @@ for (const item of new Set(items)) {
   }
 }
 
-if (enforce(await scan('.', { approved, uiDir, authoring: false }))) console.log(`Assembly ${release} source and UI checks passed.`)
+const sources = []
+if (enforce(await scan('.', { approved, uiDir, authoring: false }, (path, text) => sources.push([path, text])))) {
+  if (typeof config.tailwind?.css !== 'string' || !config.tailwind.css || config.tailwind.config) {
+    throw new Error('Set tailwind.css to a Tailwind 4 entry stylesheet in components.json and leave tailwind.config empty.')
+  }
+  const css = insideProject(resolve(root, config.tailwind.css))
+  await ordinaryFile(css).catch(() => { throw new Error(`Expected a regular Tailwind entry stylesheet: ${css}`) })
+  const checker = fileURLToPath(new URL('./assembly-check/shadcn-lint.mjs', import.meta.url))
+  const lint = spawn(process.execPath, ['--import', checker, checker], { stdio: ['pipe', 'inherit', 'inherit'] })
+  lint.stdin.on('error', (error) => { if (error.code !== 'EPIPE') lint.kill() })
+  lint.stdin.end(JSON.stringify({ css, sources }))
+  const [code] = await once(lint, 'close')
+  if (code !== 0) process.exitCode = 1
+  else console.log(`Assembly ${release} source and UI checks passed.`)
+}

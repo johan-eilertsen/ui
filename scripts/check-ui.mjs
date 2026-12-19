@@ -366,7 +366,7 @@ export function uiViolations(path, text, policy) {
   return uiDiagnostics(path, text, policy).problems
 }
 
-export async function scan(dir, policy) {
+export async function scan(dir, policy, collectSource) {
   const problems = []
   const advice = []
   const visit = async (folder) => {
@@ -382,9 +382,11 @@ export async function scan(dir, policy) {
           if (digest !== '4c371f7a1ff5d219ae2f7ff28bd256b4346fd546fe46fbae22092e57db2f0fae') problems.push(`${path}: shadcn CSS source drift`)
           continue
         }
-        const result = uiDiagnostics(path, bytes.toString('utf8'), policy)
+        const text = bytes.toString('utf8')
+        const result = uiDiagnostics(path, text, policy)
         problems.push(...result.problems.map((message) => `${path}:${message}`))
         advice.push(...result.advice.map((message) => `${path}:${message}`))
+        if (!path.endsWith('.css') && !policy?.approved?.has(path)) collectSource?.(path, text)
       }
     }
   }

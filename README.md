@@ -1,21 +1,21 @@
 # Assembly UI
 
-An interactive component catalog for React. Try [the catalog](https://ui.johaneilertsen.no/) or inspect the [registry index for v0.8.0](https://ui.johaneilertsen.no/r/v0.8.0/registry.json).
+An interactive component catalog for React. Try [the catalog](https://ui.johaneilertsen.no/) or inspect the [registry index for v0.9.0](https://ui.johaneilertsen.no/r/v0.9.0/registry.json).
 
 ## Install
 
 Use a React and TypeScript project initialized for shadcn **Base UI** (`base-nova`), Tabler icons and Tailwind 4. Keep the project's `cn` helper and semantic shadcn theme tokens. Set `save-exact=true` in the project's `.npmrc` before installing. Run the commands for the items you need:
 
 ```sh
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.8.0/combobox.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.8.0/filter-combobox.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.8.0/select.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.8.0/list-controls.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.8.0/table-controls.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.8.0/button.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.8.0/input.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.8.0/dialog.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.8.0/csp-provider.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.9.0/combobox.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.9.0/filter-combobox.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.9.0/select.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.9.0/list-controls.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.9.0/table-controls.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.9.0/button.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.9.0/input.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.9.0/dialog.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.9.0/csp-provider.json
 ```
 
 `combobox` exports the Base UI root as `Combobox` and the styled parts below. Control the choice with `value`/`onValueChange` (`null` means no single selection), and control the text separately with `inputValue`/`onInputValueChange`. The second argument to `onInputValueChange` carries Base UI's `reason`; use it to distinguish typing (`input-change`) from selection (`item-press`) or pressing `ComboboxClear` (`clear-press`). For objects, use `itemToStringLabel` for the visible label and `itemToStringValue` for form submission. Pass `isItemEqualToValue` if equal items may have different object references. Strings can be used directly.
@@ -148,7 +148,7 @@ You can add a versioned namespace to your existing `components.json`:
 ```json
 {
   "registries": {
-    "@assembly": "https://ui.johaneilertsen.no/r/v0.8.0/{name}.json"
+    "@assembly": "https://ui.johaneilertsen.no/r/v0.9.0/{name}.json"
   }
 }
 ```
@@ -162,10 +162,10 @@ With the pinned namespace above, install the check and download the original pay
 ```sh
 npx shadcn@4.24.1 add @assembly/filter-combobox @assembly/list-controls @assembly/build-check
 npm ci --prefix scripts/assembly-check --strict-peer-deps
-mkdir -p .assembly/v0.8.0
+mkdir -p .assembly/v0.9.0
 for item in filter-combobox list-controls; do
-  curl -fLsS "https://ui.johaneilertsen.no/r/v0.8.0/$item.json" \
-    -o ".assembly/v0.8.0/$item.json"
+  curl -fLsS "https://ui.johaneilertsen.no/r/v0.9.0/$item.json" \
+    -o ".assembly/v0.9.0/$item.json"
 done
 node scripts/check-assembly.mjs filter-combobox list-controls
 ```
@@ -200,6 +200,43 @@ test('proof actions remain readable', async ({ page }) => {
 ```
 
 Run the probe alongside normal interaction QA, at narrow and wide widths, at normal and 200% text size, and for the supported themes and languages. Open menus and dialogs and visit changed labels or icon controls explicitly. An empty or hidden locator is not coverage; assert the expected controls and state before probing. The helper checks actual text rectangles and the accessible button name; it does not prove contrast, hit-target size, absence of unrelated page overflow, or every clipping shape. For a failure, give the button room, rearrange controls, or make the wording clearer. Do not add an ellipsis, clip the label or reduce its type to make the test pass.
+
+### Use the shadcn-enabled build check
+
+With `build-check` v0.9.0, use Node 22.15 or later on the Node 22 line, or Node 24 or later. The same isolated `npm ci --prefix scripts/assembly-check --strict-peer-deps` installs the locked ESLint, shadcn lint, TypeScript parser, Tailwind and axe-core packages. It installs no browser, does not change the app's lockfile and needs no service at build time. The build check does not run your ESLint configuration, eslint-disable directives, or JavaScript loaded by a Tailwind `@config` or `@plugin`. Point `components.json` at the app's actual Tailwind 4 entry CSS and its shadcn UI alias. CSS imports, `@theme`, `@utility`, CSS-only custom variants and a top-level `@tailwind utilities` entry are supported; a missing or unreadable design system stops the check.
+
+After verifying the frozen payloads and running the existing Assembly checks, the checker lints the remaining JavaScript and TypeScript in the same source scan. shadcn's `no-restyle` allows layout, including gap between children of `AlertDescription`. Direct, known restyling such as `<Button className="p-4">` and inline styles stop the build. Put spacing on a surrounding layout or choose the published component's `size` or `variant`. Do not edit the installed component. Unknown classes, uncertain wrapper overrides and class expressions shadcn cannot resolve are advice; check the build output and real styles rather than replacing valid local CSS. A transparent `Alert` and `Button`'s `py-1` or `py-4` with `h-auto` on the same literal also get advice to verify the rendered choice. Existing hard errors for native controls, semantic tokens, dynamic utility names and SelectTrigger still apply. The checker applies no fixes.
+
+### Check a user journey in Playwright
+
+The v0.9.0 `build-check` also installs `scripts/check-ui-journey.mjs`. Run it in an existing Playwright test, with a locator that names the actual column or response. Call the response check immediately after the action, before scrolling the response into view or running a button-label probe. Assert that the response was absent or different before the action. For an asynchronous action, wait for the operation that is meant to complete, not for the page to scroll.
+
+```js
+import { expect, test } from '@playwright/test'
+import { buttonLabelProblems } from '../scripts/check-button-labels.mjs'
+import { contrastResults, responseProblems, textLayoutProblems } from '../scripts/check-ui-journey.mjs'
+
+test('saving a proof gives readable feedback', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 })
+  await page.goto('/proofs')
+  await page.evaluate(() => document.fonts.ready)
+  const column = page.getByRole('region', { name: 'Proof details' })
+  const save = column.getByRole('button', { name: 'Save proof' })
+  const status = page.getByRole('status', { includeHidden: true })
+  expect(await responseProblems(status, 'Proof saved')).not.toEqual([])
+  await save.click()
+  expect(await responseProblems(status, 'Proof saved')).toEqual([])
+
+  const layout = await textLayoutProblems(column)
+  expect(layout.filter(({ severity }) => severity === 'error')).toEqual([])
+  const contrast = await contrastResults(column)
+  expect(contrast.violations).toEqual([])
+  expect(await buttonLabelProblems(save)).toEqual([])
+  if (layout.length || contrast.incomplete.length) console.warn({ layout, incompleteContrast: contrast.incomplete })
+})
+```
+
+Run at narrow and wide widths, normal and 200% text size, and in the themes and languages you ship. The probe separates page width, text beyond the chosen column, and clipping. For an inline text locator such as a status `span`, it measures that text against the nearest enclosing layout box. Choose the inner text column if an outer table intentionally scrolls. On `lang="nb"`, `nn` or `no`, it flags breaks inside a word as advice, except at explicit break opportunities such as an approved soft hyphen or `<wbr>`. Review the break in context instead of treating the probe as a dictionary. The response probe checks expected visible DOM text, viewport bounds, rectangular clipping and hit testing at word centers without scrolling. It temporarily includes click-through elements in hit testing and restores their styles immediately. A hit is not a pixel-opacity measurement; layered or transparent content can require review. It does not prove announcement or read images or generated content. axe-core checks `color-contrast` on that rendered state without changing the app's CSP. Review `incomplete` separately, especially for backgrounds axe cannot measure. Passing these probes is not a full accessibility audit.
 
 ## Develop and verify
 
@@ -253,6 +290,8 @@ To upgrade from v0.7.2 to v0.7.3, save the consumer in Git, change the namespace
 To add FilterCombobox to a v0.7.3 consumer, save the working consumer in Git. Pin `@assembly` to v0.8.0 and install `@assembly/filter-combobox`, `@assembly/build-check` and any other Assembly items you still use. Download their v0.8.0 payloads, update the build command and run both clean installs, the build and the filter interactions. To roll back, restore the v0.7.3 usage, namespace, sources, MIT notice, checker files and invocation, payloads, manifests and lockfiles together. Remove `filter-combobox.tsx`, the v0.8.0 payloads and any dependencies or source files introduced by the install, such as `button.tsx` if it was not previously installed. Keep files used by the restored app. Repeat both clean installs and the v0.7.3 build. Earlier snapshots are unchanged.
 
 To reconstruct an earlier release, use its versioned URL in a clean consumer. For an upstream security advisory, verify the affected versions, review the minimum fixed dependency pins and the lockfile diff, run `npm audit` and the build, install, negative and browser checks, then create a new snapshot rather than changing an existing URL. Do not roll back to a known vulnerable dependency.
+
+To upgrade from v0.8.0 to v0.9.0, save the working consumer in Git. Update the namespace, reinstall the pinned checker and every Assembly item you use, and download the matching original payloads. Run both clean installs, the consumer build and the Playwright journeys. To roll back, restore the previous namespace, source, payloads, checker files and build invocation, manifests and lockfiles. Remove the new `scripts/check-ui-journey.mjs` and `scripts/assembly-check/shadcn-lint.mjs` if the restored version did not have them. Repeat both clean installs and the build.
 
 For offline HTML, build into a clean output directory on both upgrade and rollback. Exclude previously generated HTML from Tailwind's source scan. Compute CSP hashes from the final script and stylesheet as embedded in the rebuilt HTML.
 

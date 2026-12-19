@@ -6,11 +6,8 @@ import { releaseInventories } from './registry.mjs'
 
 const asset = /^assets\/index-[A-Za-z0-9_-]+\.(js|css)$/
 const buildCheck = /^r\/v\d+\.\d+\.\d+\/build-check\.json$/
-const parserTarballs = new Set([
-  'nanoid/-/nanoid-3.3.20.tgz', 'picocolors/-/picocolors-1.1.1.tgz', 'postcss/-/postcss-8.5.34.tgz',
-  'postcss-value-parser/-/postcss-value-parser-4.2.0.tgz', 'source-map-js/-/source-map-js-1.3.0.tgz',
-  'typescript/-/typescript-6.0.3.tgz',
-].map((path) => `https://registry.npmjs.org/${path}`).concat(['https://github.com/sponsors/ai', 'https://opencollective.com/postcss/', 'https://tidelift.com/funding/github/npm/postcss']))
+const checkerLockPath = 'scripts/assembly-check/package-lock.json'
+const historicFunding = new Set(['https://github.com/sponsors/ai', 'https://opencollective.com/postcss/', 'https://tidelift.com/funding/github/npm/postcss'])
 const allowedOrigins = new Set([
   'https://base-ui.com',
   'https://github.com',
@@ -23,13 +20,35 @@ const allowedOrigins = new Set([
   'http://www.w3.org',
 ])
 
+function stripCheckerLockUrls(name, text) {
+  if (!buildCheck.test(name)) return text
+  const item = JSON.parse(text)
+  const lock = item.files?.find(({ path }) => path === checkerLockPath)
+  if (!lock) return text
+  const value = JSON.parse(lock.content)
+  for (const [path, entry] of Object.entries(value.packages ?? {})) {
+    if (path === '') continue
+    const pkg = path.split('node_modules/').at(-1)
+    const basename = pkg.split('/').at(-1)
+    if (!path.startsWith('node_modules/') || !/^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/i.test(pkg) ||
+      !/^\d+\.\d+\.\d+(?:[-+][\w.+-]+)?$/.test(entry.version) ||
+      entry.resolved !== `https://registry.npmjs.org/${pkg}/-/${basename}-${entry.version}.tgz` ||
+      !/^sha512-[A-Za-z0-9+/]+={0,2}$/.test(entry.integrity)) {
+      throw new Error(`Unapproved npm package resolution in ${name}: ${path}`)
+    }
+    delete entry.resolved
+    for (const funding of [entry.funding].flat()) if (historicFunding.has(funding?.url)) delete funding.url
+  }
+  lock.content = JSON.stringify(value)
+  return JSON.stringify(item)
+}
+
 export function assertPublicText(name, text) {
   if (/sourceMappingURL=|-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----|\bgh[pousr]_[A-Za-z\d]{25,}|\bgithub_pat_[A-Za-z\d_]{40,}|(?:\/Users\/|\/home\/)[^\s/]+\/|\.openclaw\b/i.test(text)) {
     throw new Error(`Forbidden artifact content in ${name}`)
   }
-  for (const match of text.matchAll(/https?:\/\/[^\s"'`<>\\)]+/g)) {
+  for (const match of stripCheckerLockUrls(name, text).matchAll(/https?:\/\/[^\s"'`<>\\)]+/g)) {
     const url = URL.parse(match[0].replace(/[.,;]+$/, ''))
-    if (buildCheck.test(name) && parserTarballs.has(url?.href)) continue
     if (!url || !allowedOrigins.has(url.origin) ||
         (url.hostname === 'github.com' && url.pathname !== '/johan-eilertsen/ui') ||
         (url.hostname === 'johan-eilertsen.github.io' && (!/^r\/v0\.1\.0\/(?:registry|select|list-controls)\.json$/.test(name) || !url.pathname.startsWith('/ui/')))) {
