@@ -16,7 +16,7 @@ type SearchFilterProps = {
   clearLabel: string
 }
 
-const button = 'inline-flex min-h-9 max-w-full items-center gap-2 rounded-lg text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring'
+const button = 'inline-flex min-h-9 items-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 export function SearchFilter({ items, value, onValueChange, label, emptyText, triggerLabel, clearLabel }: SearchFilterProps) {
   const display = value || triggerLabel
@@ -24,13 +24,13 @@ export function SearchFilter({ items, value, onValueChange, label, emptyText, tr
 
   return (
     <Combobox.Root items={items} value={value || null} onValueChange={(next) => onValueChange(next ?? '')} autoHighlight>
-      <div className="flex min-w-0 items-center gap-1">
+      <div className="flex min-w-0 flex-wrap items-center gap-1">
         <Combobox.Trigger
           ref={triggerRef}
           aria-label={`${label}: ${display}`}
-          className={cn(button, 'min-w-0 justify-between border border-input bg-background px-3 hover:bg-muted data-popup-open:bg-muted')}
+          className={cn(button, 'justify-between border border-input bg-background px-3 hover:bg-muted data-popup-open:bg-muted')}
         >
-          <span className="truncate">{display}</span>
+          <span>{display}</span>
           <IconChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         </Combobox.Trigger>
         {value && (

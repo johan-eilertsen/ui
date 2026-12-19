@@ -6,6 +6,11 @@ import { releaseInventories } from './registry.mjs'
 
 const asset = /^assets\/index-[A-Za-z0-9_-]+\.(js|css)$/
 const buildCheck = /^r\/v\d+\.\d+\.\d+\/build-check\.json$/
+const parserTarballs = new Set([
+  'nanoid/-/nanoid-3.3.20.tgz', 'picocolors/-/picocolors-1.1.1.tgz', 'postcss/-/postcss-8.5.34.tgz',
+  'postcss-value-parser/-/postcss-value-parser-4.2.0.tgz', 'source-map-js/-/source-map-js-1.3.0.tgz',
+  'typescript/-/typescript-6.0.3.tgz',
+].map((path) => `https://registry.npmjs.org/${path}`).concat(['https://github.com/sponsors/ai', 'https://opencollective.com/postcss/', 'https://tidelift.com/funding/github/npm/postcss']))
 const allowedOrigins = new Set([
   'https://base-ui.com',
   'https://github.com',
@@ -24,7 +29,7 @@ export function assertPublicText(name, text) {
   }
   for (const match of text.matchAll(/https?:\/\/[^\s"'`<>\\)]+/g)) {
     const url = URL.parse(match[0].replace(/[.,;]+$/, ''))
-    if (buildCheck.test(name) && url?.href === 'https://registry.npmjs.org/typescript/-/typescript-6.0.3.tgz') continue
+    if (buildCheck.test(name) && parserTarballs.has(url?.href)) continue
     if (!url || !allowedOrigins.has(url.origin) ||
         (url.hostname === 'github.com' && url.pathname !== '/johan-eilertsen/ui') ||
         (url.hostname === 'johan-eilertsen.github.io' && (!/^r\/v0\.1\.0\/(?:registry|select|list-controls)\.json$/.test(name) || !url.pathname.startsWith('/ui/')))) {

@@ -24,7 +24,7 @@ export function TableSample() {
 
   return (
     <div className="specimen-body">
-      <SearchFilter items={materials} value={material} onValueChange={setMaterial} label="Search materials" emptyText="No matching materials." triggerLabel="All materials" clearLabel="Clear material filter" />
+      <SearchFilter items={materials} value={material} onValueChange={setMaterial} label="Search materials" emptyText="No matching materials." triggerLabel="All stock" clearLabel="Clear material filter" />
       <div className="stock-scroll" role="region" aria-label="Stock table" tabIndex={0}>
         <table className="stock-table" aria-label="Workshop stock">
           <thead>

@@ -1,4 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+
+const activeRelease = `v${JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version}`
 
 function library(page: Page) {
   return page.getByRole('list', { name: 'Studio library' })
@@ -296,7 +299,7 @@ test('searches table choices, clears by keyboard and cycles column sorting', asy
     await expect(firstMaterial).toHaveText(material)
   }
 
-  const trigger = page.getByRole('combobox', { name: 'Search materials: All materials' })
+  const trigger = page.getByRole('combobox', { name: 'Search materials: All stock' })
   await trigger.click()
   const field = page.getByRole('combobox', { name: 'Search materials', exact: true })
   await expect(field).toBeFocused()
@@ -331,7 +334,7 @@ test('keeps table controls usable in ink and exposes the pinned install command 
   await page.getByRole('button', { name: 'Ink', exact: true }).click()
   await page.getByRole('navigation').getByRole('link', { name: 'Table controls' }).click()
   const section = page.getByRole('region', { name: 'Table controls' })
-  await section.getByRole('combobox', { name: 'Search materials: All materials' }).click()
+  await section.getByRole('combobox', { name: 'Search materials: All stock' }).click()
   const popup = page.getByRole('listbox').locator('..')
   expect(await popup.evaluate((node) => getComputedStyle(node).backgroundColor)).toBe('rgb(32, 41, 54)')
   await page.getByRole('option', { name: 'Linen' }).click()
@@ -339,7 +342,7 @@ test('keeps table controls usable in ink and exposes the pinned install command 
   await section.getByText('Install & code').click()
   await section.getByRole('button', { name: 'Copy Table controls install command' }).click()
   await expect(section.getByText('Command copied.')).toBeVisible()
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/r\/v0\.6\.1\/table-controls\.json$/)
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/${activeRelease}/table-controls.json`)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width)
 })
 
@@ -423,7 +426,7 @@ test('ports the note dialog over the catalog, restores focus and supports both t
   await section.getByText('Install & code').click()
   for (const [item, label] of [['button', 'Button'], ['input', 'Input'], ['dialog', 'Dialog'], ['csp-provider', 'CSP provider']]) {
     await section.getByRole('button', { name: `Copy ${label} install command` }).click()
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.1/${item}.json`)
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/${activeRelease}/${item}.json`)
     const href = await section.getByRole('link', { name: `View ${label} registry source` }).getAttribute('href')
     const response = await request.get(href!)
     expect(response.ok()).toBe(true)

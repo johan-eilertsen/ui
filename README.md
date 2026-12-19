@@ -1,20 +1,20 @@
 # Assembly UI
 
-An interactive component catalog for React. Try [the catalog](https://ui.johaneilertsen.no/) or inspect the [registry index for v0.6.1](https://ui.johaneilertsen.no/r/v0.6.1/registry.json).
+An interactive component catalog for React. Try [the catalog](https://ui.johaneilertsen.no/) or inspect the [registry index for v0.7.0](https://ui.johaneilertsen.no/r/v0.7.0/registry.json).
 
 ## Install
 
 Use a React and TypeScript project initialized for shadcn **Base UI** (`base-nova`), Tabler icons and Tailwind 4. Keep the project's `cn` helper and semantic shadcn theme tokens. Set `save-exact=true` in the project's `.npmrc` before installing. Run the commands for the items you need:
 
 ```sh
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.1/combobox.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.1/select.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.1/list-controls.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.1/table-controls.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.1/button.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.1/input.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.1/dialog.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.6.1/csp-provider.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.7.0/combobox.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.7.0/select.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.7.0/list-controls.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.7.0/table-controls.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.7.0/button.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.7.0/input.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.7.0/dialog.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.7.0/csp-provider.json
 ```
 
 `combobox` exports the Base UI root as `Combobox` and the styled parts below. Control the choice with `value`/`onValueChange` (`null` means no single selection), and control the text separately with `inputValue`/`onInputValueChange`. The second argument to `onInputValueChange` carries Base UI's `reason`; use it to distinguish typing (`input-change`) from selection (`item-press`) or pressing `ComboboxClear` (`clear-press`). For objects, use `itemToStringLabel` for the visible label and `itemToStringValue` for form submission. Pass `isItemEqualToValue` if equal items may have different object references. Strings can be used directly.
@@ -95,7 +95,7 @@ Set these optional custom properties in your theme or on a wrapper. No theme CSS
 
 | Property | Controls | Fallback in `--spacing` units |
 | --- | --- | --- |
-| `--control-height-default` | Default SelectTrigger, Input and Button; `icon` Button | 8 |
+| `--control-height-default` | ComboboxInputGroup, default SelectTrigger, Input and Button; `icon` Button | 8 |
 | `--control-height-sm` | Small SelectTrigger, Input and Button; `icon-sm` Button | 7 |
 | `--control-height-lg` | Large Button; `icon-lg` Button | 9 |
 | `--textarea-min-height` | Textarea minimum height | 16 |
@@ -103,11 +103,13 @@ Set these optional custom properties in your theme or on a wrapper. No theme CSS
 Use `size="sm"` on SelectTrigger and Button, and `controlSize="sm"` on Input. Input's native numeric `size` still goes to the input element. Button's `xs` and `icon-xs` keep their existing size. Icon buttons take the themed length for both dimensions. Textarea still grows with `rows` and can be resized vertically.
 
 ```css
-.comfortable-form {
-  --control-height-default: 2.75rem;
-  --control-height-sm: 2.25rem;
-  --control-height-lg: 3rem;
-  --textarea-min-height: 7.5rem;
+@layer theme {
+  .comfortable-form {
+    --control-height-default: 2.75rem;
+    --control-height-sm: 2.25rem;
+    --control-height-lg: 3rem;
+    --textarea-min-height: 7.5rem;
+  }
 }
 ```
 
@@ -118,7 +120,7 @@ You can add a versioned namespace to your existing `components.json`:
 ```json
 {
   "registries": {
-    "@assembly": "https://ui.johaneilertsen.no/r/v0.6.1/{name}.json"
+    "@assembly": "https://ui.johaneilertsen.no/r/v0.7.0/{name}.json"
   }
 }
 ```
@@ -132,17 +134,44 @@ With the pinned namespace above, install the check and download the original pay
 ```sh
 npx shadcn@4.24.1 add @assembly/combobox @assembly/list-controls @assembly/build-check
 npm ci --prefix scripts/assembly-check --strict-peer-deps
-mkdir -p .assembly/v0.6.1
+mkdir -p .assembly/v0.7.0
 for item in combobox list-controls; do
-  curl -fLsS "https://ui.johaneilertsen.no/r/v0.6.1/$item.json" \
-    -o ".assembly/v0.6.1/$item.json"
+  curl -fLsS "https://ui.johaneilertsen.no/r/v0.7.0/$item.json" \
+    -o ".assembly/v0.7.0/$item.json"
 done
 node scripts/check-assembly.mjs combobox list-controls
 ```
 
-Run the two `npm ci` commands after a fresh checkout: one in the project, and the one above for the checker's separate TypeScript 6.0.3 parser. The parser does not replace the app's `tsc`. Prefix the project's `build` script with `node scripts/check-assembly.mjs combobox list-controls && `, listing every Assembly component item you installed. Use a single `tsconfig.json` `paths` target for each shadcn directory alias and keep your project's `rsc` setting. The check accounts for shadcn's import alias and `use client` rewrites. It needs no network at build time.
+Run the two `npm ci` commands after a fresh checkout: one in the project, and the one above for the checker's separate, locked TypeScript and PostCSS parsers. They do not replace the app's `tsc` or Tailwind CSS build. Prefix the project's `build` script with `node scripts/check-assembly.mjs combobox list-controls && `, listing every Assembly component item you installed. Use a single `tsconfig.json` `paths` target for each shadcn directory alias and keep your project's `rsc` setting. The check accounts for shadcn's import alias and `use client` rewrites. It needs no network at build time.
 
-The check verifies each item's file inventory and compares the installed files with the trusted downloaded payload before scanning project-root and nested JS, TS and CSS sources. Only exact verified files are exempt. Native form fields, direct behavior-library imports, arbitrary Tailwind spacing, inline styling and non-token CSS spacing fail the build. On `SelectTrigger`, omit `className` or use only the literal `w-full` or `w-full min-w-max`. Pass props explicitly, without spreads. This checks direct JSX names, renamed named imports and JSX members such as `UI.SelectTrigger`; it does not trace custom wrappers. Do not target the `select-trigger` data slot in CSS. Set local theme token values instead. Commit the original payloads, check scripts and parser lock with the installed source, configuration and app lockfile. Never regenerate the reference payload from your installed files.
+The check verifies the installed files against the trusted downloaded payload before scanning project-root and nested JS, TS and CSS sources. Commit the original payloads, checker files and parser lock with the installed source, configuration and app lockfile. Never regenerate reference payloads from installed files. The catalog also checks the primitives it authors for local styles; being a primitive is not a style exemption.
+
+- **Look up shadcn first.** Use `npx shadcn@4.24.1 docs button dialog` and `npx shadcn@4.24.1 search @shadcn`, with the appropriate component or search query. Use the installed Base UI component, its variants, and its `render` API before designing a new control. Use genuine links for navigation and semantic HTML for structure, disclosure and forms. The check stops known native replacements (including buttons, dialogs and form fields), action handlers on common non-interactive elements, static custom control roles, selected known primitive definitions, and direct behavior-library imports outside pinned primitives. It is not a component resolver or a ban on domain wrappers. This frozen-source checker admits only the installed Assembly inventory in its configured primitive directory; coordinate unsupported registry additions before changing that contract.
+- **Consume semantic values.** Use theme tokens, shared Tailwind utilities such as `gap-4` and `text-sm`, or a named variable. Put actual values in `@theme`, a token-only root such as `:root` or `.dark`, or a simple token-only scope under `@layer theme` or `@layer tokens`. Put font descriptors in `@font-face`. Use feature CSS to consume these variables, not to assign raw colors, spacing or type to individual controls. The check inspects CSS declarations and `@apply`, selected SVG paint attributes, literal and locally resolved Tailwind classes, variants and explicit `cn` / `cva` branches. Preset geometry and typed semantic values are allowed; a raw value inside a `var()` fallback is still an override. Do not generate class names from strings; use explicit classes in each branch. A composition can pass its destructured `className` prop through unchanged.
+- **Keep SelectTrigger's contract.** Omit its `className` or use only literal `w-full` or `w-full min-w-max`. Pass props explicitly, without spreads, and do not target the `select-trigger` slot in CSS. Use theme tokens to size it.
+- **Write action labels that stand alone.** The build rejects statically certain cases, including an explicit line break in a button, an empty accessible name, a visibly unlabeled icon without another name, known name/visible-text mismatches, and bare “Click here” or “Klikk her”. It prints nonblocking `file:line` advice (Norwegian and English) for wording such as “Read more” / “Les mer”, “OK”, vague references, filler, and generic errors. It only checks recognized UI text sites, not arbitrary project strings. No network or language model is used.
+
+Static checks cannot follow all imports, component rendering, prop spreads, CSS composition or runtime text. They do not determine whether the action has the intended effect, whether a status reflects what actually happened, or whether the text explains the error with a workable recovery. Check these in the actual task, including keyboard use, feedback, localization, disabled and loading states. See [GOV.UK's writing guidance](https://www.gov.uk/guidance/content-design/writing-for-gov-uk), [Aksel's writing guidance](https://aksel.nav.no/god-praksis/artikler/skriv-gode-knappetekster) and WCAG's [Label in Name](https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html).
+
+### Check rendered button labels in Playwright
+
+The `build-check` item installs `scripts/check-button-labels.mjs`. Pass it a Playwright locator for the buttons in the journey. It needs no separate service or Playwright dependency of its own:
+
+```js
+import { expect, test } from '@playwright/test'
+import { buttonLabelProblems } from '../scripts/check-button-labels.mjs'
+
+test('proof actions remain readable', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 })
+  await page.goto('/proofs')
+  const actions = page.getByRole('region', { name: 'Proof actions' })
+  await expect(actions.getByRole('button', { name: 'Save proof' })).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  await expect.poll(() => buttonLabelProblems(actions.getByRole('button'))).toEqual([])
+})
+```
+
+Run the probe alongside normal interaction QA, at narrow and wide widths, at normal and 200% text size, and for the supported themes and languages. Open menus and dialogs and visit changed labels or icon controls explicitly. An empty or hidden locator is not coverage; assert the expected controls and state before probing. The helper checks actual text rectangles and the accessible button name; it does not prove contrast, hit-target size, absence of unrelated page overflow, or every clipping shape. For a failure, give the button room, rearrange controls, or make the wording clearer. Do not add an ellipsis, clip the label or reduce its type to make the test pass.
 
 ## Develop and verify
 
@@ -159,7 +188,7 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-The catalog is a client-rendered single page with anchor navigation, local state, and synthetic data. Its [themes](DESIGN.md) apply only to the catalog. Vite builds root-relative asset URLs for deployment at the domain root. The registry index is available at `/r/`. `npm run build` runs TypeScript, UI boundary and spacing checks, snapshot comparison, and an allowlist of publishable files and URL origins. It writes only the app, license notices and versioned registry files to `dist/`. The catalog embeds its Latin WOFF2 fonts in the stylesheet and publishes the pinned packages' OFL 1.1 notices at `/FONT-LICENSES.txt`; neither is included in the registry. `test:install` serves the build over loopback HTTP and exercises real shadcn installs, alias rewriting, both RSC modes, consumer builds that reject violations before bundling, and rollback. Browser tests cover pointer, keyboard and touch interactions, including anchored popover focus, reduced motion, quarter-step slider values and manual tab selection. Set `PLAYWRIGHT_CHROME=1` to use locally installed Chrome for `test:browser` and to also exercise the installed esbuild consumer in `test:install`.
+The catalog is a client-rendered single page with anchor navigation, local state, and synthetic data. Its [themes](DESIGN.md) apply only to the catalog. Vite builds root-relative asset URLs for deployment at the domain root. The registry index is available at `/r/`. `npm run build` runs TypeScript, UI quality checks, snapshot comparison, and an allowlist of publishable files and URL origins. It writes only the app, license notices and versioned registry files to `dist/`. The catalog embeds its Latin WOFF2 fonts in the stylesheet and publishes the pinned packages' OFL 1.1 notices at `/FONT-LICENSES.txt`; neither is included in the registry. `test:install` serves the build over loopback HTTP and exercises real shadcn installs, alias rewriting, both RSC modes, consumer builds that reject violations before bundling, and rollback. Browser tests cover button label geometry and naming plus pointer, keyboard and touch interactions, including anchored popover focus, reduced motion, quarter-step slider values and manual tab selection. Set `PLAYWRIGHT_CHROME=1` to use locally installed Chrome for `test:browser` and to also exercise the installed esbuild consumer in `test:install`.
 
 ## Releases and rollback
 
@@ -167,7 +196,7 @@ The catalog is a client-rendered single page with anchor navigation, local state
 
 Check local changes against the pinned version, not the newest release. For example, run `npx shadcn@4.24.1 add @assembly/list-controls --diff` with the versioned namespace above to inspect changes without writing files.
 
-To upgrade from v0.6.0, save your working consumer in Git. Change the namespace to v0.6.1 and reinstall the pinned `build-check` and every Assembly item you use. Download the corresponding trusted v0.6.1 payloads and list every installed item in the build command. Re-run both clean installs, the consumer build and interaction checks. To roll back, restore the v0.6.0 namespace, item sources (including the shared license), check scripts and invocation, payloads, usage, manifest and lockfiles together. Remove items first installed during the upgrade, run both clean installs again, and build and exercise the restored UI.
+To upgrade from v0.6.1, save your working consumer in Git. Change the namespace to v0.7.0 and reinstall the pinned `build-check` and every Assembly item you use. Download the corresponding trusted v0.7.0 payloads and list every installed item in the build command. Re-run both clean installs, the consumer build and interaction checks. To roll back, restore the v0.6.1 namespace, item sources (including the shared license), check scripts and invocation, payloads, usage, manifest and lockfiles together. Remove items and checker files first installed during the upgrade, run both clean installs again, and build and exercise the restored UI. Earlier pinned releases remain unchanged.
 
 To reconstruct an earlier release, use its versioned URL in a clean consumer. For an upstream security advisory, verify the affected versions, review the minimum fixed dependency pins and the lockfile diff, run `npm audit` and the build, install, negative and browser checks, then create a new snapshot rather than changing an existing URL. Do not roll back to a known vulnerable dependency.
 
