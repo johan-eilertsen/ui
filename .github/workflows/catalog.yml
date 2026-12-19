@@ -29,3 +29,39 @@ jobs:
           test -s dist/index.html
           test -z "$(find dist \( -type l -o \( -type f -links +1 \) \) -print -quit)"
           test -z "$(find dist -type f \( -name '*.map' -o -name '.env*' -o -name '*.pem' \) -print -quit)"
+  visual:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .openclaw/visual-base
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '26.13.0'
+          package-manager-cache: false
+      - run: npm ci --strict-peer-deps && npm run build
+        working-directory: .openclaw/visual-base
+      - run: npm ci --strict-peer-deps && npm run build
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Compare base and candidate
+        id: compare
+        run: npm run test:visual -- --reporter=line,github
+        env:
+          CATALOG_VISUAL_BASE: .openclaw/visual-base/dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: failure() && steps.compare.outcome == 'failure'
+        with:
+          name: catalog-visual-differences
+          path: |
+            test-results/catalog-visual/**/comparison-expected.png
+            test-results/catalog-visual/**/comparison-actual.png
+            test-results/catalog-visual/**/comparison-diff.png
+          if-no-files-found: ignore
+          retention-days: 7
