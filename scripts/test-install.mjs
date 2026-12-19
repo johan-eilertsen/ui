@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { pathToFileURL } from 'node:url'
 import { dirname, join, resolve } from 'node:path'
@@ -761,7 +761,55 @@ html.large-text { font-size: var(--test-text-size); }
   console.log(`Upgraded ${heightsBaseline} to ${current}, rejected selector and source overrides, and rebuilt after byte-for-byte rollback.`)
 }
 
+async function upgradeVendorAndRollback(cwd) {
+  const old = 'v0.7.0'
+  const savedPaths = ['components.json', 'package.json', 'package-lock.json', primitivePath('select'), licensePath,
+    ...checkerPaths, ...newCheckerPaths, payloadPath(old, 'select')]
+  const saved = new Map(await Promise.all(savedPaths.map(async (path) => [path, await read(cwd, path)])))
+  await selectVersion(cwd, current, 'select', false)
+  await install(cwd, '@assembly/build-check', '@assembly/select')
+  await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
+  await npm(cwd, 'ci', '--strict-peer-deps', '--no-fund')
+  const original = await readFile(resolve('node_modules/shadcn/dist/tailwind.css'))
+  const first = 'app/styles/vendor/shadcn-4.22.1.css'
+  const second = 'app/styles/vendor/shadcn-4.24.1.css'
+  for (const path of [first, second]) await put(cwd, path, original.toString('utf8'))
+  await build(cwd, current)
+  await rejectBuild(cwd, first, `${original}\n/* change */\n`, /shadcn CSS source drift/)
+  await rejectBuild(cwd, 'app/styles/vendor/sibling.css', '.proof { padding: 13px }', /spacing/)
+  await rejectBuild(cwd, 'app/styles/shadcn-4.24.1.css', original.toString('utf8'), /scroll-fade/)
+  const link = 'app/styles/vendor/link.css'
+  await symlink(join(cwd, first), join(cwd, link))
+  try {
+    await assert.rejects(npm(cwd, 'run', 'build'), (err) => {
+      assert.match(err.stderr, /link\.css: symbolic links/)
+      return true
+    })
+  } finally { await rm(join(cwd, link)) }
+  const font = 'app/styles/font-proof.tsx'
+  const prefix = 'import { Public_Sans as Font, Newsreader } from "next/font/google"; const a = Font(); const b = Newsreader(); '
+  await put(cwd, font, `${prefix}<div className={\`\${a.variable} \${b.variable} font-sans\`} />`)
+  await exec(process.execPath, ['scripts/check-assembly.mjs', 'select'], { cwd })
+  for (const expression of ['unknown.variable', '\`x-\${a.variable}\`', 'cn(a.variable, "p-[13px]")', '\`\${a.variable} p-[13px]\`']) {
+    await put(cwd, font, `${prefix}<div className={${expression}} />`)
+    await assert.rejects(exec(process.execPath, ['scripts/check-assembly.mjs', 'select'], { cwd }), (err) => {
+      assert.ok(err.stderr.includes(font), err.stderr)
+      return true
+    })
+  }
+  await rm(join(cwd, font))
+  for (const path of [first, second]) await rm(join(cwd, path))
+  await rm(join(cwd, payloadPath(current, 'select')))
+  for (const [path, contents] of saved) await put(cwd, path, contents)
+  await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
+  await npm(cwd, 'ci', '--strict-peer-deps', '--no-fund')
+  await build(cwd, old)
+  for (const [path, contents] of saved) assert.equal(await read(cwd, path), contents, path)
+  console.log(`Upgraded ${old} to ${current}, verified vendor and font checks, and rebuilt after rollback.`)
+}
+
 try {
+  await upgradeVendorAndRollback(await fixture('vendor-v070', 'v0.7.0', 'select', false, release.devDependencies.typescript))
   await upgradeHeightsAndRollback(await fixture('heights-v061', heightsBaseline, 'control-heights', false, release.devDependencies.typescript))
   await checkInteractiveItems()
   await checkStandardItems()

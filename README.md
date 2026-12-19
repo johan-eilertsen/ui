@@ -1,20 +1,20 @@
 # Assembly UI
 
-An interactive component catalog for React. Try [the catalog](https://ui.johaneilertsen.no/) or inspect the [registry index for v0.7.0](https://ui.johaneilertsen.no/r/v0.7.0/registry.json).
+An interactive component catalog for React. Try [the catalog](https://ui.johaneilertsen.no/) or inspect the [registry index for v0.7.1](https://ui.johaneilertsen.no/r/v0.7.1/registry.json).
 
 ## Install
 
 Use a React and TypeScript project initialized for shadcn **Base UI** (`base-nova`), Tabler icons and Tailwind 4. Keep the project's `cn` helper and semantic shadcn theme tokens. Set `save-exact=true` in the project's `.npmrc` before installing. Run the commands for the items you need:
 
 ```sh
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.7.0/combobox.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.7.0/select.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.7.0/list-controls.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.7.0/table-controls.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.7.0/button.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.7.0/input.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.7.0/dialog.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.7.0/csp-provider.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.7.1/combobox.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.7.1/select.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.7.1/list-controls.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.7.1/table-controls.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.7.1/button.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.7.1/input.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.7.1/dialog.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.7.1/csp-provider.json
 ```
 
 `combobox` exports the Base UI root as `Combobox` and the styled parts below. Control the choice with `value`/`onValueChange` (`null` means no single selection), and control the text separately with `inputValue`/`onInputValueChange`. The second argument to `onInputValueChange` carries Base UI's `reason`; use it to distinguish typing (`input-change`) from selection (`item-press`) or pressing `ComboboxClear` (`clear-press`). For objects, use `itemToStringLabel` for the visible label and `itemToStringValue` for form submission. Pass `isItemEqualToValue` if equal items may have different object references. Strings can be used directly.
@@ -120,7 +120,7 @@ You can add a versioned namespace to your existing `components.json`:
 ```json
 {
   "registries": {
-    "@assembly": "https://ui.johaneilertsen.no/r/v0.7.0/{name}.json"
+    "@assembly": "https://ui.johaneilertsen.no/r/v0.7.1/{name}.json"
   }
 }
 ```
@@ -134,10 +134,10 @@ With the pinned namespace above, install the check and download the original pay
 ```sh
 npx shadcn@4.24.1 add @assembly/combobox @assembly/list-controls @assembly/build-check
 npm ci --prefix scripts/assembly-check --strict-peer-deps
-mkdir -p .assembly/v0.7.0
+mkdir -p .assembly/v0.7.1
 for item in combobox list-controls; do
-  curl -fLsS "https://ui.johaneilertsen.no/r/v0.7.0/$item.json" \
-    -o ".assembly/v0.7.0/$item.json"
+  curl -fLsS "https://ui.johaneilertsen.no/r/v0.7.1/$item.json" \
+    -o ".assembly/v0.7.1/$item.json"
 done
 node scripts/check-assembly.mjs combobox list-controls
 ```
@@ -196,7 +196,11 @@ The catalog is a client-rendered single page with anchor navigation, local state
 
 Check local changes against the pinned version, not the newest release. For example, run `npx shadcn@4.24.1 add @assembly/list-controls --diff` with the versioned namespace above to inspect changes without writing files.
 
-To upgrade from v0.6.1, save your working consumer in Git. Change the namespace to v0.7.0 and reinstall the pinned `build-check` and every Assembly item you use. Download the corresponding trusted v0.7.0 payloads and list every installed item in the build command. Re-run both clean installs, the consumer build and interaction checks. To roll back, restore the v0.6.1 namespace, item sources (including the shared license), check scripts and invocation, payloads, usage, manifest and lockfiles together. Remove items and checker files first installed during the upgrade, run both clean installs again, and build and exercise the restored UI. Earlier pinned releases remain unchanged.
+To upgrade from v0.6.1 to v0.7.0, save your working consumer in Git. Change the namespace to v0.7.0 and reinstall the pinned `build-check` and every Assembly item you use. Download the corresponding trusted v0.7.0 payloads and list every installed item in the build command. Re-run both clean installs, the consumer build and interaction checks. To roll back, restore the v0.6.1 namespace, item sources (including the shared license), check scripts and invocation, payloads, usage, manifest and lockfiles together. Remove items and checker files first installed during the upgrade, run both clean installs again, and build and exercise the restored UI. Earlier pinned releases remain unchanged.
+
+To upgrade from v0.7.0 to v0.7.1, save the consumer in Git, change the namespace, reinstall `build-check` and the installed items, and download the matching v0.7.1 payloads. Run both clean installs, the build and interaction checks. To roll back, restore the v0.7.0 namespace, scripts, item sources, payloads, manifest and lockfiles together, then repeat the clean installs and checks. Keep previous releases unchanged.
+
+The v0.7.1 checker accepts only the exact original shadcn CSS bytes at `vendor/shadcn-4.22.1.css` or `vendor/shadcn-4.24.1.css`, including inside a source directory. Both have SHA-256 `4c371f7a1ff5d219ae2f7ff28bd256b4346fd546fe46fbae22092e57db2f0fae`. Any change, including comments, is reported as drift; adjacent CSS and symbolic links remain subject to the usual checks. Verify each new upstream version independently and release a new checker version before accepting it. Directly imported `next/font/google` functions assigned to module-level constants may supply whole `.variable` classes; other dynamic class expressions remain checked.
 
 To reconstruct an earlier release, use its versioned URL in a clean consumer. For an upstream security advisory, verify the affected versions, review the minimum fixed dependency pins and the lockfile diff, run `npm audit` and the build, install, negative and browser checks, then create a new snapshot rather than changing an existing URL. Do not roll back to a known vulnerable dependency.
 
