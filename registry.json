@@ -26,6 +26,19 @@
       ]
     },
     {
+      "name": "filter-combobox",
+      "type": "registry:ui",
+      "title": "FilterCombobox",
+      "description": "One controlled search field with editable filter chips and category-scoped replacements.",
+      "dependencies": ["@base-ui/react@1.9.0", "@tabler/icons-react@3.57.0", "class-variance-authority@0.7.1"],
+      "files": [
+        { "path": "src/components/ui/filter-combobox.tsx", "type": "registry:ui" },
+        { "path": "src/components/ui/combobox.tsx", "type": "registry:ui" },
+        { "path": "src/components/ui/button.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
       "name": "list-controls",
       "type": "registry:component",
       "title": "List controls",
