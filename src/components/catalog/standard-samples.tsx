@@ -54,8 +54,8 @@ export function CardSample() {
       <p className="sr-only" role="status">{loading ? 'Loading material details.' : 'Material details available.'}</p>
       <Card aria-busy={loading}>
         <CardHeader>
-          <CardTitle as="h3">Hand-pressed cotton paper, untrimmed workshop edition</CardTitle>
-          <CardDescription>A stock card with a separate inset for production notes.</CardDescription>
+          <CardTitle as="h3">Hand-pressed cotton paper</CardTitle>
+          <CardDescription>Trim the edges before printing.</CardDescription>
         </CardHeader>
         <CardContent>
           <CardInset shape={sharp ? 'sharp' : 'concentric'}>
