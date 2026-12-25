@@ -47,9 +47,9 @@ jobs:
         with:
           node-version: '26.13.0'
           package-manager-cache: false
-      - run: npm ci --strict-peer-deps && npm run build
+      - run: npm ci --strict-peer-deps && npm ci --prefix scripts/assembly-check --strict-peer-deps && npm run build
         working-directory: .openclaw/visual-base
-      - run: npm ci --strict-peer-deps && npm run build
+      - run: npm ci --strict-peer-deps && npm ci --prefix scripts/assembly-check --strict-peer-deps && npm run build
       - run: npx playwright install --with-deps --only-shell chromium
       - name: Compare base and candidate
         id: compare

@@ -22,11 +22,11 @@ type Filter = (typeof filters)[number]['value']
 type Sort = (typeof sorts)[number]['value']
 
 const samples = [
-  { id: '05', name: 'Index Cards', detail: 'A set of reference cards', format: 'print', icon: IconLayersIntersect, tone: 'clay' },
-  { id: '04', name: 'Kinetic Type', detail: 'A study in letter motion', format: 'digital', icon: IconLetterT, tone: 'sky' },
+  { id: '05', name: 'Index Cards', detail: 'Lined cards, 3 × 5 in', format: 'print', icon: IconLayersIntersect, tone: 'clay' },
+  { id: '04', name: 'Kinetic Type', detail: 'Animated letterforms', format: 'digital', icon: IconLetterT, tone: 'sky' },
   { id: '03', name: 'Studio Tray', detail: 'Stackable desk storage', format: 'object', icon: IconBox, tone: 'moss' },
   { id: '02', name: 'Atelier Journal', detail: 'An A5 field notebook', format: 'print', icon: IconFileText, tone: 'clay' },
-  { id: '01', name: 'Grid Studies', detail: 'A modular grid collection', format: 'digital', icon: IconSquareDashed, tone: 'sky' },
+  { id: '01', name: 'Grid Studies', detail: 'Four layouts for A4 pages', format: 'digital', icon: IconSquareDashed, tone: 'sky' },
 ] as const
 
 const formatLabels = { print: 'Print', digital: 'Digital', object: 'Object' } as const
