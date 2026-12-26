@@ -240,7 +240,7 @@ Run at narrow and wide widths, normal and 200% text size, and in the themes and 
 
 ## Develop and verify
 
-Use Node 26.13.0, as in `.node-version`, and npm.
+Use Node 26.13.0, as in `.node-version`, and npm. Run both install commands before testing or building. The catalog uses TypeScript 7. The build checker uses its own locked TypeScript 6 installation. GitHub and Vercel install both from their respective lockfiles.
 
 ```sh
 npm ci --strict-peer-deps
