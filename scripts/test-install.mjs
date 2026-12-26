@@ -185,6 +185,15 @@ async function interactiveSample(cwd) {
   return `import { PopoverSample, SliderSample, TabsSample } from '~/features/interactive/samples'\nfunction InteractiveSamples() { return <><PopoverSample /><SliderSample /><TabsSample /></> }`
 }
 
+async function releasePins(version) {
+  if (version === current) return release.dependencies
+  const { items } = JSON.parse(await readFile(`releases/${version}/registry.json`, 'utf8'))
+  return Object.fromEntries(items.flatMap((item) => item.dependencies ?? []).map((dependency) => {
+    const separator = dependency.lastIndexOf('@')
+    return [dependency.slice(0, separator), dependency.slice(separator + 1)]
+  }))
+}
+
 async function fixture(name, version, item, rsc, typescript, esbuild = false) {
   const cwd = join(root, name)
   const { react, 'react-dom': reactDom, clsx, 'tailwind-merge': tailwindMerge } = release.dependencies
@@ -221,6 +230,7 @@ async function fixture(name, version, item, rsc, typescript, esbuild = false) {
   assert.equal((await npm(cwd, 'exec', '--prefix', 'scripts/assembly-check', '--', 'tsc', '--version')).stdout.trim(), 'Version 6.0.3')
   const installed = JSON.parse(await read(cwd, 'package.json'))
   const expectedDeps = new Map(Object.entries(appDependencies))
+  const pins = await releasePins(version)
   for (const name of itemsFor(item)) {
     const payload = JSON.parse(await read(cwd, payloadPath(version, name)))
     const notice = payload.files.find((file) => file.path === 'docs/registry-license.md').content
@@ -230,7 +240,7 @@ async function fixture(name, version, item, rsc, typescript, esbuild = false) {
       const versionSeparator = dependency.lastIndexOf('@')
       const name = dependency.slice(0, versionSeparator)
       const pinned = dependency.slice(versionSeparator + 1)
-      assert.equal(pinned, release.dependencies[name])
+      assert.equal(pinned, pins[name])
       expectedDeps.set(name, pinned)
     }
     if (standardItems.includes(name) || interactiveItems.includes(name)) {

@@ -1,21 +1,21 @@
 # Assembly UI
 
-An interactive component catalog for React. Try [the catalog](https://ui.johaneilertsen.no/) or inspect the [registry index for v0.9.0](https://ui.johaneilertsen.no/r/v0.9.0/registry.json).
+An interactive component catalog for React. Try [the catalog](https://ui.johaneilertsen.no/) or inspect the [registry index for v0.10.0](https://ui.johaneilertsen.no/r/v0.10.0/registry.json).
 
 ## Install
 
 Use a React and TypeScript project initialized for shadcn **Base UI** (`base-nova`), Tabler icons and Tailwind 4. Keep the project's `cn` helper and semantic shadcn theme tokens. Set `save-exact=true` in the project's `.npmrc` before installing. Run the commands for the items you need:
 
 ```sh
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.9.0/combobox.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.9.0/filter-combobox.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.9.0/select.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.9.0/list-controls.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.9.0/table-controls.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.9.0/button.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.9.0/input.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.9.0/dialog.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.9.0/csp-provider.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.10.0/combobox.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.10.0/filter-combobox.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.10.0/select.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.10.0/list-controls.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.10.0/table-controls.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.10.0/button.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.10.0/input.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.10.0/dialog.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.10.0/csp-provider.json
 ```
 
 `combobox` exports the Base UI root as `Combobox` and the styled parts below. Control the choice with `value`/`onValueChange` (`null` means no single selection), and control the text separately with `inputValue`/`onInputValueChange`. The second argument to `onInputValueChange` carries Base UI's `reason`; use it to distinguish typing (`input-change`) from selection (`item-press`) or pressing `ComboboxClear` (`clear-press`). For objects, use `itemToStringLabel` for the visible label and `itemToStringValue` for form submission. Pass `isItemEqualToValue` if equal items may have different object references. Strings can be used directly.
@@ -96,18 +96,18 @@ npx shadcn@4.24.1 add @assembly/alert-dialog @assembly/menu @assembly/sheet @ass
 | --- | --- | --- |
 | `alert` | `Alert` and `AlertDescription` take ordinary div props. Variants: `default`, `success`, `warning`, `destructive`. Sizes: `default`, `compact`, `flush` (no padding or border; compose spacing outside). Supply `role="status"` for polite updates, `role="alert"` for urgent changes, or neither for static content. Set only one live region per message. For a retry or other action, place the button outside the live region. | `class-variance-authority@0.7.1` |
 | `card` | Use `CardHeader`, `CardTitle` (`as="h1"`, `"h2"`, or `"h3"`, default `h3`), `CardDescription`, `CardContent`, and an optional `CardInset` (`shape="concentric"` or `"sharp"`). Put the inset directly in `CardContent` for matching corners. Compose links in the card content; the card itself does not provide navigation. | None |
-| `badge` | Use `Badge` for a short label. Choose an existing variant such as `secondary` or `outline`; use `render` to compose a real link when needed. Give the label meaningful text rather than relying on color. | `@base-ui/react@1.9.0`, `class-variance-authority@0.7.1` |
+| `badge` | Use `Badge` for a short label. Choose an existing variant such as `secondary` or `outline`; use `render` to compose a real link when needed. Give the label meaningful text rather than relying on color. | `@base-ui/react@1.10.0`, `class-variance-authority@0.7.1` |
 | `label`, `textarea` | Connect `Label htmlFor` to `Textarea id`. Pass `name` for submission and use native props such as `rows`, `required`, `disabled`, `defaultValue`, and `value`/`onChange`. | None |
-| `alert-dialog` | Compose `AlertDialogTrigger`, `AlertDialogContent`, `AlertDialogTitle`, `AlertDialogDescription`, `AlertDialogCancel` and `AlertDialogAction`. Include a safe cancel button; it receives focus by default even if it follows the action. Both buttons can use `render={<Button />}` from a separately installed `button` item. Use `open`/`onOpenChange` for controlled state. The close controls and Escape return focus to the trigger by default. | `@base-ui/react@1.9.0` |
-| `menu` | Use `Menu`, `MenuTrigger`, `MenuContent`, and `MenuItem`. Supply `onClick` for an action or `href` for a genuine link. Compose a custom link with `render` and pass the destination to `MenuItem`. Use `open`/`onOpenChange` for controlled state. Navigation remains in the app. | `@base-ui/react@1.9.0` |
-| `sheet` | Compose `SheetTrigger`, `SheetContent side="top"`, `SheetHeader`, `SheetTitle`, and `SheetClose`. Give the close control localized text or an accessible label; it is never inserted automatically. Use `open`/`onOpenChange` to close the sheet after a navigation choice. The panel scrolls on short screens and supports Escape. | `@base-ui/react@1.9.0` |
+| `alert-dialog` | Compose `AlertDialogTrigger`, `AlertDialogContent`, `AlertDialogTitle`, `AlertDialogDescription`, `AlertDialogCancel` and `AlertDialogAction`. Include a safe cancel button; it receives focus by default even if it follows the action. Both buttons can use `render={<Button />}` from a separately installed `button` item. Use `open`/`onOpenChange` for controlled state. The close controls and Escape return focus to the trigger by default. | `@base-ui/react@1.10.0` |
+| `menu` | Use `Menu`, `MenuTrigger`, `MenuContent`, and `MenuItem`. Supply `onClick` for an action or `href` for a genuine link. Compose a custom link with `render` and pass the destination to `MenuItem`. Use `open`/`onOpenChange` for controlled state. Navigation remains in the app. | `@base-ui/react@1.10.0` |
+| `sheet` | Compose `SheetTrigger`, `SheetContent side="top"`, `SheetHeader`, `SheetTitle`, and `SheetClose`. Give the close control localized text or an accessible label; it is never inserted automatically. Use `open`/`onOpenChange` to close the sheet after a navigation choice. The panel scrolls on short screens and supports Escape. | `@base-ui/react@1.10.0` |
 | `skeleton` | Supply layout classes for the placeholder's size. It is always `aria-hidden`; use one separate status message and set `aria-busy` on the loading content when needed. | None |
 
 All items reuse your existing React and `cn` setup and Tailwind's semantic shadcn colors. For Alert success and warning, optionally set `--alert-success-background` / `--alert-success-foreground` and `--alert-warning-background` / `--alert-warning-foreground` in your own theme or a local wrapper. Otherwise they use the accent and secondary pairs. For a local overlay theme, place the tokens where the body portal inherits them. Verify contrast in each theme; no theme or icon data is installed by these nine items. Use Tabler for any icons you supply and hide decorative icons from assistive technology.
 
 ### Interactive controls
 
-After configuring the pinned namespace below, install each item you need. Each depends only on the pinned `@base-ui/react@1.9.0` in addition to the common setup.
+After configuring the pinned namespace below, install each item you need. Each depends only on the pinned `@base-ui/react@1.10.0` in addition to the common setup.
 
 ```sh
 npx shadcn@4.24.1 add @assembly/popover @assembly/slider @assembly/tabs
@@ -148,7 +148,7 @@ You can add a versioned namespace to your existing `components.json`:
 ```json
 {
   "registries": {
-    "@assembly": "https://ui.johaneilertsen.no/r/v0.9.0/{name}.json"
+    "@assembly": "https://ui.johaneilertsen.no/r/v0.10.0/{name}.json"
   }
 }
 ```
@@ -162,10 +162,10 @@ With the pinned namespace above, install the check and download the original pay
 ```sh
 npx shadcn@4.24.1 add @assembly/filter-combobox @assembly/list-controls @assembly/build-check
 npm ci --prefix scripts/assembly-check --strict-peer-deps
-mkdir -p .assembly/v0.9.0
+mkdir -p .assembly/v0.10.0
 for item in filter-combobox list-controls; do
-  curl -fLsS "https://ui.johaneilertsen.no/r/v0.9.0/$item.json" \
-    -o ".assembly/v0.9.0/$item.json"
+  curl -fLsS "https://ui.johaneilertsen.no/r/v0.10.0/$item.json" \
+    -o ".assembly/v0.10.0/$item.json"
 done
 node scripts/check-assembly.mjs filter-combobox list-controls
 ```
@@ -203,13 +203,13 @@ Run the probe alongside normal interaction QA, at narrow and wide widths, at nor
 
 ### Use the shadcn-enabled build check
 
-With `build-check` v0.9.0, use Node 22.15 or later on the Node 22 line, or Node 24 or later. The same isolated `npm ci --prefix scripts/assembly-check --strict-peer-deps` installs the locked ESLint, shadcn lint, TypeScript parser, Tailwind and axe-core packages. It installs no browser, does not change the app's lockfile and needs no service at build time. The build check does not run your ESLint configuration, eslint-disable directives, or JavaScript loaded by a Tailwind `@config` or `@plugin`. Point `components.json` at the app's actual Tailwind 4 entry CSS and its shadcn UI alias. CSS imports, `@theme`, `@utility`, CSS-only custom variants and a top-level `@tailwind utilities` entry are supported; a missing or unreadable design system stops the check.
+With `build-check` v0.9.0 or later, use Node 22.15 or later on the Node 22 line, or Node 24 or later. The same isolated `npm ci --prefix scripts/assembly-check --strict-peer-deps` installs the locked ESLint, shadcn lint, TypeScript parser, Tailwind and axe-core packages. It installs no browser, does not change the app's lockfile and needs no service at build time. The build check does not run your ESLint configuration, eslint-disable directives, or JavaScript loaded by a Tailwind `@config` or `@plugin`. Point `components.json` at the app's actual Tailwind 4 entry CSS and its shadcn UI alias. CSS imports, `@theme`, `@utility`, CSS-only custom variants and a top-level `@tailwind utilities` entry are supported; a missing or unreadable design system stops the check.
 
 After verifying the frozen payloads and running the existing Assembly checks, the checker lints the remaining JavaScript and TypeScript in the same source scan. shadcn's `no-restyle` allows layout, including gap between children of `AlertDescription`. Direct, known restyling such as `<Button className="p-4">` and inline styles stop the build. Put spacing on a surrounding layout or choose the published component's `size` or `variant`. Do not edit the installed component. Unknown classes, uncertain wrapper overrides and class expressions shadcn cannot resolve are advice; check the build output and real styles rather than replacing valid local CSS. A transparent `Alert` and `Button`'s `py-1` or `py-4` with `h-auto` on the same literal also get advice to verify the rendered choice. Existing hard errors for native controls, semantic tokens, dynamic utility names and SelectTrigger still apply. The checker applies no fixes.
 
 ### Check a user journey in Playwright
 
-The v0.9.0 `build-check` also installs `scripts/check-ui-journey.mjs`. Run it in an existing Playwright test, with a locator that names the actual column or response. Call the response check immediately after the action, before scrolling the response into view or running a button-label probe. Assert that the response was absent or different before the action. For an asynchronous action, wait for the operation that is meant to complete, not for the page to scroll.
+Since v0.9.0, `build-check` also installs `scripts/check-ui-journey.mjs`. Run it in an existing Playwright test, with a locator that names the actual column or response. Call the response check immediately after the action, before scrolling the response into view or running a button-label probe. Assert that the response was absent or different before the action. For an asynchronous action, wait for the operation that is meant to complete, not for the page to scroll.
 
 ```js
 import { expect, test } from '@playwright/test'
@@ -292,6 +292,8 @@ To add FilterCombobox to a v0.7.3 consumer, save the working consumer in Git. Pi
 To reconstruct an earlier release, use its versioned URL in a clean consumer. For an upstream security advisory, verify the affected versions, review the minimum fixed dependency pins and the lockfile diff, run `npm audit` and the build, install, negative and browser checks, then create a new snapshot rather than changing an existing URL. Do not roll back to a known vulnerable dependency.
 
 To upgrade from v0.8.0 to v0.9.0, save the working consumer in Git. Update the namespace, reinstall the pinned checker and every Assembly item you use, and download the matching original payloads. Run both clean installs, the consumer build and the Playwright journeys. To roll back, restore the previous namespace, source, payloads, checker files and build invocation, manifests and lockfiles. Remove the new `scripts/check-ui-journey.mjs` and `scripts/assembly-check/shadcn-lint.mjs` if the restored version did not have them. Repeat both clean installs and the build.
+
+To upgrade from v0.9.0 to v0.10.0, save the working consumer in Git. Update the namespace, reinstall `build-check` and every Assembly item you use, and download the matching v0.10.0 payloads. Run both clean installs, the consumer build and the interaction checks. This release pins `@base-ui/react@1.10.0` and `@tabler/icons-react@3.60.0`; component source and checker files are unchanged. To roll back, restore the v0.9.0 namespace, item sources, checker files, payloads, manifest and lockfiles together, then repeat the clean installs and checks.
 
 For offline HTML, build into a clean output directory on both upgrade and rollback. Exclude previously generated HTML from Tailwind's source scan. Compute CSP hashes from the final script and stylesheet as embedded in the rebuilt HTML.
 
