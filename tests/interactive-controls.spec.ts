@@ -17,7 +17,7 @@ test('lists each separately installable control with its pinned source', async (
     const response = await request.get(path)
     expect(response.ok()).toBe(true)
     const payload = await response.json()
-    expect(payload.dependencies).toEqual(['@base-ui/react@1.9.0'])
+    expect(payload.dependencies).toEqual(['@base-ui/react@1.10.0'])
     expect(payload.files.map(({ path }: { path: string }) => path)).toEqual([
       `src/components/ui/${item}.tsx`, 'docs/registry-license.md',
     ])
