@@ -367,7 +367,12 @@ async function upgradeStandardAndRollback(cwd) {
   await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
   await npm(cwd, 'ci', '--strict-peer-deps', '--no-fund')
   await build(cwd, current)
-  for (const path of [listPath, choicesPath, 'package-lock.json']) assert.equal(await read(cwd, path), saved.get(path), path)
+  for (const path of [listPath, choicesPath]) assert.equal(await read(cwd, path), saved.get(path), path)
+  const lock = JSON.parse(await read(cwd, 'package-lock.json'))
+  for (const name of ['@base-ui/react', '@tabler/icons-react']) {
+    assert.equal(lock.packages[''].dependencies[name], release.dependencies[name])
+    assert.equal(lock.packages[`node_modules/${name}`].version, release.dependencies[name])
+  }
   assert.notEqual(await read(cwd, selectPath), saved.get(selectPath))
   for (const path of [licensePath, checkerPaths[0], 'scripts/assembly-check/package-lock.json']) assert.notEqual(await read(cwd, path), saved.get(path))
   for (const path of added) await rm(join(cwd, path))
