@@ -11,6 +11,8 @@ import { servePages } from './serve-pages.mjs'
 const exec = promisify(execFile)
 const release = JSON.parse(await readFile('package.json', 'utf8'))
 const current = `v${release.version}`
+const typescript6 = '6.0.3'
+const typescript7 = release.devDependencies['@typescript/native'].replace('npm:typescript@', '')
 const previous = 'v0.1.1'
 const baseline = 'v0.2.0'
 const choicesBaseline = 'v0.3.0'
@@ -407,13 +409,13 @@ async function exerciseStandard(cwd) {
 async function checkStandardItems() {
   for (let start = 0; start < standardItems.length; start += 3) {
     const results = await Promise.allSettled(standardItems.slice(start, start + 3).map((item) =>
-      fixture(`standalone-${item}`, current, item, false, release.devDependencies.typescript)))
+      fixture(`standalone-${item}`, current, item, false, typescript6)))
     const failure = results.find((result) => result.status === 'rejected')
     if (failure) throw failure.reason
   }
   for (const rsc of [false, true]) {
     const cwd = await fixture(rsc ? 'standard-rsc' : 'standard-client', current, 'standard-set', rsc,
-      rsc ? release.devDependencies.typescript : '7.0.2')
+      rsc ? typescript6 : typescript7)
     if (!rsc && process.env.PLAYWRIGHT_CHROME === '1') await exerciseStandard(cwd)
     for (const item of standardItems) {
       const path = primitivePath(item)
@@ -429,7 +431,7 @@ async function checkStandardItems() {
     await build(cwd, current)
     console.log(`Standard set, RSC ${rsc}: rejected nine modified primitives, extra and substituted files, native fields and local spacing.`)
   }
-  await upgradeStandardAndRollback(await fixture('standard-v040', standardBaseline, 'typed-choices', false, '7.0.2'))
+  await upgradeStandardAndRollback(await fixture('standard-v040', standardBaseline, 'typed-choices', false, typescript7))
 }
 
 async function upgradeInteractiveAndRollback(cwd) {
@@ -521,12 +523,12 @@ async function exerciseInteractive(cwd) {
 
 async function checkInteractiveItems() {
   const results = await Promise.allSettled(interactiveItems.map((item) =>
-    fixture(`standalone-${item}`, current, item, false, release.devDependencies.typescript)))
+    fixture(`standalone-${item}`, current, item, false, typescript6)))
   const failure = results.find((result) => result.status === 'rejected')
   if (failure) throw failure.reason
   for (const rsc of [false, true]) {
     const cwd = await fixture(rsc ? 'interactive-rsc' : 'interactive-client', current, 'interactive-controls', rsc,
-      rsc ? release.devDependencies.typescript : '7.0.2', !rsc)
+      rsc ? typescript6 : typescript7, !rsc)
     if (process.env.PLAYWRIGHT_CHROME === '1') await exerciseInteractive(cwd)
     for (const item of interactiveItems) {
       const path = primitivePath(item)
@@ -541,7 +543,7 @@ async function checkInteractiveItems() {
     await build(cwd, current)
     console.log(`Interactive controls, RSC ${rsc}: seven invalid builds stopped before bundling; restored build passed.`)
   }
-  await upgradeInteractiveAndRollback(await fixture('interactive-v050', interactiveBaseline, 'standard-set', false, '7.0.2'))
+  await upgradeInteractiveAndRollback(await fixture('interactive-v050', interactiveBaseline, 'standard-set', false, typescript7))
 }
 
 async function exerciseChoices(cwd) {
@@ -999,7 +1001,7 @@ async function upgradeFilterComboboxAndRollback(cwd, old) {
 
 async function checkDistributedJourney() {
   const old = 'v0.8.0'
-  const cwd = await fixture('journey-upgrade', old, 'button', false, release.devDependencies.typescript)
+  const cwd = await fixture('journey-upgrade', old, 'button', false, typescript6)
   const button = primitivePath('button')
   const theme = 'app/theme.css'
   const savedPaths = ['components.json', 'package.json', 'package-lock.json', 'main.tsx', button, theme, licensePath, ...checkerPaths, ...newCheckerPaths]
@@ -1053,33 +1055,33 @@ createRoot(document.getElementById('root')!).render(<Proof />)
 
 async function checkExistingInstalls() {
   const filterBaseline = 'v0.7.3'
-  await upgradeFilterComboboxAndRollback(await fixture('filter-v073', filterBaseline, 'combobox', false, '7.0.2'), filterBaseline)
-  await checkFilterCombobox(await fixture('filter-rsc', current, 'filter-combobox', true, release.devDependencies.typescript), true)
+  await upgradeFilterComboboxAndRollback(await fixture('filter-v073', filterBaseline, 'combobox', false, typescript7), filterBaseline)
+  await checkFilterCombobox(await fixture('filter-rsc', current, 'filter-combobox', true, typescript6), true)
   const guidanceBaseline = 'v0.7.2'
-  await upgradeGuidanceAndRollback(await fixture('guidance', guidanceBaseline, 'button', false, release.devDependencies.typescript), guidanceBaseline)
-  await upgradeNestedAndRollback(await fixture('nested-v071', 'v0.7.1', 'select', false, release.devDependencies.typescript))
-  await upgradeVendorAndRollback(await fixture('vendor-v070', 'v0.7.0', 'select', false, release.devDependencies.typescript))
-  await upgradeHeightsAndRollback(await fixture('heights-v061', heightsBaseline, 'control-heights', false, release.devDependencies.typescript))
+  await upgradeGuidanceAndRollback(await fixture('guidance', guidanceBaseline, 'button', false, typescript6), guidanceBaseline)
+  await upgradeNestedAndRollback(await fixture('nested-v071', 'v0.7.1', 'select', false, typescript6))
+  await upgradeVendorAndRollback(await fixture('vendor-v070', 'v0.7.0', 'select', false, typescript6))
+  await upgradeHeightsAndRollback(await fixture('heights-v061', heightsBaseline, 'control-heights', false, typescript6))
   await checkInteractiveItems()
   await checkStandardItems()
-  const choices = await fixture('choices-esbuild', current, 'typed-choices', false, '7.0.2', true)
+  const choices = await fixture('choices-esbuild', current, 'typed-choices', false, typescript7, true)
   if (process.env.PLAYWRIGHT_CHROME === '1') await exerciseChoices(choices)
-  const rscChoices = await fixture('choices-rsc', current, 'typed-choices', true, release.devDependencies.typescript)
+  const rscChoices = await fixture('choices-rsc', current, 'typed-choices', true, typescript6)
   for (const cwd of [choices, rscChoices]) {
     const path = primitivePath('combobox')
     await rejectBuild(cwd, path, `${await read(cwd, path)}\nexport const modified = true\n`, /Assembly source drift/)
     await rejectBuild(cwd, selectPath, `${await read(cwd, selectPath)}\nexport const modified = true\n`, /Assembly source drift/)
     await rejectBuild(cwd, choicesPath, (await read(cwd, choicesPath)).replace('aria-label="Batch"', 'aria-label="Batch" className="px-1"'), /SelectTrigger.*layout classes/)
   }
-  await upgradeChoicesAndRollback(await fixture('choices-v030', choicesBaseline, 'list-controls', false, '7.0.2', true))
-  const select = await fixture('select', current, 'select', false, release.devDependencies.typescript)
+  await upgradeChoicesAndRollback(await fixture('choices-v030', choicesBaseline, 'list-controls', false, typescript7, true))
+  const select = await fixture('select', current, 'select', false, typescript6)
   await rejectBuild(select, 'main.tsx', (await read(select, 'main.tsx')).replace('w-full min-w-max', 'px-1'), /SelectTrigger.*layout classes/)
-  const rollback = await fixture('list', previous, 'list-controls', false, '7.0.2')
+  const rollback = await fixture('list', previous, 'list-controls', false, typescript7)
   await upgradeAndRollback(rollback)
-  const v020 = await fixture('table-v020', baseline, 'table-controls', false, '7.0.2')
+  const v020 = await fixture('table-v020', baseline, 'table-controls', false, typescript7)
   await upgradePrimitivesAndRollback(v020)
   for (const rsc of [false, true]) {
-    const consumer = await fixture(rsc ? 'rsc' : 'client', current, 'note-review', rsc, rsc ? release.devDependencies.typescript : '7.0.2')
+    const consumer = await fixture(rsc ? 'rsc' : 'client', current, 'note-review', rsc, rsc ? typescript6 : typescript7)
     await rejectBuild(consumer, 'native.tsx', 'export const field = <input />\n', /native form field/)
     await rejectBuild(consumer, 'app/features/stock/local.tsx', 'export const layout = <div className="md:gap-[13px]" />\n', /local spacing overrides/)
     await rejectBuild(consumer, 'app/features/stock/local.css', '.stock { margin: 0; padding: 13px; }\n', /unapproved CSS spacing: padding/)
