@@ -94,7 +94,11 @@ async function prepare(page: Page, url: string, { specimen, theme, width }: Case
   const response = await page.goto(url)
   expect(response?.ok(), `Catalog must load at ${url}`).toBe(true)
   if (reference) {
-    await page.locator('.release-tag').evaluate((tag, release) => { tag.textContent = `v${release}` }, version)
+    await page.locator('.release-tag').evaluate((tag, release) => {
+      const releaseText = tag.lastChild
+      if (releaseText?.nodeType !== Node.TEXT_NODE || releaseText === tag.firstChild) throw new Error('Expected a separate release number text node')
+      releaseText.textContent = release
+    }, version)
     await page.locator('.catalog-index nav ul').evaluate((list, links) => {
       for (const { id, number, name } of links) {
         if (list.querySelector(`a[href="#${id}"]`)) continue
