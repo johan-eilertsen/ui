@@ -7,6 +7,8 @@
 - **List controls** — a filter and a sort order presented together. They do not own or transform the collection.
 - **Table controls** — a searchable choice filter and a column sort button. The consuming table owns row selection by filter, sort order and header semantics.
 - **Selection** — a generic table for an application-owned set of rows. It sorts the supplied set and reveals it in batches of 40. It does not select, fetch or filter rows.
+- **Selection filters** — a free-text input, a menu of filter choices, editable and removable active filters, and a reset action. The caller owns the query, active filters and matching rows.
+- **Selection comparison** — a side-by-side view of an application-owned selection. Each selected row is a column; each property is a table row. Its order is independent of the result list.
 - **Combobox** — a searchable choice field. The selected value can be an object or a scalar, independent of the text used to find it.
 - **FilterCombobox** — a searchable field with active filters shown as editable chips. Editing replaces one filter with a choice in the same category; the application owns search and filter state.
 - **CSP provider** — a wrapper that prevents Base UI from injecting style elements. The consuming application still owns its Content Security Policy.

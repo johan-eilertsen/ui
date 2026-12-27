@@ -64,6 +64,33 @@
       ]
     },
     {
+      "name": "selection-filters",
+      "type": "registry:component",
+      "title": "Selection filters",
+      "description": "Controlled collection search, editable filter chips and a reset action.",
+      "dependencies": ["@base-ui/react@1.10.0", "@tabler/icons-react@3.60.0", "class-variance-authority@0.7.1"],
+      "files": [
+        { "path": "src/components/assembly/selection-filters.tsx", "target": "@components/assembly/selection-filters.tsx", "type": "registry:component" },
+        { "path": "src/components/ui/filter-combobox.tsx", "type": "registry:ui" },
+        { "path": "src/components/ui/combobox.tsx", "type": "registry:ui" },
+        { "path": "src/components/ui/input.tsx", "type": "registry:ui" },
+        { "path": "src/components/ui/menu.tsx", "type": "registry:ui" },
+        { "path": "src/components/ui/button.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
+      "name": "selection-comparison",
+      "type": "registry:component",
+      "title": "Selection comparison",
+      "description": "An accessible side-by-side table for already selected rows.",
+      "dependencies": ["@tanstack/react-table@9.3.1"],
+      "files": [
+        { "path": "src/components/assembly/selection-comparison.tsx", "target": "@components/assembly/selection-comparison.tsx", "type": "registry:component" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
       "name": "table-controls",
       "type": "registry:ui",
       "title": "Table controls",

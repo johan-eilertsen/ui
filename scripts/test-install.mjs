@@ -8,6 +8,7 @@ import { promisify } from 'node:util'
 import { chromium, expect } from '@playwright/test'
 import { servePages } from './serve-pages.mjs'
 import { selectionJourney } from '../tests/selection-install-journey.mjs'
+import { installedSelectionToolsJourney } from '../tests/selection-tools-journey.mjs'
 
 const exec = promisify(execFile)
 const release = JSON.parse(await readFile('package.json', 'utf8'))
@@ -26,6 +27,7 @@ const interactiveBaseline = 'v0.5.0'
 const interactiveItems = ['popover', 'slider', 'tabs']
 const heightsBaseline = 'v0.6.1'
 const heightItems = ['select', 'input', 'button', 'textarea', 'combobox']
+const selectionTools = ['selection-filters', 'selection-comparison']
 const itemGroups = new Map([
   ['note-review', ['table-controls', ...primitives]],
   ['typed-choices', typedItems],
@@ -34,6 +36,7 @@ const itemGroups = new Map([
   ['interactive-controls', ['button', ...interactiveItems]],
   ['interactive-upgrade', ['button', ...standardItems, ...interactiveItems]],
   ['control-heights', heightItems],
+  ['selection-tools', ['selection', ...selectionTools]],
 ])
 const itemsFor = (item) => itemGroups.get(item) ?? [item]
 const usesTable = (item) => itemsFor(item).includes('table-controls')
@@ -136,7 +139,16 @@ async function rejectBuild(cwd, path, contents, error) {
 
 async function app(cwd, item, version = current) {
   let source
-  if (item === 'selection') {
+  if (item === 'selection-tools') {
+    const path = 'app/features/selection/tools.tsx'
+    const sample = await readFile('src/components/catalog/selection-tools-sample.tsx', 'utf8')
+    await put(cwd, path, sample.replaceAll('@/components/assembly/', '~/widgets/assembly/').replaceAll('@/components/ui/', '~/widgets/primitives/'))
+    source = `import { SelectionComparisonSample } from '~/features/selection/tools'\nconst view = <SelectionComparisonSample />`
+  } else if (item === 'selection-filters') {
+    source = `import { SelectionFilters } from '~/widgets/assembly/selection-filters'\nconst view = <SelectionFilters query="" onQueryChange={() => {}} items={[{ id: 'a', category: 'type', label: 'A' }]} value={[]} onValueChange={() => {}} onReset={() => {}} texts={{ searchLabel: 'Search', reset: 'Reset filters', filter: { label: 'Choices', triggerLabel: 'Filter', emptyText: 'No choices', editLabel: (item) => item.label, removeLabel: (item) => item.label } }} />`
+  } else if (item === 'selection-comparison') {
+    source = `import { SelectionComparison } from '~/widgets/assembly/selection-comparison'\nconst view = <SelectionComparison rows={[0]} rowKey={(row) => row} rowLabel={() => 'Station'} properties={[{ key: 'value', label: 'Value', cell: (row) => row }]} caption="Compare" empty="Nothing to compare" />`
+  } else if (item === 'selection') {
     const sample = await readFile('tests/selection-fixture.tsx', 'utf8')
     await put(cwd, selectionFixturePath, sample.replace('@/components/assembly/', '~/widgets/assembly/').replace('@/components/ui/', '~/widgets/primitives/'))
     await put(cwd, selectionCssPath, await readFile('tests/selection-fixture.css', 'utf8'))
@@ -1175,10 +1187,53 @@ async function checkSelection() {
   console.log(`Installed Selection after dry-run and diff, then rebuilt ${old} after byte-for-byte rollback.`)
 }
 
+async function checkSelectionTools() {
+  const checkerItemPath = (name) => `app/widgets/assembly/${name}.tsx`
+  for (const [item, rsc] of [['selection-filters', false], ['selection-comparison', true]]) {
+    const cwd = await fixture(`${item}-only`, current, item, rsc, typescript7, false, true)
+    await build(cwd, current)
+    assert.equal(/^['"]use client['"]/.test(await read(cwd, checkerItemPath(item))), rsc)
+    for (const absent of itemsFor('selection-tools').filter((name) => name !== item)) {
+      await assert.rejects(read(cwd, checkerItemPath(absent)), { code: 'ENOENT' })
+    }
+    console.log(`Installed and built ${item} independently (RSC ${rsc}).`)
+  }
+  for (const rsc of [false, true]) {
+    const cwd = await fixture(`selection-tools-${rsc ? 'rsc' : 'spa'}`, current, 'selection-tools', rsc, typescript7, false, true)
+    for (const item of selectionTools) {
+      const path = checkerItemPath(item)
+      const source = await read(cwd, path)
+      assert.equal(/^['"]use client['"]/.test(source), rsc)
+      assert.match(source, /from ['"]~\/shared\/cn['"]/)
+      if (item === 'selection-filters') {
+        for (const dependency of ['button', 'menu', 'input', 'filter-combobox']) {
+          assert.ok(source.includes(`~/widgets/primitives/${dependency}`))
+        }
+      }
+      await rejectBuild(cwd, path, `${source}\nexport const drift = true\n`, /Assembly source drift/)
+    }
+    await rejectBuild(cwd, primitivePath('menu'), null, /Assembly source missing/)
+    const snapshot = payloadPath(current, 'selection-comparison')
+    const malformed = JSON.parse(await read(cwd, snapshot))
+    malformed.files.pop()
+    await rejectBuild(cwd, snapshot, malformed, /Invalid frozen item inventory/)
+    await build(cwd, current)
+    await installedSelectionToolsJourney(cwd)
+    console.log(`Selection filters/comparison and Selection, RSC ${rsc}: invalid builds stopped before bundling; restored build and both collection journeys passed.`)
+  }
+}
+
 try {
-  if (process.env.ASSEMBLY_INSTALL_CHECKER_ONLY !== '1') await checkSelection()
-  await checkDistributedJourney()
-  if (process.env.ASSEMBLY_INSTALL_CHECKER_ONLY !== '1') await checkExistingInstalls()
+  if (process.env.ASSEMBLY_INSTALL_SELECTION_TOOLS_ONLY === '1') {
+    await checkSelectionTools()
+  } else {
+    if (process.env.ASSEMBLY_INSTALL_CHECKER_ONLY !== '1') {
+      await checkSelectionTools()
+      await checkSelection()
+    }
+    await checkDistributedJourney()
+    if (process.env.ASSEMBLY_INSTALL_CHECKER_ONLY !== '1') await checkExistingInstalls()
+  }
 } catch (error) {
   console.error(error.stdout, error.stderr)
   throw error

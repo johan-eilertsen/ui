@@ -1,21 +1,21 @@
 # Assembly UI
 
-An interactive component catalog for React. Try [the catalog](https://ui.johaneilertsen.no/) or inspect the [registry index for v0.11.0](https://ui.johaneilertsen.no/r/v0.11.0/registry.json).
+An interactive component catalog for React. Try [the catalog](https://ui.johaneilertsen.no/) or inspect the [registry index for v0.12.0](https://ui.johaneilertsen.no/r/v0.12.0/registry.json).
 
 ## Install
 
 Use a React and TypeScript project initialized for shadcn **Base UI** (`base-nova`), Tabler icons and Tailwind 4. Keep the project's `cn` helper and semantic shadcn theme tokens. Set `save-exact=true` in the project's `.npmrc` before installing. Run the commands for the items you need:
 
 ```sh
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.11.0/combobox.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.11.0/filter-combobox.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.11.0/select.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.11.0/list-controls.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.11.0/table-controls.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.11.0/button.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.11.0/input.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.11.0/dialog.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.11.0/csp-provider.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.12.0/combobox.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.12.0/filter-combobox.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.12.0/select.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.12.0/list-controls.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.12.0/table-controls.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.12.0/button.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.12.0/input.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.12.0/dialog.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.12.0/csp-provider.json
 ```
 
 `combobox` exports the Base UI root as `Combobox` and the styled parts below. Control the choice with `value`/`onValueChange` (`null` means no single selection), and control the text separately with `inputValue`/`onInputValueChange`. The second argument to `onInputValueChange` carries Base UI's `reason`; use it to distinguish typing (`input-change`) from selection (`item-press`) or pressing `ComboboxClear` (`clear-press`). For objects, use `itemToStringLabel` for the visible label and `itemToStringValue` for form submission. Pass `isItemEqualToValue` if equal items may have different object references. Strings can be used directly.
@@ -80,11 +80,11 @@ Omit `ComboboxClear` if you do not want a clear button. `ComboboxInput` accepts 
 ### Selection
 
 ```sh
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.11.0/selection.json --dry-run
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.11.0/selection.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.12.0/selection.json --dry-run
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.12.0/selection.json
 ```
 
-`selection` installs `Selection`, `compare`, and the types `SelectionColumn`, `SelectionProps` and `SelectionSort` at `components/assembly/selection.tsx` under your shadcn components alias. It includes the existing `table-controls` and `button` sources and pins `@tanstack/react-table@9.3.1`. Use `--diff` on affected files before replacing existing controls. If your build uses the Assembly checker, update the namespace, reinstall the v0.11.0 `build-check`, keep the trusted `selection.json` payload alongside the other v0.11.0 payloads and list `selection` in the check command. The selection payload already covers both bundled controls.
+`selection` installs `Selection`, `compare`, and the types `SelectionColumn`, `SelectionProps` and `SelectionSort` at `components/assembly/selection.tsx` under your shadcn components alias. It includes the existing `table-controls` and `button` sources and pins `@tanstack/react-table@9.3.1`. Use `--diff` on affected files before replacing existing controls. If your build uses the Assembly checker, update the namespace, reinstall the v0.12.0 `build-check`, keep the trusted `selection.json` payload alongside the other v0.12.0 payloads and list `selection` in the check command. The selection payload already covers both bundled controls.
 
 ```tsx
 <Selection
@@ -111,6 +111,23 @@ npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.11.0/selection.json
 - `input` exports `Input` with native input props and an `HTMLInputElement` ref. Use `value` and `onChange` for controlled search. Leave a file input uncontrolled: pass `type="file"` and `accept=".txt"`, read `event.currentTarget.files`, and clear `ref.current.value` to `''` to let users pick the same file again. `accept` only guides the file picker; validate files before using them.
 - `dialog` exports `Dialog`, `DialogTrigger`, `DialogContent`, `DialogTitle`, `DialogDescription`, and `DialogClose`. Use `open` and `onOpenChange` for controlled state. `DialogContent` provides a portal and backdrop; Base UI manages focus and Escape. Render a visible `DialogTitle` and a `DialogClose` with localized text or an accessible label. No close button or text is added automatically. Use `render={<Button variant="outline" />}` on `DialogClose` for a styled button if you installed `button`.
 - `csp-provider` exports `CSPProvider`. Wrap the app using the components in `<CSPProvider>`. It always enables Base UI's `disableStyleElements`, including for portalled children. It does not generate a Content Security Policy or make arbitrary app code safe to run offline. Build and review your app's own resource policy: for one offline HTML file, hash the exact emitted script and stylesheet with SHA-256, disallow network connections, limit images to `data:` if needed, and verify the finished file without `unsafe-inline` or external resources.
+
+### Selection filters and comparison
+
+Install either composition on its own, or use them together with `Selection`:
+
+```sh
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.12.0/selection-filters.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.12.0/selection-comparison.json
+```
+
+Import `SelectionFilters` / `SelectionFiltersProps` and `SelectionComparison` / `SelectionComparisonProps` / `SelectionComparisonProperty` from `assembly/selection-filters` and `assembly/selection-comparison` under your shadcn components alias. In a React Server Components app, supply the callbacks from a client component.
+
+- **Filters:** Pass `query` / `onQueryChange`, `items`, `value` / `onValueChange`, `onReset`, `texts`, optional `singlePerCategory` and `className`. The items use `FilterComboboxItem` (`id`, `category`, `label`); use unique IDs and labels that distinguish choices in the menu. Supply `texts.searchLabel`, optional `searchPlaceholder`, `reset`, and `filter: { label, triggerLabel, emptyText, editLabel, removeLabel }`. The menu never filters its choices by the collection query. Editing shows inactive alternatives in the same category. By default, adding can keep several values from one category; set `singlePerCategory` to replace existing choices in that category. The caller decides how query and filters affect the result list. Clear both from `onReset`; the control returns focus to search. Menu and chip actions leave the query unchanged.
+- **Comparison:** Pass `rows` in the desired selection order, a unique stable `rowKey`, `rowLabel`, and `properties: readonly { key, label, cell(row) }[]` with unique property keys. `caption` names the table and its keyboard-scrollable region. `empty` is shown when there is no selected row or no property. Plain `null`, `undefined` or whitespace-only strings from `cell` display `unknown` (default `—`); `0` is not missing. The caller formats everything else, including any custom cell or column-header content. Use `className` for outer layout and let custom labels and controls fit their column. Two item columns share the available width on narrow screens; more columns can scroll within the comparison region.
+- **Keep selection separate from results:** Store selected IDs separately from query, active filters and result sort. Resolve those IDs against the full eligible collection, in selection order, not the visible result list. Use `caption` to report hidden selected rows if helpful. If a removal button is in `rowLabel`, name the object unambiguously and move focus somewhere useful when its column disappears. Reset only query and filters; reset or scope the selection separately when the collection changes.
+
+With the Assembly build check, install the matching `build-check`, save each installed item's v0.12.0 payload under `.assembly/v0.12.0/`, and include its name in `check-assembly.mjs` arguments. For the three items together the arguments are `selection selection-filters selection-comparison`. Review `--dry-run` and `--diff <file>` on shared sources, then run a clean install of the app and checker and build the app. The original `Selection`, `FilterCombobox` and `ListControls` APIs are unchanged.
 
 ### Standard components
 
@@ -178,7 +195,7 @@ You can add a versioned namespace to your existing `components.json`:
 ```json
 {
   "registries": {
-    "@assembly": "https://ui.johaneilertsen.no/r/v0.11.0/{name}.json"
+    "@assembly": "https://ui.johaneilertsen.no/r/v0.12.0/{name}.json"
   }
 }
 ```
@@ -192,10 +209,10 @@ With the pinned namespace above, install the check and download the original pay
 ```sh
 npx shadcn@4.24.1 add @assembly/filter-combobox @assembly/list-controls @assembly/build-check
 npm ci --prefix scripts/assembly-check --strict-peer-deps
-mkdir -p .assembly/v0.11.0
+mkdir -p .assembly/v0.12.0
 for item in filter-combobox list-controls; do
-  curl -fLsS "https://ui.johaneilertsen.no/r/v0.11.0/$item.json" \
-    -o ".assembly/v0.11.0/$item.json"
+  curl -fLsS "https://ui.johaneilertsen.no/r/v0.12.0/$item.json" \
+    -o ".assembly/v0.12.0/$item.json"
 done
 node scripts/check-assembly.mjs filter-combobox list-controls
 ```
@@ -326,6 +343,8 @@ To upgrade from v0.8.0 to v0.9.0, save the working consumer in Git. Update the n
 To upgrade from v0.9.0 to v0.10.0, save the working consumer in Git. Update the namespace, reinstall `build-check` and every Assembly item you use, and download the matching v0.10.0 payloads. Run both clean installs, the consumer build and the interaction checks. This release pins `@base-ui/react@1.10.0` and `@tabler/icons-react@3.60.0`; component source and checker files are unchanged. To roll back, restore the v0.9.0 namespace, item sources, checker files, payloads, manifest and lockfiles together, then repeat the clean installs and checks.
 
 To add Selection to a v0.10.0 consumer, save the working consumer in Git. Change `@assembly` to v0.11.0, reinstall `build-check` and the items you retain, and install `selection`. Review the diff for any existing `button` and `table-controls` sources. Download matching v0.11.0 payloads, update the checker command and run both clean installs, the build and the table journey. To roll back, restore your v0.10.0 namespace, usage, existing item sources, checker files and command, payloads, MIT notice, manifest and lockfiles together. Remove `assembly/selection.tsx`, the v0.11.0 payloads and any files or dependencies added only for Selection. Run both clean installs again and verify the restored table. Earlier release URLs are unchanged.
+
+To add either selection tool to a v0.11.0 consumer, save the working version in Git before installing. Switch the registry namespace, `build-check`, retained items and their checked payloads to v0.12.0 together. To roll back, restore the saved usage, registry namespace, item sources, checker and arguments, payloads, MIT notice, manifests and lockfiles. Remove only files introduced by the new installation. Run both clean installs again, build and verify the restored result and selection flow. Earlier release snapshots are unchanged.
 
 For offline HTML, build into a clean output directory on both upgrade and rollback. Exclude previously generated HTML from Tailwind's source scan. Compute CSP hashes from the final script and stylesheet as embedded in the rebuilt HTML.
 
