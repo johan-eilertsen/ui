@@ -84,7 +84,7 @@ npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.11.0/selection.json --dr
 npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.11.0/selection.json
 ```
 
-`selection` installs `Selection`, `compare`, and the types `SelectionColumn`, `SelectionProps` and `SelectionSort` at `components/assembly/selection.tsx` under your shadcn components alias. It includes the existing `table-controls` and `button` sources and pins `@tanstack/react-table@9.3.7`. Use `--diff` on affected files before replacing existing controls. If your build uses the Assembly checker, update the namespace, reinstall the v0.11.0 `build-check`, keep the trusted `selection.json` payload alongside the other v0.11.0 payloads and list `selection` in the check command. The selection payload already covers both bundled controls.
+`selection` installs `Selection`, `compare`, and the types `SelectionColumn`, `SelectionProps` and `SelectionSort` at `components/assembly/selection.tsx` under your shadcn components alias. It includes the existing `table-controls` and `button` sources and pins `@tanstack/react-table@9.3.1`. Use `--diff` on affected files before replacing existing controls. If your build uses the Assembly checker, update the namespace, reinstall the v0.11.0 `build-check`, keep the trusted `selection.json` payload alongside the other v0.11.0 payloads and list `selection` in the check command. The selection payload already covers both bundled controls.
 
 ```tsx
 <Selection
