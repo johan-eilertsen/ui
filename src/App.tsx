@@ -7,6 +7,7 @@ import { Library } from '@/components/catalog/library'
 import { NoteSample } from '@/components/catalog/note-sample'
 import { SelectSample } from '@/components/catalog/select-sample'
 import { SelectionSample } from '@/components/catalog/selection-sample'
+import { SelectionComparisonSample, SelectionFiltersSample } from '@/components/catalog/selection-tools-sample'
 import { Specimen } from '@/components/catalog/specimen'
 import { ActionsSample, AlertSample, CardSample, SheetSample, WritingSample } from '@/components/catalog/standard-samples'
 import { TableSample } from '@/components/catalog/table-sample'
@@ -29,6 +30,8 @@ const links = [
   { id: 'tabs', name: 'Tabs', number: '13' },
   { id: 'filter-combobox', name: 'Filter combobox', number: '14' },
   { id: 'selection', name: 'Selection', number: '15' },
+  { id: 'selection-filters', name: 'Selection filters', number: '16' },
+  { id: 'selection-comparison', name: 'Selection comparison', number: '17' },
 ] as const
 
 const noteItems = [
@@ -337,6 +340,24 @@ export function App() {
   texts={{ showMore: 'Show more', rowCount: (shown, total) => \`\${shown} of \${total} proof runs\` }}
 />`}>
                 <SelectionSample />
+              </Specimen>
+              <Specimen index="16" item="selection-filters" title="Selection filters" summary="Find paper by name, add or remove a finish, or start the search again." usage={`<SelectionFilters
+  query={query} onQueryChange={setQuery}
+  items={finishes} value={filters} onValueChange={setFilters}
+  onReset={() => { setQuery(''); setFilters([]) }}
+  texts={filterTexts}
+/>`}>
+                <SelectionFiltersSample />
+              </Specimen>
+              <Specimen index="17" item="selection-comparison" title="Selection comparison" summary="Choose which proofs to compare. Each selected proof gets its own column." usage={`<SelectionComparison
+  rows={selectedProofs} rowKey={(proof) => proof.id} rowLabel={(proof) => proof.name}
+  properties={[
+    { key: 'stock', label: 'Paper stock', cell: (proof) => proof.stock },
+    { key: 'defects', label: 'Print defects', cell: (proof) => proof.defects },
+  ]}
+  caption="Selected proofs" empty="Choose at least one proof to compare." unknown="Unknown"
+/>`}>
+                <SelectionComparisonSample />
               </Specimen>
             </div>
           </div>

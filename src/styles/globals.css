@@ -233,6 +233,10 @@
   .finish-sample { grid-template-columns: minmax(0, 1fr); }
 }
 
+@container catalog (width < 18rem) {
+  #selection-comparison .specimen-body { padding-inline: calc(var(--spacing) / 2); }
+}
+
 @media (max-width: 34rem) {
   .hero-diagram { display: none; }
   .header-actions { gap: calc(var(--spacing) * 2); }
