@@ -1,8 +1,55 @@
 import assert from 'node:assert/strict'
-import { join } from 'node:path'
+import { writeFile } from 'node:fs/promises'
+import { basename, join } from 'node:path'
 import { chromium, expect } from '@playwright/test'
 import { buttonLabelProblems } from '../scripts/check-button-labels.mjs'
 import { servePages } from '../scripts/serve-pages.mjs'
+
+async function expectCompactComparison(comparison, minimumWidth) {
+  const table = comparison.getByRole('table')
+  await expect(table).toHaveAccessibleName(/Selected entries/)
+  await expect(table.getByRole('columnheader')).toHaveCount(2)
+  await expect(table.getByRole('rowheader')).not.toHaveCount(0)
+  const layout = await table.evaluate((node) => {
+    const rect = (cell) => {
+      const { x, y, width, bottom } = cell.getBoundingClientRect()
+      return { x, y, width, bottom }
+    }
+    const columns = Array.from(node.querySelectorAll('th[scope="col"]'))
+    return {
+      table: rect(node),
+      columns: columns.map(rect),
+      rows: Array.from(node.querySelectorAll('tbody tr'), (row) => {
+        const title = row.querySelector('th[scope="row"]')
+        const values = Array.from(row.querySelectorAll('td'))
+        return {
+          title: rect(title),
+          values: values.map(rect),
+          linked: values.every((cell, index) => title.id && columns[index]?.id &&
+            cell.headers.split(/\s+/).includes(title.id) && cell.headers.split(/\s+/).includes(columns[index].id)),
+        }
+      }),
+    }
+  })
+  const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1, `Expected ${actual} px to be within 1 px of ${expected} px`)
+  for (const [index, column] of layout.columns.entries()) {
+    assert.ok(column.width >= minimumWidth, `Column ${index + 1} is only ${column.width} px (minimum ${minimumWidth} px)`)
+    close(column.width, layout.table.width / 2)
+    close(column.x, layout.table.x + index * layout.table.width / 2)
+  }
+  for (const { title, values, linked } of layout.rows) {
+    assert.equal(values.length, 2)
+    close(title.width, layout.table.width)
+    close(title.x, layout.table.x)
+    for (const [index, value] of values.entries()) {
+      assert.ok(value.y >= title.bottom, 'Values must sit below the shared field title')
+      close(value.width, layout.columns[index].width)
+      close(value.x, layout.columns[index].x)
+    }
+    assert.ok(linked, 'Each value must reference its row and column headers')
+  }
+  return layout
+}
 
 export async function selectionToolsJourney(page, scope, evidence) {
   const button = (name) => scope.getByRole('button', { name, exact: true })
@@ -85,17 +132,19 @@ export async function selectionToolsJourney(page, scope, evidence) {
   const overflow = (node) => node.scrollWidth - node.clientWidth
   await page.setViewportSize({ width: 390, height: 950 })
   await expect.poll(() => comparison.evaluate(overflow)).toBe(0)
-  const widths = await headings.evaluateAll((nodes) => nodes.map((node) => node.clientWidth))
-  assert.ok(widths.every((width) => width >= 100))
+  const phone = await expectCompactComparison(comparison, 145)
   if (evidence) await comparison.screenshot({ path: join(evidence, 'comparison-390.png') })
   await page.setViewportSize({ width: 320, height: 950 })
   const zoom = await page.addStyleTag({ content: 'html { font-size: 200% !important; }' })
   await expect.poll(() => page.locator('html').evaluate(overflow)).toBe(0)
   await expect.poll(() => comparison.evaluate(overflow)).toBe(0)
-  assert.ok((await headings.evaluateAll((nodes) => nodes.map((node) => node.clientWidth))).every((width) => width >= 90))
+  const enlarged = await expectCompactComparison(comparison, 120)
   await expect(cells('Notes').last()).toHaveText('Ultrafineletterpressregistration')
   assert.deepEqual(await buttonLabelProblems(scope.getByRole('button', { name: /^(Filter|Reset)$/ })), [])
-  if (evidence) await comparison.screenshot({ path: join(evidence, 'comparison-320-200.png') })
+  if (evidence) {
+    await comparison.screenshot({ path: join(evidence, 'comparison-320-200.png') })
+    await writeFile(join(evidence, 'comparison-layout.json'), `${JSON.stringify({ phone, enlarged }, null, 2)}\n`)
+  }
   await choose('Ridge', 'A2').press('Space')
   await expect(headings).toHaveCount(3)
   await expect.poll(() => comparison.evaluate(overflow)).toBeGreaterThan(0)
@@ -132,7 +181,11 @@ export async function installedSelectionToolsJourney(cwd) {
     const errors = []
     page.on('pageerror', (error) => errors.push(error.message))
     await page.goto(url)
-    await selectionToolsJourney(page, page.locator('#root'), process.env.ASSEMBLY_SELECTION_TOOLS_EVIDENCE)
+    const root = page.locator('#root')
+    const evidence = process.env.ASSEMBLY_SELECTION_TOOLS_EVIDENCE
+    await expect(page.locator('body')).toHaveCSS('padding-inline-start', '12px')
+    await expect(page.locator('body')).toHaveCSS('padding-inline-end', '12px')
+    await selectionToolsJourney(page, root, evidence && join(evidence, basename(cwd)))
     assert.deepEqual(errors, [])
   } finally {
     try { await browser?.close() } finally { await new Promise((done) => server.close(done)) }

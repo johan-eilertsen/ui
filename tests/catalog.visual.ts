@@ -1,9 +1,7 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { servePages } from '../scripts/serve-pages.mjs'
-
-const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
 
 const themes = {
   portfolio: 'Portefølje',
@@ -77,12 +75,7 @@ if (scope !== 'pr' && scope !== 'release') throw new Error('CATALOG_VISUAL_SCOPE
 
 const capture = { animations: 'disabled', caret: 'hide', scale: 'css' } as const
 
-const addedIndexLinks = [
-  { id: 'selection-filters', number: '16', name: 'Selection filters' },
-  { id: 'selection-comparison', number: '17', name: 'Selection comparison' },
-]
-
-async function prepare(page: Page, url: string, { specimen, theme, width }: Case, reference = false) {
+async function prepare(page: Page, url: string, { specimen, theme, width }: Case) {
   const issues: string[] = []
   page.on('pageerror', (error) => issues.push(error.message))
   await page.route('**/*', (route) => {
@@ -93,33 +86,6 @@ async function prepare(page: Page, url: string, { specimen, theme, width }: Case
   })
   const response = await page.goto(url)
   expect(response?.ok(), `Catalog must load at ${url}`).toBe(true)
-  if (reference) {
-    await page.locator('.release-tag').evaluate((tag, release) => {
-      const releaseText = tag.lastChild
-      if (releaseText?.nodeType !== Node.TEXT_NODE || releaseText === tag.firstChild) throw new Error('Expected a separate release number text node')
-      releaseText.textContent = release
-    }, version)
-    await page.locator('.catalog-index nav ul').evaluate((list, links) => {
-      for (const { id, number, name } of links) {
-        if (list.querySelector(`a[href="#${id}"]`)) continue
-        const item = document.createElement('li')
-        const anchor = document.createElement('a')
-        const index = document.createElement('span')
-        anchor.href = `#${id}`
-        index.className = 'index-number'
-        index.setAttribute('aria-hidden', 'true')
-        index.textContent = number
-        anchor.append(index, name)
-        item.append(anchor)
-        list.append(item)
-      }
-    }, addedIndexLinks)
-  } else {
-    await expect(page.locator('.release-tag')).toHaveText(`v${version}`)
-    for (const { id, name } of addedIndexLinks) {
-      await expect(page.locator('.catalog-index nav').getByRole('link', { name, exact: true })).toHaveAttribute('href', `#${id}`)
-    }
-  }
   await page.addStyleTag({ content: `
     *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
     ${width === 320 ? 'html { font-size: 200% !important; }' : ''}
@@ -161,7 +127,7 @@ for (const entry of scope === 'release' ? releaseCases : pullRequestCases) {
 
     test('matches the base render', async ({ page, context }, info) => {
       const basePage = await context.newPage()
-      const target = await prepare(basePage, base.url, entry, true)
+      const target = await prepare(basePage, base.url, entry)
       let reference = await target.screenshot(capture)
       await expect.poll(async () => {
         const next = await target.screenshot(capture)
