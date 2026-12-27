@@ -1,21 +1,21 @@
 # Assembly UI
 
-An interactive component catalog for React. Try [the catalog](https://ui.johaneilertsen.no/) or inspect the [registry index for v0.10.0](https://ui.johaneilertsen.no/r/v0.10.0/registry.json).
+An interactive component catalog for React. Try [the catalog](https://ui.johaneilertsen.no/) or inspect the [registry index for v0.11.0](https://ui.johaneilertsen.no/r/v0.11.0/registry.json).
 
 ## Install
 
 Use a React and TypeScript project initialized for shadcn **Base UI** (`base-nova`), Tabler icons and Tailwind 4. Keep the project's `cn` helper and semantic shadcn theme tokens. Set `save-exact=true` in the project's `.npmrc` before installing. Run the commands for the items you need:
 
 ```sh
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.10.0/combobox.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.10.0/filter-combobox.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.10.0/select.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.10.0/list-controls.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.10.0/table-controls.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.10.0/button.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.10.0/input.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.10.0/dialog.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.10.0/csp-provider.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.11.0/combobox.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.11.0/filter-combobox.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.11.0/select.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.11.0/list-controls.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.11.0/table-controls.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.11.0/button.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.11.0/input.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.11.0/dialog.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.11.0/csp-provider.json
 ```
 
 `combobox` exports the Base UI root as `Combobox` and the styled parts below. Control the choice with `value`/`onValueChange` (`null` means no single selection), and control the text separately with `inputValue`/`onInputValueChange`. The second argument to `onInputValueChange` carries Base UI's `reason`; use it to distinguish typing (`input-change`) from selection (`item-press`) or pressing `ComboboxClear` (`clear-press`). For objects, use `itemToStringLabel` for the visible label and `itemToStringValue` for form submission. Pass `isItemEqualToValue` if equal items may have different object references. Strings can be used directly.
@@ -76,6 +76,36 @@ Omit `ComboboxClear` if you do not want a clear button. `ComboboxInput` accepts 
 `list-controls` includes the same `select` source, so you do not need to install both. Its `filter` and `sort` props each take a label, literal-valued options, the current value, and a change handler. The component owns presentation; your application owns filtering, comparison, and list state. No catalog data or theme is installed.
 
 `table-controls` exports two controlled components. `SearchFilter` takes distinct nonempty string `items`, a `value`, an `onValueChange` handler, and localized `label`, `emptyText`, `triggerLabel` and `clearLabel` strings. The empty value (`''`) means no filter. `SortButton` takes a `label`, `direction` (`false`, `'asc'`, or `'desc'`), and `onClick`. Your table owns the sort cycle, row order, and `aria-sort` on the sorted column header. TanStack Table works with these controls but is not installed by the item.
+
+### Selection
+
+```sh
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.11.0/selection.json --dry-run
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.11.0/selection.json
+```
+
+`selection` installs `Selection`, `compare`, and the types `SelectionColumn`, `SelectionProps` and `SelectionSort` at `components/assembly/selection.tsx` under your shadcn components alias. It includes the existing `table-controls` and `button` sources and pins `@tanstack/react-table@9.3.7`. Use `--diff` on affected files before replacing existing controls. If your build uses the Assembly checker, update the namespace, reinstall the v0.11.0 `build-check`, keep the trusted `selection.json` payload alongside the other v0.11.0 payloads and list `selection` in the check command. The selection payload already covers both bundled controls.
+
+```tsx
+<Selection
+  rows={proofs} rowKey={(proof) => proof.id}
+  caption="Workshop proof runs" empty="No proof runs."
+  columns={[
+    { key: 'proof', label: 'Proof', cell: (proof) => proof.name },
+    { key: 'printed', label: 'Printed', direction: 'desc',
+      value: (proof) => proof.printedAt?.getTime() ?? null,
+      cell: (proof) => proof.printedAt ? dateFormat.format(proof.printedAt) : 'Not printed' },
+  ]}
+  texts={{ showMore: 'Show more', rowCount: (shown, total) => `${shown} of ${total} proof runs` }}
+/>
+```
+
+- Pass stable, unique row IDs and column keys, and replace the `rows` or `columns` array when its contents change. `caption` names the table and its scroll region; use a short, non-interactive caption. A column without `value` only displays its `cell`. With no columns, the component renders the empty content without a table.
+- Omit `sort` (or pass `undefined`) for local sort state, which starts in input order. A sort button cycles from its column's `direction` (ascending by default) to the reverse, then back to input order. A changed accessor is used immediately; removing the active column or its accessor clears local sort. Equal values keep input order. `compare(a, b, ascending)` compares finite numbers as numbers and strings with Norwegian Bokmål numeric collation. If you mix types in a column, numbers come before strings in ascending order and after them in descending order. Null, non-finite numbers and whitespace-only strings always come last. Zero is a value. Pass epoch milliseconds for dates, not formatted date strings.
+- To share sort state with a separate control, pass `sort={sort}` and `onSortChange={setSort}`, where `sort` is `SelectionSort | null`. Set an initial order with `{ key, direction }`, or use `null` for controlled input order. The column's `direction` still defines the first click when that column is not active. A header action proposes the next value; only changing the prop changes the controlled order. An unknown key or a column without `value` displays input order with no `aria-sort` and does not fire a change callback. Clear the parent state if an old sort should not resume when its column becomes sortable again. Do not switch between controlled and local mode. `onSortChange` also reports header actions in local mode.
+- `Vis flere` shows another 40 rows and moves focus to the first added row. The expanded limit survives sorting and changes to the supplied rows, including filters; remount with a different React `key` if a new collection should start at 40. `texts` localizes the action and count; it does not change collation.
+- The table preserves native headers and cells. At narrow widths it scrolls sideways within a named, keyboard-focusable region; sort buttons remain in their column headers and are reachable by touch or Tab. If your mobile layout hides the header, place a labeled sort control outside the table and connect it to the same controlled state. Keep the active order exposed by that control, retain focus on it when sorting, and label the values in your mobile cells. Use semantic theme values for colors and `className` for outer layout. Scope consumer styles with `data-slot="selection"`, `selection-scroll`, `selection-table` or `selection-footer`, and use `data-column` on headers and cells for column-specific rules. Do not clip or shrink sort labels to fit.
+- Supply an already-loaded, reasonably sized set of rows. The limit reduces rendered cells; it is not server pagination or virtualization. Every sort processes the complete supplied set. Fetching, filtering, row selection, persistence and large-data paging belong to the caller.
 
 - `button` exports `Button` and `buttonVariants`. Use `variant="outline"` or `variant="ghost"` as alternatives to the default. Give an icon-only button a localized accessible name, and use `aria-pressed` for toggles.
 - `input` exports `Input` with native input props and an `HTMLInputElement` ref. Use `value` and `onChange` for controlled search. Leave a file input uncontrolled: pass `type="file"` and `accept=".txt"`, read `event.currentTarget.files`, and clear `ref.current.value` to `''` to let users pick the same file again. `accept` only guides the file picker; validate files before using them.
@@ -148,7 +178,7 @@ You can add a versioned namespace to your existing `components.json`:
 ```json
 {
   "registries": {
-    "@assembly": "https://ui.johaneilertsen.no/r/v0.10.0/{name}.json"
+    "@assembly": "https://ui.johaneilertsen.no/r/v0.11.0/{name}.json"
   }
 }
 ```
@@ -162,10 +192,10 @@ With the pinned namespace above, install the check and download the original pay
 ```sh
 npx shadcn@4.24.1 add @assembly/filter-combobox @assembly/list-controls @assembly/build-check
 npm ci --prefix scripts/assembly-check --strict-peer-deps
-mkdir -p .assembly/v0.10.0
+mkdir -p .assembly/v0.11.0
 for item in filter-combobox list-controls; do
-  curl -fLsS "https://ui.johaneilertsen.no/r/v0.10.0/$item.json" \
-    -o ".assembly/v0.10.0/$item.json"
+  curl -fLsS "https://ui.johaneilertsen.no/r/v0.11.0/$item.json" \
+    -o ".assembly/v0.11.0/$item.json"
 done
 node scripts/check-assembly.mjs filter-combobox list-controls
 ```
@@ -294,6 +324,8 @@ To reconstruct an earlier release, use its versioned URL in a clean consumer. Fo
 To upgrade from v0.8.0 to v0.9.0, save the working consumer in Git. Update the namespace, reinstall the pinned checker and every Assembly item you use, and download the matching original payloads. Run both clean installs, the consumer build and the Playwright journeys. To roll back, restore the previous namespace, source, payloads, checker files and build invocation, manifests and lockfiles. Remove the new `scripts/check-ui-journey.mjs` and `scripts/assembly-check/shadcn-lint.mjs` if the restored version did not have them. Repeat both clean installs and the build.
 
 To upgrade from v0.9.0 to v0.10.0, save the working consumer in Git. Update the namespace, reinstall `build-check` and every Assembly item you use, and download the matching v0.10.0 payloads. Run both clean installs, the consumer build and the interaction checks. This release pins `@base-ui/react@1.10.0` and `@tabler/icons-react@3.60.0`; component source and checker files are unchanged. To roll back, restore the v0.9.0 namespace, item sources, checker files, payloads, manifest and lockfiles together, then repeat the clean installs and checks.
+
+To add Selection to a v0.10.0 consumer, save the working consumer in Git. Change `@assembly` to v0.11.0, reinstall `build-check` and the items you retain, and install `selection`. Review the diff for any existing `button` and `table-controls` sources. Download matching v0.11.0 payloads, update the checker command and run both clean installs, the build and the table journey. To roll back, restore your v0.10.0 namespace, usage, existing item sources, checker files and command, payloads, MIT notice, manifest and lockfiles together. Remove `assembly/selection.tsx`, the v0.11.0 payloads and any files or dependencies added only for Selection. Run both clean installs again and verify the restored table. Earlier release URLs are unchanged.
 
 For offline HTML, build into a clean output directory on both upgrade and rollback. Exclude previously generated HTML from Tailwind's source scan. Compute CSP hashes from the final script and stylesheet as embedded in the rebuilt HTML.
 

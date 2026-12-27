@@ -33,15 +33,15 @@ test('scrolls the sticky catalog index independently and reaches the last links 
   await expect(shadcnLink).toBeInViewport({ ratio: 1 })
   await page.keyboard.press('Shift+Tab')
   await page.keyboard.press('Enter')
-  await expect(page).toHaveURL(/#filter-combobox$/)
+  await expect(page).toHaveURL(/#selection$/)
   await expect(lastComponent).toHaveAttribute('aria-current', 'location')
-  await expect(page.locator('#filter-combobox').getByRole('heading', { name: 'Filter combobox' })).toBeInViewport({ ratio: 1 })
+  await expect(page.locator('#selection').getByRole('heading', { name: 'Selection' })).toBeInViewport({ ratio: 1 })
 })
 
 test('keeps the earlier index links clear of the header at the bottom of the page', async ({ page }, info) => {
   test.skip(info.project.name !== 'desktop', 'The index scrolls with the page on mobile')
   await page.setViewportSize({ width: 1280, height: 650 })
-  await page.goto('./#filter-combobox')
+  await page.goto('./#selection')
   await page.evaluate(() => document.fonts.ready)
 
   const index = page.locator('.catalog-index')

@@ -6,6 +6,7 @@
 - **Release snapshot** — the frozen set of registry items at a versioned address. The latest catalog can change without changing an earlier snapshot.
 - **List controls** — a filter and a sort order presented together. They do not own or transform the collection.
 - **Table controls** — a searchable choice filter and a column sort button. The consuming table owns row selection by filter, sort order and header semantics.
+- **Selection** — a generic table for an application-owned set of rows. It sorts the supplied set and reveals it in batches of 40. It does not select, fetch or filter rows.
 - **Combobox** — a searchable choice field. The selected value can be an object or a scalar, independent of the text used to find it.
 - **FilterCombobox** — a searchable field with active filters shown as editable chips. Editing replaces one filter with a choice in the same category; the application owns search and filter state.
 - **CSP provider** — a wrapper that prevents Base UI from injecting style elements. The consuming application still owns its Content Security Policy.

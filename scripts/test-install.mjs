@@ -7,6 +7,7 @@ import { dirname, join, resolve } from 'node:path'
 import { promisify } from 'node:util'
 import { chromium, expect } from '@playwright/test'
 import { servePages } from './serve-pages.mjs'
+import { selectionJourney } from '../tests/selection-install-journey.mjs'
 
 const exec = promisify(execFile)
 const release = JSON.parse(await readFile('package.json', 'utf8'))
@@ -49,6 +50,9 @@ const standardPath = 'app/features/standard/samples.tsx'
 const interactivePath = 'app/features/interactive/samples.tsx'
 const heightsPath = 'app/features/forms/control-heights.tsx'
 const filterPath = 'app/features/stock/filter-combobox.tsx'
+const selectionPath = 'app/widgets/assembly/selection.tsx'
+const selectionFixturePath = 'app/features/observations/selection.tsx'
+const selectionCssPath = 'app/features/observations/selection.css'
 const standalones = {
   combobox: ['Combobox, ComboboxInput', '<Combobox items={["Papir"]}><ComboboxInput aria-label="Søk etter lagervarer" /></Combobox>'],
   button: ['Button', '<Button>Save note</Button>'],
@@ -132,7 +136,12 @@ async function rejectBuild(cwd, path, contents, error) {
 
 async function app(cwd, item, version = current) {
   let source
-  if (usesTable(item)) {
+  if (item === 'selection') {
+    const sample = await readFile('tests/selection-fixture.tsx', 'utf8')
+    await put(cwd, selectionFixturePath, sample.replace('@/components/assembly/', '~/widgets/assembly/').replace('@/components/ui/', '~/widgets/primitives/'))
+    await put(cwd, selectionCssPath, await readFile('tests/selection-fixture.css', 'utf8'))
+    source = `import { SelectionFixture } from '~/features/observations/selection'\nimport '~/features/observations/selection.css'\nconst view = <SelectionFixture />`
+  } else if (usesTable(item)) {
     const sample = await readFile('src/components/catalog/table-sample.tsx', 'utf8')
     await put(cwd, 'app/features/stock/sample.tsx', sample.replace('@/components/ui/table-controls', '~/widgets/primitives/table-controls'))
     source = `import { TableSample } from '~/features/stock/sample'\nconst view = <TableSample />`
@@ -194,17 +203,17 @@ async function releasePins(version) {
   }))
 }
 
-async function fixture(name, version, item, rsc, typescript, esbuild = false) {
+async function fixture(name, version, item, rsc, typescript, esbuild = false, locked = false) {
   const cwd = join(root, name)
   const { react, 'react-dom': reactDom, clsx, 'tailwind-merge': tailwindMerge } = release.dependencies
-  const devDependencies = Object.fromEntries(['@types/react', '@types/react-dom', 'tailwindcss', 'tw-animate-css', 'shadcn',
+  const devDependencies = locked ? release.devDependencies : Object.fromEntries(['@types/react', '@types/react-dom', 'tailwindcss', 'tw-animate-css', 'shadcn',
     ...(esbuild ? [] : ['vite', '@vitejs/plugin-react', '@tailwindcss/vite']),
   ].map((dependency) => [dependency, release.devDependencies[dependency]]))
   if (esbuild) Object.assign(devDependencies, { esbuild: '0.28.2', '@tailwindcss/cli': release.devDependencies.tailwindcss })
-  const appDependencies = { react, 'react-dom': reactDom, clsx, 'tailwind-merge': tailwindMerge }
+  const appDependencies = locked ? release.dependencies : { react, 'react-dom': reactDom, clsx, 'tailwind-merge': tailwindMerge }
   if (item === 'standard-set') appDependencies['@tabler/icons-react'] = release.dependencies['@tabler/icons-react']
   await put(cwd, 'package.json', {
-    name: `assembly-install-${name}`, type: 'module', private: true,
+    name: locked ? release.name : `assembly-install-${name}`, ...(locked ? { version: release.version } : {}), type: 'module', private: true,
     scripts: esbuild ? { bundle: `esbuild main.tsx --bundle --minify --outfile=dist/assets/index-choices.js && tailwindcss -i app/theme.css -o dist/assets/index-choices.css --minify && node -e "require('node:fs').copyFileSync('index.html','dist/index.html')"` } : {},
     dependencies: appDependencies,
     devDependencies: { ...devDependencies, typescript },
@@ -219,7 +228,8 @@ async function fixture(name, version, item, rsc, typescript, esbuild = false) {
   await put(cwd, 'index.html', `<!doctype html><html lang="en"><head><title>Assembly installation</title>${stylesheet}</head><body><div id="root"></div><script type="module" src="${esbuild ? '/assets/index-choices.js' : '/main.tsx'}"></script></body></html>`)
   if (!esbuild) await put(cwd, 'vite.config.mjs', `import tailwind from '@tailwindcss/vite';\nimport react from '@vitejs/plugin-react';\nimport { fileURLToPath } from 'node:url'\nexport default { plugins: [react(), tailwind()], resolve: { alias: { '~': fileURLToPath(new URL('./app', import.meta.url)) } } }\n`)
   await selectVersion(cwd, version, item, rsc)
-  await npm(cwd, 'install', '--strict-peer-deps', '--no-audit', '--no-fund')
+  if (locked) await put(cwd, 'package-lock.json', await readFile('package-lock.json', 'utf8'))
+  await npm(cwd, locked ? 'ci' : 'install', '--strict-peer-deps', '--no-audit', '--no-fund')
   await install(cwd, address(version === previous ? heightsBaseline : version, 'build-check'),
     ...itemsFor(item).map((name) => name === 'select' ? address(version, name) : `@assembly/${name}`))
   await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
@@ -1117,7 +1127,56 @@ async function checkExistingInstalls() {
   }
 }
 
+async function checkSelection() {
+  const old = 'v0.10.0'
+  const cwd = await fixture('selection-upgrade', old, 'button', false, typescript7, false, true)
+  await build(cwd, old)
+  const savedPaths = ['components.json', 'package.json', 'package-lock.json', 'main.tsx', primitivePath('button'), licensePath,
+    ...checkerPaths, ...newCheckerPaths, ...extraCheckerPaths, payloadPath(old, 'button')]
+  const saved = new Map(await Promise.all(savedPaths.map(async (path) => [path, await read(cwd, path)])))
+  await selectVersion(cwd, current, 'selection', false)
+  const preview = (...args) => exec(process.execPath, [cli, 'add', '@assembly/selection', ...args, '--cwd', cwd], { cwd })
+  const dryRun = await preview('--dry-run')
+  assert.match(dryRun.stdout + dryRun.stderr, /selection\.tsx/)
+  const existingButton = await preview('--diff', 'button.tsx')
+  assert.match(existingButton.stdout + existingButton.stderr, /no (changes|differences)|unchanged|identical/i)
+  for (const path of [selectionPath, tablePath]) await assert.rejects(read(cwd, path), { code: 'ENOENT' })
+  await install(cwd, '@assembly/build-check')
+  await preview('--yes')
+  assert.equal(await read(cwd, primitivePath('button')), saved.get(primitivePath('button')))
+  await app(cwd, 'selection')
+  await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
+  await npm(cwd, 'ci', '--strict-peer-deps', '--no-fund')
+  for (const [consumer, rsc] of [[cwd, false], [await fixture('selection-rsc', current, 'selection', true, typescript7, false, true), true]]) {
+    const source = await read(consumer, selectionPath)
+    assert.equal(/^['"]use client['"]/.test(source), rsc)
+    assert.match(source, /from ['"]~\/widgets\/primitives\/table-controls['"]/)
+    assert.match(source, /from ['"]~\/widgets\/primitives\/button['"]/)
+    assert.match(source, /from ['"]~\/shared\/cn['"]/)
+    await build(consumer, current)
+    await rejectBuild(consumer, selectionPath, `${source}\nexport const drift = true\n`, /Assembly source drift/)
+    await rejectBuild(consumer, tablePath, null, /Assembly source missing/)
+    const path = payloadPath(current, 'selection')
+    const payload = JSON.parse(await read(consumer, path))
+    payload.files.pop()
+    await rejectBuild(consumer, path, payload, /Invalid frozen item inventory/)
+    await build(consumer, current)
+    await selectionJourney(consumer)
+    console.log(`Selection RSC ${rsc}: three invalid builds stopped before bundling; restored build and the installed table/card journey passed.`)
+  }
+  const added = [selectionPath, tablePath, selectionFixturePath, selectionCssPath, payloadPath(current, 'selection')]
+  for (const path of added) await rm(join(cwd, path))
+  for (const [path, contents] of saved) await put(cwd, path, contents)
+  await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
+  await npm(cwd, 'ci', '--strict-peer-deps', '--no-fund')
+  await build(cwd, old)
+  for (const [path, contents] of saved) assert.equal(await read(cwd, path), contents, path)
+  for (const path of added) await assert.rejects(read(cwd, path), { code: 'ENOENT' })
+  console.log(`Installed Selection after dry-run and diff, then rebuilt ${old} after byte-for-byte rollback.`)
+}
+
 try {
+  if (process.env.ASSEMBLY_INSTALL_CHECKER_ONLY !== '1') await checkSelection()
   await checkDistributedJourney()
   if (process.env.ASSEMBLY_INSTALL_CHECKER_ONLY !== '1') await checkExistingInstalls()
 } catch (error) {

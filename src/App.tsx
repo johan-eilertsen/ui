@@ -6,6 +6,7 @@ import { FilterComboboxSample } from '@/components/catalog/filter-combobox-sampl
 import { Library } from '@/components/catalog/library'
 import { NoteSample } from '@/components/catalog/note-sample'
 import { SelectSample } from '@/components/catalog/select-sample'
+import { SelectionSample } from '@/components/catalog/selection-sample'
 import { Specimen } from '@/components/catalog/specimen'
 import { ActionsSample, AlertSample, CardSample, SheetSample, WritingSample } from '@/components/catalog/standard-samples'
 import { TableSample } from '@/components/catalog/table-sample'
@@ -27,6 +28,7 @@ const links = [
   { id: 'slider', name: 'Slider', number: '12' },
   { id: 'tabs', name: 'Tabs', number: '13' },
   { id: 'filter-combobox', name: 'Filter combobox', number: '14' },
+  { id: 'selection', name: 'Selection', number: '15' },
 ] as const
 
 const noteItems = [
@@ -323,6 +325,18 @@ export function App() {
   }}
 />`}>
                 <FilterComboboxSample />
+              </Specimen>
+              <Specimen index="15" item="selection" title="Selection" summary="Sort by Printed to find the earliest run, then show the remaining proofs." usage={`<Selection
+  rows={proofs} rowKey={(proof) => proof.id}
+  caption="Workshop proof runs" empty="No proof runs."
+  columns={[
+    { key: 'proof', label: 'Proof', cell: (proof) => proof.name },
+    { key: 'printed', label: 'Printed', value: (proof) => proof.printed,
+      cell: (proof) => proof.printed === null ? 'Not printed' : dateFormat.format(proof.printed) },
+  ]}
+  texts={{ showMore: 'Show more', rowCount: (shown, total) => \`\${shown} of \${total} proof runs\` }}
+/>`}>
+                <SelectionSample />
               </Specimen>
             </div>
           </div>

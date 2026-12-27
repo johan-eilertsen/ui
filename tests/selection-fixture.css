@@ -1,0 +1,11 @@
+.observation-sort, .observation-label { display: none; }
+
+@media (width < 36rem) {
+  .observation-sort { display: flex; }
+  .observation-label { display: inline; }
+  .observation-list thead { display: none; }
+  .observation-list table, .observation-list caption, .observation-list tbody { display: block; }
+  .observation-list tr { display: grid; border-block-start: 1px solid var(--color-border); }
+  .observation-list td { display: block; border: 0; }
+  .observation-list [data-column="name"] { font-weight: var(--font-weight-medium); }
+}
