@@ -92,6 +92,10 @@ known.set('list-controls', [
   uiFile('select'),
 ])
 known.set('filter-combobox', [uiFile('filter-combobox'), uiFile('combobox'), uiFile('button')])
+known.set('selection', [
+  ['src/components/assembly/selection.tsx', { type: 'registry:component', target: '@components/assembly/selection.tsx' }],
+  uiFile('table-controls'), uiFile('button'),
+])
 const license = ['docs/registry-license.md', { type: 'registry:file', target: '@ui/assembly-license.md' }]
 if (!items.length || items.some((item) => !known.has(item))) {
   throw new Error(`Choose installed Assembly items: ${[...known.keys()].join(', ')}.`)

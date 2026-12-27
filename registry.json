@@ -51,6 +51,19 @@
       ]
     },
     {
+      "name": "selection",
+      "type": "registry:component",
+      "title": "Selection",
+      "description": "A generic sortable table for an application-owned set of rows, shown 40 at a time.",
+      "dependencies": ["@tanstack/react-table@9.3.1", "@base-ui/react@1.10.0", "@tabler/icons-react@3.60.0", "class-variance-authority@0.7.1"],
+      "files": [
+        { "path": "src/components/assembly/selection.tsx", "target": "@components/assembly/selection.tsx", "type": "registry:component" },
+        { "path": "src/components/ui/table-controls.tsx", "type": "registry:ui" },
+        { "path": "src/components/ui/button.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
       "name": "table-controls",
       "type": "registry:ui",
       "title": "Table controls",
