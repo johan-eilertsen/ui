@@ -37,7 +37,8 @@ async function fixture(t) {
   await put('eslint.config.mjs', 'throw new Error("consumer ESLint config ran")\n')
   await mkdir(join(cwd, 'node_modules'))
   await symlink(tailwind, join(cwd, 'node_modules/tailwindcss'), 'dir')
-  const run = () => spawnSync(process.execPath, [script, 'button'], { cwd, encoding: 'utf8', timeout: 20_000 })
+  const run = () => spawnSync(process.execPath, [script, 'button'], { cwd, encoding: 'utf8', timeout: 40_000, env: { ...process.env, ASSEMBLY_LINT_REPORT: run.report } })
+  run.report = join(cwd, 'report.json')
   return { put, run, config }
 }
 
@@ -88,7 +89,8 @@ test('summarizes only exact local selectors, keeping typos and component overrid
   await put('src/private.module.css', '.private { display: flex; }\n')
   await put('src/app.tsx', `${importButton}import "./region.css"
     export const view = <div className="region-grid other typo excluded private region-grd"><Submit className="region-grid">Save</Submit></div>`)
-  const advice = result(run, 0, /2 Tailwind-unknown occurrences in 1 files match local CSS/)
+  await put('assembly.routes.json', [['src/app.tsx']])
+  const advice = result(run, 1, /3 Tailwind-unknown occurrences in 1 files match local CSS/)
   assert.match(advice, /no-restyle.*"region-grid"/)
   for (const name of ['typo', 'excluded', 'private', 'region-grd']) assert.match(advice, new RegExp('no-unknown-classes.*"' + name + '"'))
   assert.doesNotMatch(advice, /no-unknown-classes.*"(?:region-grid|other)"/)
@@ -120,4 +122,26 @@ test('refuses missing Tailwind CSS and refuses to execute consumer JS discovered
   await put('src/theme.css', `${css}@import "./extra.css";\n`)
   await put('src/plugin.mjs', 'console.warn("consumer plugin ran"); export default () => {};\n')
   assert.doesNotMatch(result(run, 1, /Tailwind.*(?:plugin|module)/i), /consumer plugin ran/)
+})
+
+test('checks all importing routes and retains raw findings and control CSS', async (t) => {
+  const { put, run } = await fixture(t)
+  await put('src/one.tsx', 'import "./a.css"; import "@/shared"')
+  await put('src/two.tsx', 'import "./b.css"; import "@/shared"')
+  await put('src/shared.tsx', 'export const page = <div className="region-grid" />')
+  await put('src/a.css', '@import "./region.css";')
+  await put('src/region.css', '.region-grid { display: grid; } .panel button { font: inherit; }')
+  await put('src/b.css', '[data-slot="button"] { font: inherit; }')
+  await put('assembly.routes.json', [['src/one.tsx'], ['src/two.tsx']])
+  result(run, 1, /region-grid.*Missing CSS in src\/two.tsx/)
+  await put('src/b.css', '@import "./region.css"; [data-slot="button"] { font: inherit; }')
+  result(run, 0, /1 Tailwind-unknown/)
+  await put('assembly.controls.json', { 'src/region.css': {} })
+  result(run, 1, /control CSS.*review .panel button/)
+  await put('assembly.controls.json', { 'src/region.css': { '.panel button { font: inherit }': 'Follow the surrounding text.' } })
+  result(run, 0)
+  const report = JSON.parse(await readFile(run.report, 'utf8'))
+  assert.equal(report.findings.length, 1)
+  assert.equal(report.findings[0].local, true)
+  assert.deepEqual(report.controls.map((item) => item.selector), ['[data-slot="button"]', '.panel button'])
 })

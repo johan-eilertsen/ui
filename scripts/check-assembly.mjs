@@ -136,10 +136,17 @@ if (enforce(await scan('.', { approved, uiDir, authoring: false }, (path, text) 
   }
   const css = insideProject(resolve(root, config.tailwind.css))
   await ordinaryFile(css).catch(() => { throw new Error(`Expected a regular Tailwind entry stylesheet: ${css}`) })
+  const optionalConfig = (path) => ordinaryFile(path).then(JSON.parse, (error) => {
+    if (error.code !== 'ENOENT') throw error
+  })
+  const routes = await optionalConfig('assembly.routes.json')
+  const reviews = await optionalConfig('assembly.controls.json')
+  if (reviews !== undefined && (!reviews || typeof reviews !== 'object' || Array.isArray(reviews))) throw new Error('Expected a review map in assembly.controls.json')
+  if (routes !== undefined && (!Array.isArray(routes) || !routes.length)) throw new Error('Expected an array of entry groups in assembly.routes.json')
   const checker = fileURLToPath(new URL('./assembly-check/shadcn-lint.mjs', import.meta.url))
   const lint = spawn(process.execPath, ['--import', checker, checker], { stdio: ['pipe', 'inherit', 'inherit'] })
   lint.stdin.on('error', (error) => { if (error.code !== 'EPIPE') lint.kill() })
-  lint.stdin.end(JSON.stringify({ css, sources, styles }))
+  lint.stdin.end(JSON.stringify({ css, sources, styles, routes, reviews, paths: options.paths, base: options.baseUrl ?? options.pathsBasePath ?? root, approved: [...approved] }))
   const [code] = await once(lint, 'close')
   if (code !== 0) process.exitCode = 1
   else console.log(`Assembly ${release} source and UI checks passed.`)

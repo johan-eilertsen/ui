@@ -1053,6 +1053,7 @@ async function checkDistributedJourney() {
   await rejectBuild(cwd, picker, (await read(cwd, picker)) + '\n', /Assembly source drift/)
   const usage = `import { Button } from '~/widgets/primitives/button'\nexport const ProofButton = () => <Button className="p-4">Publish proof</Button>\n`
   await rejectBuild(cwd, 'app/widgets/usage.tsx', usage, /shadcn\/no-restyle/)
+  await put(cwd, 'assembly.routes.json', JSON.stringify([['main.tsx']]))
   const localStyle = 'app/region.css'
   await put(cwd, localStyle, '.region-grid { display: grid; }\n')
   await put(cwd, 'main.tsx', `import './app/theme.css'
@@ -1076,7 +1077,15 @@ createRoot(document.getElementById('root')!).render(<Proof />)
       const page = await browser.newPage({ viewport: { width: 390, height: 640 } })
       const { textLayoutProblems, responseProblems, contrastResults } = await import(pathToFileURL(join(cwd, 'scripts/check-ui-journey.mjs')).href)
       await page.goto(pageUrl)
-      await page.getByRole('button', { name: 'Save proof' }).click()
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      const save = page.getByRole('button', { name: 'Save proof' })
+      await save.focus()
+      await page.keyboard.down('Space')
+      assert.deepEqual(await save.evaluate((node) => {
+        const style = getComputedStyle(node)
+        return [style.translate, style.transitionDuration]
+      }), ['none', '0s'])
+      await page.keyboard.up('Space')
       const status = page.getByRole('status')
       assert.deepEqual(await responseProblems(status, 'Proof saved'), [])
       assert.deepEqual(await textLayoutProblems(status), [])
@@ -1085,7 +1094,7 @@ createRoot(document.getElementById('root')!).render(<Proof />)
       assert.deepEqual((await contrastResults(region)).violations, [])
     } finally { await browser.close() }
   } finally { await new Promise((done) => preview.close(done)) }
-  for (const path of [...extraCheckerPaths, payloadPath(current, 'button'), localStyle, picker, payloadPath(current, 'picker-theme')]) await rm(join(cwd, path))
+  for (const path of [...extraCheckerPaths, payloadPath(current, 'button'), localStyle, picker, 'assembly.routes.json', payloadPath(current, 'picker-theme')]) await rm(join(cwd, path))
   for (const [path, content] of saved) await put(cwd, path, content)
   await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
   await npm(cwd, 'ci', '--strict-peer-deps', '--no-fund')
