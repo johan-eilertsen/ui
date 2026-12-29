@@ -1,10 +1,11 @@
-import { readFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 import { readFileSync as readFileFromDisk } from 'node:fs'
 import { createRequire as nodeCreateRequire, registerHooks } from 'node:module'
-import { resolve } from 'node:path'
+import { dirname, relative, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { isMainThread } from 'node:worker_threads'
 import postcss from 'postcss'
+import ts from 'typescript'
 import selectorParser from 'postcss-selector-parser'
 
 const require = nodeCreateRequire(import.meta.url)
@@ -88,24 +89,99 @@ function classify(finding, lines) {
   return { hard: false, message }
 }
 
-function localClasses(styles) {
-  const classes = new Set()
+function stylesheetIndex(styles, approved) {
+  const classes = new Map()
+  const controls = []
+  const imports = new Map()
   for (const [file, text] of styles) {
+    const root = postcss.parse(text, { from: file })
+    const dependencies = []
+    root.walkAtRules('import', ({ params }) => {
+      const path = /^(?:url\(\s*)?["']([^"']+)["']/.exec(params)?.[1]
+      if (path) dependencies.push(path)
+    })
+    imports.set(file, dependencies)
     if (file.endsWith('.module.css')) continue
-    postcss.parse(text, { from: file }).walkRules(({ selector, nodes }) => {
-      if (!nodes.some((node) => node.type === 'decl' || node.name === 'apply')) return
+    root.walkRules((rule) => {
+      const declarations = rule.nodes.filter((node) => node.type === 'decl' || node.name === 'apply')
+      if (!declarations.length) return
       let tree
-      try { tree = selectorParser().astSync(selector) } catch { return }
+      try { tree = selectorParser().astSync(rule.selector) } catch { return }
       tree.walkClasses((node) => {
-        if (node.parent?.parent?.type === 'root') classes.add(node.value)
+        if (node.parent?.parent?.type !== 'root') return
+        if (!classes.has(node.value)) classes.set(node.value, new Set())
+        classes.get(node.value).add(file)
       })
+      if (approved.has(file)) return
+      for (const selector of tree.nodes) {
+        let target = false
+        selector.walk((node) => {
+          if (node.type === 'tag' && /^(button|textarea|input|select|dialog)$/.test(node.value) ||
+            node.type === 'attribute' && ['data-slot', 'data-assembly-picker'].includes(node.attribute)) target = true
+        })
+        if (target) controls.push({ file, line: rule.source.start.line, selector: selector.toString().trim(),
+          declarations: declarations.map((node) => node.toString()) })
+      }
     })
   }
-  return classes
+  return { classes, controls, imports }
 }
 
-async function run({ css, sources, styles = [] }) {
-  const local = localClasses(styles)
+// Trace static imports from each entry and its framework shells, without executing app code.
+function entryStyles(routes, sources, imports, paths = {}, base) {
+  if (!routes) return null
+  const files = new Map(sources)
+  const scopes = new Map()
+  const resolveImport = (file, name) => {
+    const candidates = []
+    if (name.startsWith('.')) candidates.push(resolve(dirname(file), name))
+    else for (const [pattern, targets] of Object.entries(paths)) {
+      const [prefix, suffix = ''] = pattern.split('*')
+      if (pattern !== name && !(pattern.includes('*') && name.startsWith(prefix) && name.endsWith(suffix))) continue
+      for (const path of targets) candidates.push(resolve(base, path.replace('*', name.slice(prefix.length, name.length - suffix.length))))
+    }
+    for (const candidate of candidates) {
+      const path = relative(process.cwd(), candidate).split(sep).join('/')
+      for (const ext of ['', '.tsx', '.ts', '.jsx', '.js', '.mjs', '/index.tsx', '/index.ts', '/index.jsx', '/index.js']) {
+        if (files.has(path + ext) || imports.has(path + ext)) return path + ext
+      }
+    }
+  }
+  function links(path) {
+    if (imports.has(path)) return imports.get(path)
+    const ast = ts.createSourceFile(path, files.get(path), ts.ScriptTarget.Latest)
+    const names = []
+    for (const node of ast.statements) {
+      if ((ts.isImportDeclaration(node) && !node.importClause?.isTypeOnly || ts.isExportDeclaration(node) && !node.isTypeOnly)
+        && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) names.push(node.moduleSpecifier.text)
+    }
+    imports.set(path, names)
+    return names
+  }
+  for (const group of routes) {
+    if (!Array.isArray(group) || !group.length || group.some((path) => !files.has(path))) {
+      throw new Error('Unknown source entry in assembly.routes.json: ' + JSON.stringify(group))
+    }
+    const seen = new Set(group)
+    for (const file of seen) {
+      for (const name of links(file)) {
+        const path = resolveImport(file, name)
+        if (path) seen.add(path)
+      }
+    }
+    for (const file of seen) {
+      if (!files.has(file)) continue
+      if (!scopes.has(file)) scopes.set(file, [])
+      scopes.get(file).push({ entry: group[0], seen })
+    }
+  }
+  return scopes
+}
+
+async function run({ css, sources, styles = [], routes, reviews, paths, base, approved = [] }) {
+  const { classes, controls, imports } = stylesheetIndex(styles, new Set(approved))
+  const scopes = entryStyles(routes, sources, imports, paths, base)
+  const findings = []
   const matched = new Map()
   const stylesheet = postcss.parse(await readFile(css, 'utf8'), { from: css })
   const utilities = stylesheet.nodes.filter(({ type, name, params, nodes }) =>
@@ -155,30 +231,53 @@ async function run({ css, sources, styles = [] }) {
       }
       const messages = verify(text, filename)
       const lines = text.split(/\r?\n/)
-      const unknown = new Set(messages.filter(({ ruleId }) => ruleId === 'shadcn/no-unknown-classes').map(findingKey))
-      const ranked = [...messages].sort((a, b) => Number(b.ruleId === 'shadcn/no-restyle') - Number(a.ruleId === 'shadcn/no-restyle'))
-      const reported = new Set()
-      for (const finding of ranked) {
-        const key = findingKey(finding)
-        if (reported.has(key)) continue
+      for (const finding of messages) {
         const { message, hard } = classify(finding, lines)
-        const uncertain = finding.ruleId === 'shadcn/no-restyle' && unknown.has(key)
         const rule = finding.ruleId ?? 'eslint'
-        if (rule === 'shadcn/no-unknown-classes' && local.has(reportedClass(finding.message))) {
-          matched.set(path, (matched.get(path) ?? 0) + 1)
-          if (process.env.ASSEMBLY_LINT_VERBOSE !== '1') {
-            reported.add(key)
-            continue
+        const record = { path, rule, line: finding.line, column: finding.column, message: finding.message,
+          messageId: finding.messageId, severity: finding.severity }
+        findings.push(record)
+        const unknown = rule === 'shadcn/no-unknown-classes'
+        if (unknown) {
+          const candidates = [...(classes.get(reportedClass(finding.message)) ?? [])]
+          const entries = scopes?.get(path) ?? []
+          record.styles = candidates
+          record.missing = entries.filter(({ seen }) => !candidates.some((style) => seen.has(style))).map(({ entry }) => entry)
+          record.local = entries.length > 0 && !record.missing.length
+          if (record.local) {
+            matched.set(path, (matched.get(path) ?? 0) + 1)
+            if (process.env.ASSEMBLY_LINT_VERBOSE !== '1') continue
           }
         }
-        const entry = `${path}:${finding.line ?? 1}:${finding.column ?? 1}: ${hard && !uncertain ? '' : 'advice: '}[${rule}] ${message}`
-        if (hard && !uncertain) problems.add(entry)
+        const fail = hard || (unknown && scopes && !record.local)
+        const location = fail && unknown ? ' Missing CSS in ' + (record.missing.join(', ') || 'an unregistered entry') + '.' : ''
+        const entry = path + ':' + (finding.line ?? 1) + ':' + (finding.column ?? 1) + ': ' +
+          (fail ? '' : 'advice: ') + '[' + rule + '] ' + message + location
+        if (fail) problems.add(entry)
         else advice.add(entry)
-        reported.add(key)
       }
     }
   } finally {
     console.warn = warn
+  }
+  for (const item of controls) {
+    const { file, line, selector, declarations } = item
+    const key = selector + ' { ' + declarations.join('; ') + ' }'
+    if (reviews && Object.hasOwn(reviews, file)) {
+      const reason = reviews[file]?.[key]
+      if (typeof reason !== 'string' || !reason.trim()) problems.add(file + ':' + line + ' [control CSS] review ' + key)
+      else item.review = reason
+    }
+  }
+  for (const file of Object.keys(reviews ?? {})) {
+    if (!styles.some(([path]) => path === file)) problems.add('Unknown stylesheet in assembly.controls.json: ' + file)
+  }
+  if (process.env.ASSEMBLY_LINT_REPORT) {
+    await writeFile(process.env.ASSEMBLY_LINT_REPORT, JSON.stringify({ findings, controls }, null, 2) + '\n')
+  }
+  if (controls.length) {
+    warn('Assembly: ' + controls.length + ' local control selectors to review. Set ASSEMBLY_LINT_REPORT to a JSON output path for details.')
+    if (process.env.ASSEMBLY_LINT_VERBOSE === '1') for (const item of controls) warn(item.file + ':' + item.line + ' [control CSS] ' + item.selector)
   }
   for (const message of advice) warn(message)
   if (matched.size) {
@@ -190,11 +289,6 @@ async function run({ css, sources, styles = [] }) {
 }
 
 const reportedClass = (message) => /^"([^"]+)"/.exec(message)?.[1]
-
-function findingKey({ line, column, ruleId, message }) {
-  const token = ruleId === 'shadcn/no-inline-styles' ? null : reportedClass(message)
-  return `${line}:${column}:${token ?? ruleId}`
-}
 
 async function main() {
   let input = ''
