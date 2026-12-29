@@ -98,7 +98,7 @@ function SelectContent({
           {...props}
         >
           <SelectScrollUpButton />
-          <SelectPrimitive.List {...listProps}>{children}</SelectPrimitive.List>
+          <SelectPrimitive.List data-slot="select-list" {...listProps}>{children}</SelectPrimitive.List>
           <SelectScrollDownButton />
         </SelectPrimitive.Popup>
       </SelectPrimitive.Positioner>
@@ -138,7 +138,7 @@ function SelectItem({
       </SelectPrimitive.ItemText>
       <SelectPrimitive.ItemIndicator
         render={
-          <span className="pointer-events-none absolute right-2 flex size-4 items-center justify-center" />
+          <span data-slot="select-item-indicator" className="pointer-events-none absolute right-2 flex size-4 items-center justify-center" />
         }
       >
         <IconCheck className="pointer-events-none" />

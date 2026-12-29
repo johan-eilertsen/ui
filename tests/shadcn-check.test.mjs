@@ -82,12 +82,16 @@ test('real consumer build uses all six upstream rules without weakening or dupli
   result(run, 1, /shadcn\/no-restyle.*published component props/)
 })
 
-test('reports a class from separately imported CSS as Tailwind advice, not invalid app CSS', async (t) => {
+test('summarizes only exact local selectors, keeping typos and component overrides visible', async (t) => {
   const { put, run } = await fixture(t)
-  await put('src/region.css', '.region-grid { display: grid; }\n')
-  await put('src/app.tsx', 'import "./region.css"\nexport const view = <div className="region-grid" />\n')
-  const advice = result(run, 0, /advice: \[shadcn\/no-unknown-classes\] "region-grid" is not recognized by Tailwind\. Check whether it comes from local CSS before changing it\./)
-  assert.doesNotMatch(advice, /no CSS is generated|Fix the spelling/)
+  await put('src/region.css', '.region-grid, .other:hover { display: grid; } /* .typo */ .card:not(.excluded) { display: block; }\n')
+  await put('src/private.module.css', '.private { display: flex; }\n')
+  await put('src/app.tsx', `${importButton}import "./region.css"
+    export const view = <div className="region-grid other typo excluded private region-grd"><Submit className="region-grid">Save</Submit></div>`)
+  const advice = result(run, 0, /2 Tailwind-unknown occurrences in 1 files match local CSS/)
+  assert.match(advice, /no-restyle.*"region-grid"/)
+  for (const name of ['typo', 'excluded', 'private', 'region-grd']) assert.match(advice, new RegExp('no-unknown-classes.*"' + name + '"'))
+  assert.doesNotMatch(advice, /no-unknown-classes.*"(?:region-grid|other)"/)
 })
 
 test('accepts an explicit Tailwind utilities entry without requiring an import', async (t) => {

@@ -2,19 +2,18 @@ import { expect, test } from '@playwright/test'
 import { buttonLabelProblems } from '../scripts/check-button-labels.mjs'
 
 for (const width of [390, 1280]) {
-  test(`catalog action labels at ${width}px and 100/200% text`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 950 })
-    await page.goto('/')
-    await page.evaluate(() => document.fonts.ready)
-    for (const size of ['100%', '200%']) {
-      await page.locator('html').evaluate((root, size) => { root.style.fontSize = size }, size)
-      for (const theme of ['Portefølje', 'Nordøy', 'Hysvær', 'Ink']) {
+  for (const size of ['100%', '200%']) {
+    for (const theme of ['Portefølje', 'Nordøy', 'Hysvær', 'Ink']) {
+      test(`catalog action labels in ${theme} at ${width}px and ${size} text`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 950 })
+        await page.goto('/')
+        await page.locator('html').evaluate((root, value) => { root.style.fontSize = value }, size)
         await page.getByRole('button', { name: theme, exact: true }).click()
         await page.evaluate(() => document.fonts.ready)
-        await expect.poll(() => buttonLabelProblems(page.getByRole('button')), { message: `${theme}, ${size}, ${width}px` }).toEqual([])
-      }
+        expect(await buttonLabelProblems(page.getByRole('button'))).toEqual([])
+      })
     }
-  })
+  }
 }
 
 test('probe finds wrapped, clipped, missing and mismatched labels', async ({ page }) => {
