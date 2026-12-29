@@ -127,7 +127,6 @@ function stylesheetIndex(styles, approved) {
   return { classes, controls, imports }
 }
 
-// Trace static imports from each entry and its framework shells, without executing app code.
 function entryStyles(routes, sources, imports, paths = {}, base) {
   if (!routes) return null
   const files = new Map(sources)
