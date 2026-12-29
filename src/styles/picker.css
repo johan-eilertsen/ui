@@ -1,4 +1,3 @@
-/* Opt in on the field and the portal separately. The host owns the theme. */
 @layer theme {
   :root {
     --picker-radius: var(--radius-lg);

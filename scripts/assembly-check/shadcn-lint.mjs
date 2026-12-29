@@ -88,7 +88,6 @@ function classify(finding, lines) {
   return { hard: false, message }
 }
 
-// A matching selector is evidence of a local name, not proof of load order.
 function localClasses(styles) {
   const classes = new Set()
   for (const [file, text] of styles) {

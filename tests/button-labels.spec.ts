@@ -10,7 +10,6 @@ for (const width of [390, 1280]) {
         await page.locator('html').evaluate((root, value) => { root.style.fontSize = value }, size)
         await page.getByRole('button', { name: theme, exact: true }).click()
         await page.evaluate(() => document.fonts.ready)
-        // One complete inspection scrolls every control into view. Do not poll the entire catalog.
         expect(await buttonLabelProblems(page.getByRole('button'))).toEqual([])
       })
     }
