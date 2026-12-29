@@ -87,6 +87,7 @@ const known = new Map([
   'select', 'combobox', 'table-controls', 'button', 'input', 'dialog', 'csp-provider',
   'alert', 'card', 'badge', 'label', 'textarea', 'alert-dialog', 'menu', 'sheet', 'skeleton', 'popover', 'slider', 'tabs',
 ].map((name) => [name, [uiFile(name)]]))
+known.set('picker-theme', [['src/styles/picker.css', { type: 'registry:file', target: '@ui/picker.css' }]])
 known.set('list-controls', [
   ['src/components/assembly/list-controls.tsx', { type: 'registry:component', target: '@components/assembly/list-controls.tsx' }],
   uiFile('select'),
@@ -128,7 +129,8 @@ for (const item of new Set(items)) {
 }
 
 const sources = []
-if (enforce(await scan('.', { approved, uiDir, authoring: false }, (path, text) => sources.push([path, text])))) {
+const styles = []
+if (enforce(await scan('.', { approved, uiDir, authoring: false }, (path, text) => sources.push([path, text]), (path, text) => styles.push([path, text])))) {
   if (typeof config.tailwind?.css !== 'string' || !config.tailwind.css || config.tailwind.config) {
     throw new Error('Set tailwind.css to a Tailwind 4 entry stylesheet in components.json and leave tailwind.config empty.')
   }
@@ -137,7 +139,7 @@ if (enforce(await scan('.', { approved, uiDir, authoring: false }, (path, text) 
   const checker = fileURLToPath(new URL('./assembly-check/shadcn-lint.mjs', import.meta.url))
   const lint = spawn(process.execPath, ['--import', checker, checker], { stdio: ['pipe', 'inherit', 'inherit'] })
   lint.stdin.on('error', (error) => { if (error.code !== 'EPIPE') lint.kill() })
-  lint.stdin.end(JSON.stringify({ css, sources }))
+  lint.stdin.end(JSON.stringify({ css, sources, styles }))
   const [code] = await once(lint, 'close')
   if (code !== 0) process.exitCode = 1
   else console.log(`Assembly ${release} source and UI checks passed.`)

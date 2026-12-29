@@ -8,7 +8,7 @@
       "type": "registry:ui",
       "title": "Select",
       "description": "The shadcn base-nova Select, backed by Base UI and styled with local theme tokens.",
-      "dependencies": ["@base-ui/react@1.10.0", "@tabler/icons-react@3.60.0"],
+      "dependencies": ["@base-ui/react@1.10.0", "@tabler/icons-react@3.64.0"],
       "files": [
         { "path": "src/components/ui/select.tsx", "type": "registry:ui" },
         { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
@@ -19,7 +19,7 @@
       "type": "registry:ui",
       "title": "Combobox",
       "description": "A composable Base UI choice field for typed values, independent search and custom popup placement.",
-      "dependencies": ["@base-ui/react@1.10.0", "@tabler/icons-react@3.60.0"],
+      "dependencies": ["@base-ui/react@1.10.0", "@tabler/icons-react@3.64.0"],
       "files": [
         { "path": "src/components/ui/combobox.tsx", "type": "registry:ui" },
         { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
@@ -30,7 +30,7 @@
       "type": "registry:ui",
       "title": "FilterCombobox",
       "description": "One controlled search field with editable filter chips and category-scoped replacements.",
-      "dependencies": ["@base-ui/react@1.10.0", "@tabler/icons-react@3.60.0", "class-variance-authority@0.7.1"],
+      "dependencies": ["@base-ui/react@1.10.0", "@tabler/icons-react@3.64.0", "class-variance-authority@0.7.1"],
       "files": [
         { "path": "src/components/ui/filter-combobox.tsx", "type": "registry:ui" },
         { "path": "src/components/ui/combobox.tsx", "type": "registry:ui" },
@@ -43,7 +43,7 @@
       "type": "registry:component",
       "title": "List controls",
       "description": "Two controlled Selects for filtering and sorting a consumer-owned collection.",
-      "dependencies": ["@base-ui/react@1.10.0", "@tabler/icons-react@3.60.0"],
+      "dependencies": ["@base-ui/react@1.10.0", "@tabler/icons-react@3.64.0"],
       "files": [
         { "path": "src/components/assembly/list-controls.tsx", "target": "@components/assembly/list-controls.tsx", "type": "registry:component" },
         { "path": "src/components/ui/select.tsx", "type": "registry:ui" },
@@ -55,7 +55,7 @@
       "type": "registry:component",
       "title": "Selection",
       "description": "A generic sortable table for an application-owned set of rows, shown 40 at a time.",
-      "dependencies": ["@tanstack/react-table@9.3.1", "@base-ui/react@1.10.0", "@tabler/icons-react@3.60.0", "class-variance-authority@0.7.1"],
+      "dependencies": ["@tanstack/react-table@9.3.8", "@base-ui/react@1.10.0", "@tabler/icons-react@3.64.0", "class-variance-authority@0.7.1"],
       "files": [
         { "path": "src/components/assembly/selection.tsx", "target": "@components/assembly/selection.tsx", "type": "registry:component" },
         { "path": "src/components/ui/table-controls.tsx", "type": "registry:ui" },
@@ -68,7 +68,7 @@
       "type": "registry:component",
       "title": "Selection filters",
       "description": "Controlled collection search, editable filter chips and a reset action.",
-      "dependencies": ["@base-ui/react@1.10.0", "@tabler/icons-react@3.60.0", "class-variance-authority@0.7.1"],
+      "dependencies": ["@base-ui/react@1.10.0", "@tabler/icons-react@3.64.0", "class-variance-authority@0.7.1"],
       "files": [
         { "path": "src/components/assembly/selection-filters.tsx", "target": "@components/assembly/selection-filters.tsx", "type": "registry:component" },
         { "path": "src/components/ui/filter-combobox.tsx", "type": "registry:ui" },
@@ -84,7 +84,7 @@
       "type": "registry:component",
       "title": "Selection comparison",
       "description": "An accessible side-by-side table for already selected rows.",
-      "dependencies": ["@tanstack/react-table@9.3.1"],
+      "dependencies": ["@tanstack/react-table@9.3.8"],
       "files": [
         { "path": "src/components/assembly/selection-comparison.tsx", "target": "@components/assembly/selection-comparison.tsx", "type": "registry:component" },
         { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
@@ -95,9 +95,19 @@
       "type": "registry:ui",
       "title": "Table controls",
       "description": "A searchable filter and a three-state sort button for a consumer-owned table.",
-      "dependencies": ["@base-ui/react@1.10.0", "@tabler/icons-react@3.60.0"],
+      "dependencies": ["@base-ui/react@1.10.0", "@tabler/icons-react@3.64.0"],
       "files": [
         { "path": "src/components/ui/table-controls.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
+      "name": "picker-theme",
+      "type": "registry:file",
+      "title": "Picker theme",
+      "description": "Optional shared field, list, focus and selection styling for Select and Combobox.",
+      "files": [
+        { "path": "src/styles/picker.css", "type": "registry:file", "target": "@ui/picker.css" },
         { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
       ]
     },

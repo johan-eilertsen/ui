@@ -36,6 +36,7 @@ const itemGroups = new Map([
   ['interactive-controls', ['button', ...interactiveItems]],
   ['interactive-upgrade', ['button', ...standardItems, ...interactiveItems]],
   ['control-heights', heightItems],
+  ['picker-actions', ['button', 'picker-theme']],
   ['selection-tools', ['selection', ...selectionTools]],
 ])
 const itemsFor = (item) => itemGroups.get(item) ?? [item]
@@ -933,7 +934,8 @@ async function upgradeGuidanceAndRollback(cwd, old) {
       await put(cwd, path, source(good))
       await build(cwd, version)
     }
-    assert.equal(await read(cwd, button), saved.get(button))
+    if (version === old) assert.equal(await read(cwd, button), saved.get(button))
+    else assert.match(await read(cwd, button), /media: /)
     await rejectBuild(cwd, button, `${saved.get(button)}\n`, /Assembly source drift/)
   }
   await rm(join(cwd, path))
@@ -1038,32 +1040,35 @@ async function upgradeFilterComboboxAndRollback(cwd, old) {
 
 async function checkDistributedJourney() {
   const old = 'v0.8.0'
+  const picker = 'app/widgets/primitives/picker.css'
   const cwd = await fixture('journey-upgrade', old, 'button', false, typescript6)
   const button = primitivePath('button')
   const theme = 'app/theme.css'
   const savedPaths = ['components.json', 'package.json', 'package-lock.json', 'main.tsx', button, theme, licensePath, ...checkerPaths, ...newCheckerPaths]
   const saved = new Map(await Promise.all(savedPaths.map(async (path) => [path, await read(cwd, path)])))
-  await selectVersion(cwd, current, 'button', false)
-  await install(cwd, '@assembly/build-check', '@assembly/button')
+  await selectVersion(cwd, current, 'picker-actions', false)
+  await install(cwd, '@assembly/build-check', '@assembly/button', '@assembly/picker-theme')
   await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
   await rejectBuild(cwd, button, `${await read(cwd, button)}\n`, /Assembly source drift/)
+  await rejectBuild(cwd, picker, (await read(cwd, picker)) + '\n', /Assembly source drift/)
   const usage = `import { Button } from '~/widgets/primitives/button'\nexport const ProofButton = () => <Button className="p-4">Publish proof</Button>\n`
   await rejectBuild(cwd, 'app/widgets/usage.tsx', usage, /shadcn\/no-restyle/)
   const localStyle = 'app/region.css'
   await put(cwd, localStyle, '.region-grid { display: grid; }\n')
   await put(cwd, 'main.tsx', `import './app/theme.css'
 import './app/region.css'
+import './app/widgets/primitives/picker.css'
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Button } from '~/widgets/primitives/button'
 function Proof() {
   const [saved, setSaved] = useState(false)
-  return <main><div className="region-grid"><Button className="mt-4 w-full" onClick={() => setSaved(true)}>Save proof</Button></div>{saved && <span role="status">Proof saved</span>}</main>
+  return <main><div className="region-grid"><Button variant="text" size="content" className="mt-4 w-full" onClick={() => setSaved(true)}>Save proof</Button></div>{saved && <span role="status">Proof saved</span>}</main>
 }
 createRoot(document.getElementById('root')!).render(<Proof />)
 `)
   const advice = await build(cwd, current)
-  assert.match(advice, /advice: \[shadcn\/no-unknown-classes\] "region-grid" is not recognized by Tailwind\. Check whether it comes from local CSS before changing it\./)
+  assert.match(advice, /Tailwind-unknown occurrences.*match local CSS/)
   const { server: preview, url: pageUrl } = await servePages(0, join(cwd, 'dist'))
   try {
     const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROME === '1' ? 'chrome' : undefined })
@@ -1080,7 +1085,7 @@ createRoot(document.getElementById('root')!).render(<Proof />)
       assert.deepEqual((await contrastResults(region)).violations, [])
     } finally { await browser.close() }
   } finally { await new Promise((done) => preview.close(done)) }
-  for (const path of [...extraCheckerPaths, payloadPath(current, 'button'), localStyle]) await rm(join(cwd, path))
+  for (const path of [...extraCheckerPaths, payloadPath(current, 'button'), localStyle, picker, payloadPath(current, 'picker-theme')]) await rm(join(cwd, path))
   for (const [path, content] of saved) await put(cwd, path, content)
   await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
   await npm(cwd, 'ci', '--strict-peer-deps', '--no-fund')
@@ -1151,11 +1156,11 @@ async function checkSelection() {
   const dryRun = await preview('--dry-run')
   assert.match(dryRun.stdout + dryRun.stderr, /selection\.tsx/)
   const existingButton = await preview('--diff', 'button.tsx')
-  assert.match(existingButton.stdout + existingButton.stderr, /no (changes|differences)|unchanged|identical/i)
+  assert.match(existingButton.stdout + existingButton.stderr, /media: /)
   for (const path of [selectionPath, tablePath]) await assert.rejects(read(cwd, path), { code: 'ENOENT' })
   await install(cwd, '@assembly/build-check')
-  await preview('--yes')
-  assert.equal(await read(cwd, primitivePath('button')), saved.get(primitivePath('button')))
+  await preview('--yes', '--overwrite')
+  assert.match(await read(cwd, primitivePath('button')), /media: /)
   await app(cwd, 'selection')
   await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
   await npm(cwd, 'ci', '--strict-peer-deps', '--no-fund')

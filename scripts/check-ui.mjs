@@ -366,7 +366,7 @@ export function uiViolations(path, text, policy) {
   return uiDiagnostics(path, text, policy).problems
 }
 
-export async function scan(dir, policy, collectSource) {
+export async function scan(dir, policy, collectSource, collectStyle) {
   const problems = []
   const advice = []
   const visit = async (folder) => {
@@ -386,7 +386,8 @@ export async function scan(dir, policy, collectSource) {
         const result = uiDiagnostics(path, text, policy)
         problems.push(...result.problems.map((message) => `${path}:${message}`))
         advice.push(...result.advice.map((message) => `${path}:${message}`))
-        if (!path.endsWith('.css') && !policy?.approved?.has(path)) collectSource?.(path, text)
+        if (path.endsWith('.css')) collectStyle?.(path, text)
+        else if (!policy?.approved?.has(path)) collectSource?.(path, text)
       }
     }
   }

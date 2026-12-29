@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { isMainThread } from 'node:worker_threads'
 import postcss from 'postcss'
+import selectorParser from 'postcss-selector-parser'
 
 const require = nodeCreateRequire(import.meta.url)
 const pluginURL = pathToFileURL(require.resolve('@shadcn/lint')).href
@@ -87,7 +88,26 @@ function classify(finding, lines) {
   return { hard: false, message }
 }
 
-async function run({ css, sources }) {
+// A matching selector is evidence of a local name, not proof of load order.
+function localClasses(styles) {
+  const classes = new Set()
+  for (const [file, text] of styles) {
+    if (file.endsWith('.module.css')) continue
+    postcss.parse(text, { from: file }).walkRules(({ selector, nodes }) => {
+      if (!nodes.some((node) => node.type === 'decl' || node.name === 'apply')) return
+      let tree
+      try { tree = selectorParser().astSync(selector) } catch { return }
+      tree.walkClasses((node) => {
+        if (node.parent?.parent?.type === 'root') classes.add(node.value)
+      })
+    })
+  }
+  return classes
+}
+
+async function run({ css, sources, styles = [] }) {
+  const local = localClasses(styles)
+  const matched = new Map()
   const stylesheet = postcss.parse(await readFile(css, 'utf8'), { from: css })
   const utilities = stylesheet.nodes.filter(({ type, name, params, nodes }) =>
     type === 'atrule' && name === 'tailwind' && params === 'utilities' && !nodes)
@@ -145,6 +165,13 @@ async function run({ css, sources }) {
         const { message, hard } = classify(finding, lines)
         const uncertain = finding.ruleId === 'shadcn/no-restyle' && unknown.has(key)
         const rule = finding.ruleId ?? 'eslint'
+        if (rule === 'shadcn/no-unknown-classes' && local.has(reportedClass(finding.message))) {
+          matched.set(path, (matched.get(path) ?? 0) + 1)
+          if (process.env.ASSEMBLY_LINT_VERBOSE !== '1') {
+            reported.add(key)
+            continue
+          }
+        }
         const entry = `${path}:${finding.line ?? 1}:${finding.column ?? 1}: ${hard && !uncertain ? '' : 'advice: '}[${rule}] ${message}`
         if (hard && !uncertain) problems.add(entry)
         else advice.add(entry)
@@ -155,6 +182,10 @@ async function run({ css, sources }) {
     console.warn = warn
   }
   for (const message of advice) warn(message)
+  if (matched.size) {
+    const count = [...matched.values()].reduce((a, b) => a + b, 0)
+    warn(`Assembly: ${count} Tailwind-unknown occurrences in ${matched.size} files match local CSS selectors. Verify stylesheet loading. Set ASSEMBLY_LINT_VERBOSE=1 for locations.`)
+  }
   for (const message of [...warnings, ...problems]) console.error(message)
   return warnings.size || problems.size ? 1 : 0
 }

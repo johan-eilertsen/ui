@@ -1,0 +1,130 @@
+/* Opt in on the field and the portal separately. The host owns the theme. */
+@layer theme {
+  :root {
+    --picker-radius: var(--radius-lg);
+    --picker-border: var(--input);
+    --picker-field: var(--background);
+    --picker-surface: var(--popover);
+    --picker-ink: var(--popover-foreground);
+    --picker-muted: var(--muted-foreground);
+    --picker-mark: var(--primary);
+    --picker-focus: var(--ring);
+    --picker-shadow: 0 .7rem 2rem color-mix(in srgb, var(--picker-ink) 16%, transparent);
+    --picker-action-width: calc(var(--spacing) * 10);
+    --picker-row-height: calc(var(--spacing) * 9.4);
+    --picker-list-height: min(calc(var(--spacing) * 72), 45vh);
+    --picker-inset: -2px;
+    --picker-offset: 2px;
+  }
+}
+
+[data-assembly-picker][data-slot="combobox-input-group"] {
+  min-height: var(--control-height-default, calc(var(--spacing) * 8));
+  overflow: hidden;
+  border: 1px solid var(--picker-border);
+  border-radius: var(--picker-radius);
+  background: var(--picker-field);
+}
+
+[data-assembly-picker][data-slot="combobox-input-group"]:has(:focus-visible) {
+  outline: 2px solid var(--picker-focus);
+  outline-offset: var(--picker-offset);
+}
+
+[data-assembly-picker] [data-slot="combobox-input"] {
+  min-width: 0;
+  padding-inline: var(--picker-input-padding, calc(var(--spacing) * 3));
+  border: 0;
+  outline: none;
+  color: inherit;
+  font: inherit;
+}
+
+[data-assembly-picker] [data-slot="combobox-input"]::placeholder {
+  color: var(--picker-muted);
+  opacity: 1;
+}
+
+[data-assembly-picker] :is([data-slot="combobox-clear"], [data-slot="combobox-trigger"]) {
+  display: grid;
+  place-items: center;
+  flex: none;
+  align-self: stretch;
+  width: var(--picker-action-width);
+  height: auto;
+  margin-inline: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+[data-assembly-picker] [data-slot="combobox-trigger"] { border-inline-start: 1px solid var(--picker-border); }
+[data-assembly-picker] [data-slot="combobox-clear"][data-disabled] { display: none; }
+[data-assembly-picker] :is([data-slot="combobox-clear"], [data-slot="combobox-trigger"]):hover {
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+
+[data-assembly-picker]:is([data-slot="select-content"], [data-slot="combobox-content"]) {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--picker-border);
+  border-radius: var(--picker-radius);
+  background: var(--picker-surface);
+  color: var(--picker-ink);
+  box-shadow: var(--picker-shadow);
+  animation: none;
+  transition: none;
+}
+
+[data-assembly-picker] :is([data-slot="combobox-list"], [data-slot="select-list"]) {
+  display: grid;
+  max-height: min(var(--picker-list-height), var(--available-height));
+  overflow-y: auto;
+  padding: calc(var(--spacing) * 1.2);
+}
+
+[data-assembly-picker] [data-slot="select-group"] { padding: 0; }
+[data-assembly-picker] :is([data-slot="select-item"], [data-slot="combobox-item"]) {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.8);
+  min-height: var(--picker-row-height);
+  padding: calc(var(--spacing) * 1.8) calc(var(--spacing) * 2.2);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+[data-assembly-picker] :is([data-slot="select-item"], [data-slot="combobox-item"]) > span:first-child { min-width: 0; }
+[data-assembly-picker] :is([data-slot="select-item"], [data-slot="combobox-item"])[data-highlighted] {
+  background: color-mix(in srgb, var(--picker-mark) 13%, transparent);
+}
+[data-assembly-picker] :is([data-slot="select-item"], [data-slot="combobox-item"]):hover {
+  background: color-mix(in srgb, var(--picker-mark) 8%, transparent);
+}
+[data-assembly-picker] :is([data-slot="select-item"], [data-slot="combobox-item"])[data-selected] {
+  background: color-mix(in srgb, var(--picker-ink) 9%, transparent);
+  font-weight: var(--font-weight-semibold);
+}
+[data-assembly-picker] :is([data-slot="select-item"], [data-slot="combobox-item"])[data-disabled] {
+  color: var(--picker-muted);
+  cursor: default;
+  opacity: .5;
+}
+[data-assembly-picker] :is([data-slot="select-item-indicator"], [data-slot="combobox-item-indicator"]) {
+  position: static;
+  order: 1;
+  margin-inline-start: auto;
+  color: var(--picker-mark);
+}
+[data-assembly-picker] [data-slot="combobox-empty"] {
+  padding: calc(var(--spacing) * 3.2);
+  color: var(--picker-muted);
+}
+[data-assembly-picker] :is([data-slot="combobox-clear"], [data-slot="combobox-trigger"]):focus-visible,
+[data-assembly-picker] :is([data-slot="select-item"], [data-slot="combobox-item"])[data-highlighted] {
+  outline: 2px solid var(--picker-focus);
+  outline-offset: var(--picker-inset);
+}
