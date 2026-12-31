@@ -34,12 +34,15 @@ export function SelectionFilters<Item extends FilterComboboxItem>({
   const search = useRef<HTMLInputElement>(null)
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState<string | null>(null)
-  const needle = query.trim().toLocaleLowerCase()
+  const [draft, setDraft] = useState('')
+  const inputValue = editing === null ? query : draft
+  const needle = inputValue.trim().toLocaleLowerCase()
   const matches = items.filter(item => item.label.toLocaleLowerCase().includes(needle))
-  const choices = matches.length && !editing ? matches : items
+  const choices = matches.length || editing !== null ? matches : items
 
   function update(next: Item[]) {
     const added = next.find(item => !value.some(entry => entry.id === item.id))
+    if (added && editing === null && needle && matches.length) onQueryChange('')
     onValueChange(singlePerCategory && added
       ? next.filter(entry => entry.category !== added.category || entry.id === added.id)
       : next)
@@ -55,13 +58,10 @@ export function SelectionFilters<Item extends FilterComboboxItem>({
   return (
     <div data-slot="table-filter" role="group" aria-label={texts.filter.label}
       className={cn('grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1', className)}>
-      <div data-slot="table-filter-combobox" className="min-w-0 h-[var(--control-height,calc(var(--spacing)*11))] [&>[data-slot=filter-combobox]]:h-full">
-        <FilterCombobox items={choices} value={value} inputValue={query} open={open}
-          editingId={editing} onEditingIdChange={setEditing} inputRef={search}
-          onOpenChange={setOpen} onInputValueChange={onQueryChange} onValueChange={update}
-          keepQuery={!matches.length || editing !== null}
-          texts={{ ...texts.filter, label: texts.searchLabel, placeholder: texts.searchPlaceholder }} />
-      </div>
+      <FilterCombobox table keepQuery items={choices} value={value} inputValue={inputValue} open={open}
+        editingId={editing} onEditingIdChange={id => { setDraft(''); setEditing(id) }} inputRef={search}
+        onOpenChange={setOpen} onInputValueChange={editing === null ? onQueryChange : setDraft} onValueChange={update}
+        texts={{ ...texts.filter, label: texts.searchLabel, placeholder: texts.searchPlaceholder }} />
       <Menu>
         <MenuTrigger data-slot="table-filter-overflow" aria-label={texts.more ?? 'Filter actions'}
           render={<Button type="button" variant="outline" size="icon" className="size-[var(--control-height,calc(var(--spacing)*11))]" />}>
@@ -72,9 +72,9 @@ export function SelectionFilters<Item extends FilterComboboxItem>({
           <MenuItem disabled={!value.length} onClick={() => onValueChange([])}>{texts.clearChoices ?? 'Clear selected filters'}</MenuItem>
         </MenuContent>
       </Menu>
-      <span role="status" data-slot="table-filter-count" className="min-w-0 text-sm">{count}</span>
+      {count?.trim() && <span role="status" data-slot="table-filter-count" className="min-w-0 text-sm">{count}</span>}
       <Button type="button" data-slot="table-filter-reset" variant="text" size="content"
-        className="justify-self-end text-sm" onClick={reset}>{texts.reset}</Button>
+        className="col-start-2 row-start-2 justify-self-end text-sm" onClick={reset}>{texts.reset}</Button>
     </div>
   )
 }

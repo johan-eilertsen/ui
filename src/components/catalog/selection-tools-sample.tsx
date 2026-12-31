@@ -21,7 +21,7 @@ export function SelectionFiltersSample() {
 
   return (
     <div className="specimen-body grid min-w-0 gap-4">
-      <SelectionFilters count={`${visible.length} of ${papers.length}`} items={finishes} value={filters} onValueChange={setFilters} query={query} onQueryChange={setQuery}
+      <SelectionFilters count={query || filters.length ? `${visible.length} of ${papers.length}` : undefined} items={finishes} value={filters} onValueChange={setFilters} query={query} onQueryChange={setQuery}
         onReset={() => { setQuery(''); setFilters([]) }} texts={{
           searchLabel: 'Find paper', searchPlaceholder: 'Name', reset: 'Reset',
           filter: {

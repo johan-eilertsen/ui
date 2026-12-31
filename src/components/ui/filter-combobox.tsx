@@ -32,6 +32,7 @@ export type FilterComboboxProps<Item extends FilterComboboxItem = FilterCombobox
     editLabel: (item: Item) => string
     removeLabel: (item: Item) => string
   }
+  table?: boolean
   keepQuery?: boolean
   id?: string
   inputRef?: Ref<HTMLInputElement>
@@ -46,7 +47,7 @@ function revealChipAction(event: FocusEvent<HTMLButtonElement>) {
 
 export function FilterCombobox<Item extends FilterComboboxItem>({
   items, value, inputValue, open, editingId, onValueChange, onInputValueChange,
-  onOpenChange, onEditingIdChange, texts, id, inputRef, container, keepQuery = false,
+  onOpenChange, onEditingIdChange, texts, id, inputRef, container, keepQuery = false, table = false,
 }: FilterComboboxProps<Item>) {
   const input = useRef<HTMLInputElement>(null)
   const field = useRef<HTMLDivElement>(null)
@@ -101,8 +102,10 @@ export function FilterCombobox<Item extends FilterComboboxItem>({
     >
       <ComboboxInputGroup
         ref={field}
-        data-slot="filter-combobox"
-        className="@container h-auto min-h-[var(--control-height-default,calc(var(--spacing)*8))] gap-1 px-1 py-0.5"
+        data-slot={table ? 'table-filter-combobox' : 'filter-combobox'}
+        className={table
+          ? '@container h-[var(--control-height,calc(var(--spacing)*11))] gap-1 px-1 py-0.5'
+          : '@container h-auto min-h-[var(--control-height-default,calc(var(--spacing)*8))] gap-1 px-1 py-0.5'}
       >
         {value.length > 0 && (
           <div data-slot="filter-combobox-chips" className="flex min-w-0 items-center gap-1 overflow-x-auto overscroll-x-contain scrollbar-none">
