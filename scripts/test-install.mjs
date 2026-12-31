@@ -140,7 +140,9 @@ async function rejectBuild(cwd, path, contents, error) {
 
 async function app(cwd, item, version = current) {
   let source
-  if (item === 'selection-tools') {
+  if (item === 'interface-standard') {
+    source = `import '~/widgets/primitives/portfolio.css'\nimport '~/widgets/primitives/table-filter.css'\nconst view = <main>Sample</main>`
+  } else if (item === 'selection-tools') {
     const path = 'app/features/selection/tools.tsx'
     const sample = await readFile('src/components/catalog/selection-tools-sample.tsx', 'utf8')
     await put(cwd, path, sample.replaceAll('@/components/assembly/', '~/widgets/assembly/').replaceAll('@/components/ui/', '~/widgets/primitives/'))
@@ -1202,6 +1204,11 @@ async function checkSelection() {
 }
 
 async function checkSelectionTools() {
+  const standard = await fixture('interface-standard', current, 'interface-standard', false, typescript7, false, true)
+  await build(standard, current)
+  for (const file of ['portfolio.css','table-filter.css','navbar.mjs','check-interface.mjs']) {
+    assert.equal(await read(standard, 'app/widgets/primitives/' + file), await readFile('standard/' + file, 'utf8'))
+  }
   const checkerItemPath = (name) => `app/widgets/assembly/${name}.tsx`
   for (const [item, rsc] of [['selection-filters', false], ['selection-comparison', true]]) {
     const cwd = await fixture(`${item}-only`, current, item, rsc, typescript7, false, true)
@@ -1220,7 +1227,8 @@ async function checkSelectionTools() {
       assert.equal(/^['"]use client['"]/.test(source), rsc)
       assert.match(source, /from ['"]~\/shared\/cn['"]/)
       if (item === 'selection-filters') {
-        for (const dependency of ['button', 'menu', 'input', 'filter-combobox']) {
+        assert.match(await read(cwd, primitivePath('filter-combobox')), /from ['"]~\/widgets\/primitives\/combobox['"]/)
+        for (const dependency of ['button', 'menu', 'filter-combobox']) {
           assert.ok(source.includes(`~/widgets/primitives/${dependency}`))
         }
       }

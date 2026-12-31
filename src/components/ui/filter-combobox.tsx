@@ -32,6 +32,7 @@ export type FilterComboboxProps<Item extends FilterComboboxItem = FilterCombobox
     editLabel: (item: Item) => string
     removeLabel: (item: Item) => string
   }
+  keepQuery?: boolean
   id?: string
   inputRef?: Ref<HTMLInputElement>
   container?: ComponentProps<typeof ComboboxContent>['container']
@@ -45,7 +46,7 @@ function revealChipAction(event: FocusEvent<HTMLButtonElement>) {
 
 export function FilterCombobox<Item extends FilterComboboxItem>({
   items, value, inputValue, open, editingId, onValueChange, onInputValueChange,
-  onOpenChange, onEditingIdChange, texts, id, inputRef, container,
+  onOpenChange, onEditingIdChange, texts, id, inputRef, container, keepQuery = false,
 }: FilterComboboxProps<Item>) {
   const input = useRef<HTMLInputElement>(null)
   const field = useRef<HTMLDivElement>(null)
@@ -60,14 +61,14 @@ export function FilterCombobox<Item extends FilterComboboxItem>({
 
   function changeOpen(next: boolean, committed = false) {
     if (!next) {
-      if ((committed || editingId !== null) && inputValue) onInputValueChange('')
+      if (!keepQuery && (committed || editingId !== null) && inputValue) onInputValueChange('')
       if (editingId !== null) onEditingIdChange(null)
     }
     onOpenChange(next)
   }
 
   function edit(item: Item) {
-    if (inputValue) onInputValueChange('')
+    if (!keepQuery && inputValue) onInputValueChange('')
     if (editingId !== item.id) onEditingIdChange(item.id)
     if (!open) onOpenChange(true)
     input.current?.focus({ preventScroll: true })
