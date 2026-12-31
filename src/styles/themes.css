@@ -1,4 +1,5 @@
 :root {
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   color-scheme: light;
   --background: #ebe9df;
   --foreground: #151715;

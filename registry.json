@@ -73,7 +73,6 @@
         { "path": "src/components/assembly/selection-filters.tsx", "target": "@components/assembly/selection-filters.tsx", "type": "registry:component" },
         { "path": "src/components/ui/filter-combobox.tsx", "type": "registry:ui" },
         { "path": "src/components/ui/combobox.tsx", "type": "registry:ui" },
-        { "path": "src/components/ui/input.tsx", "type": "registry:ui" },
         { "path": "src/components/ui/menu.tsx", "type": "registry:ui" },
         { "path": "src/components/ui/button.tsx", "type": "registry:ui" },
         { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
@@ -280,6 +279,19 @@
       "dependencies": ["@base-ui/react@1.10.0"],
       "files": [
         { "path": "src/components/ui/tabs.tsx", "type": "registry:ui" },
+        { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
+      ]
+    },
+    {
+      "name": "interface-standard",
+      "type": "registry:item",
+      "title": "Interface standard",
+      "description": "Layered default theme, single-row filters, static navigation and Playwright checks.",
+      "files": [
+        { "path": "standard/portfolio.css", "target": "@ui/portfolio.css", "type": "registry:file" },
+        { "path": "standard/table-filter.css", "target": "@ui/table-filter.css", "type": "registry:file" },
+        { "path": "standard/navbar.mjs", "target": "@ui/navbar.mjs", "type": "registry:file" },
+        { "path": "standard/check-interface.mjs", "target": "@ui/check-interface.mjs", "type": "registry:file" },
         { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
       ]
     },

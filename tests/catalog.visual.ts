@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { servePages } from '../scripts/serve-pages.mjs'
@@ -90,6 +90,13 @@ async function prepare(page: Page, url: string, { specimen, theme, width }: Case
     *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
     ${width === 320 ? 'html { font-size: 200% !important; }' : ''}
   ` })
+  const badge = page.locator('.release-tag')
+  await expect(badge).toHaveText(/^v\d+\.\d+\.\d+$/)
+  if (url === candidate.url) {
+    const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
+    await expect(badge).toHaveText('v' + version)
+  }
+  await badge.evaluate(node => { node.textContent = 'v0.00.0' })
   const root = page.locator('html')
   await page.getByRole('button', { name: themes[theme], exact: true }).click()
   await expect(root).toHaveAttribute('data-theme', theme)

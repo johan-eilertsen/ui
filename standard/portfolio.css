@@ -1,0 +1,32 @@
+@layer theme {
+  :root {
+    --background: #eeeee8;
+    --foreground: #212421;
+    --card: #fffefb;
+    --card-foreground: var(--foreground);
+    --popover: var(--card);
+    --popover-foreground: var(--foreground);
+    --primary: var(--foreground);
+    --primary-foreground: var(--card);
+    --secondary: #e1e2da;
+    --secondary-foreground: var(--foreground);
+    --muted: #f1f0ec;
+    --muted-foreground: #5c6059;
+    --accent: #e9ede4;
+    --accent-foreground: var(--foreground);
+    --signal: #be321d;
+    --destructive: var(--signal);
+    --destructive-foreground: var(--card);
+    --border: #bbbbb4;
+    --input: #73756e;
+    --ring: #2346a2;
+    --radius: .5rem;
+    --font-mono: "IBM Plex Mono", monospace;
+    --font-display: Newsreader, Georgia, serif;
+    --control-height: max(44px, 2.8rem);
+    --filter-gap: .5rem;
+    --filter-row-gap: .25rem;
+    --filter-leading: 1.35;
+    --label-size: .8125rem;
+  }
+}

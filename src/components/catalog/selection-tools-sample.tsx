@@ -21,7 +21,7 @@ export function SelectionFiltersSample() {
 
   return (
     <div className="specimen-body grid min-w-0 gap-4">
-      <SelectionFilters items={finishes} value={filters} onValueChange={setFilters} query={query} onQueryChange={setQuery}
+      <SelectionFilters count={query || filters.length ? `${visible.length} of ${papers.length}` : undefined} items={finishes} value={filters} onValueChange={setFilters} query={query} onQueryChange={setQuery}
         onReset={() => { setQuery(''); setFilters([]) }} texts={{
           searchLabel: 'Find paper', searchPlaceholder: 'Name', reset: 'Reset',
           filter: {
@@ -99,7 +99,7 @@ function CollectionSample({ collection: { label, group, entries, properties } }:
 
   return (
     <>
-      <SelectionFilters items={options} value={filters} onValueChange={setFilters} query={query} onQueryChange={setQuery}
+      <SelectionFilters count={`${visible.length} of ${entries.length}`} items={options} value={filters} onValueChange={setFilters} query={query} onQueryChange={setQuery}
         singlePerCategory onReset={() => { setQuery(''); setFilters([]) }} texts={{
           searchLabel: `Find ${label.toLowerCase()}`, reset: 'Reset',
           filter: { label: group, triggerLabel: 'Filter', emptyText: 'No other choices.', editLabel: (item) => `Edit ${item.label}`, removeLabel: (item) => `Remove ${item.label}` },
