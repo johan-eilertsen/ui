@@ -17,8 +17,13 @@ export async function checkInterface(page, { filters, theme = true } = {}) {
         }
       }
     }
-    if (all('[data-slot="filter-dialog"], [data-slot="table-filter-dialog"], [data-slot="table-filter"] [aria-haspopup="dialog"]').length) {
+    if (all('[data-slot="filter-dialog"], [data-slot="table-filter-dialog"], [data-slot="table-filter"] [aria-haspopup="dialog"]:not([data-slot="table-filter-overflow"])').length) {
       errors.push('competing-filter')
+    }
+    for (const trigger of slot('-overflow')) {
+      if (trigger.getAttribute('aria-expanded') !== 'true') continue
+      const popover = document.getElementById(trigger.getAttribute('aria-controls'))
+      if (popover?.querySelector('[role="combobox"],[role="listbox"],[data-slot="table-filter"]')) errors.push('competing-filter')
     }
     for (const group of groups) {
       const fields = slot('-combobox', group)
