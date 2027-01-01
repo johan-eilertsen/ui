@@ -984,6 +984,13 @@ async function exerciseFilterCombobox(cwd) {
       await page.getByRole('button', { name: 'Fjern Kartong' }).click()
       await expect(input).toBeFocused()
       await expect(status).toHaveText('21')
+      await expect(input).toHaveCSS('font-size', '16px')
+      await input.press('Backspace')
+      await expect(page.locator('[data-marked]')).toHaveText('Silkematt')
+      await expect(status).toHaveText('21')
+      await input.press('Backspace')
+      await expect(input).toBeFocused()
+      await expect(status).toHaveText('Ingen filtre')
       await expect(list).toBeHidden()
       assert.deepEqual(errors, [])
     } finally {
@@ -1026,7 +1033,13 @@ async function upgradeFilterComboboxAndRollback(cwd, old) {
   await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
   await npm(cwd, 'ci', '--strict-peer-deps', '--no-fund')
   const withoutClientDirective = (source) => source.replace(/^["']use client["'];?\n\n?/, '')
-  assert.equal(withoutClientDirective(await read(cwd, primitivePath('combobox'))), withoutClientDirective(saved.get(primitivePath('combobox'))))
+  const previousCombobox = withoutClientDirective(saved.get(primitivePath('combobox')))
+  const upgradedCombobox = previousCombobox.replace(
+    'text-sm outline-none placeholder:text-muted-foreground',
+    'text-base/5 md:not-any-pointer-coarse:text-sm outline-none placeholder:text-sm placeholder:text-muted-foreground',
+  )
+  assert.notEqual(upgradedCombobox, previousCombobox)
+  assert.equal(withoutClientDirective(await read(cwd, primitivePath('combobox'))), upgradedCombobox)
   await build(cwd, current)
   await checkFilterCombobox(cwd, false)
   const added = [...extraCheckerPaths, filterPath, primitivePath('filter-combobox'), primitivePath('button'), payloadPath(current, 'filter-combobox')]

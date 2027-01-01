@@ -1,6 +1,6 @@
 'use client'
 
-import { useImperativeHandle, useRef, type ComponentProps, type FocusEvent, type Ref } from 'react'
+import { useEffect, useImperativeHandle, useRef, useState, type ComponentProps, type FocusEvent, type Ref } from 'react'
 import { IconX } from '@tabler/icons-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -31,6 +31,7 @@ export type FilterComboboxProps<Item extends FilterComboboxItem = FilterCombobox
     triggerLabel: string
     editLabel: (item: Item) => string
     removeLabel: (item: Item) => string
+    markedLabel?: (item: Item) => string
   }
   table?: boolean
   keepQuery?: boolean
@@ -53,6 +54,11 @@ export function FilterCombobox<Item extends FilterComboboxItem>({
   const field = useRef<HTMLDivElement>(null)
   useImperativeHandle(inputRef, () => input.current!, [])
 
+  const [markedId, setMarkedId] = useState<string | null>(null)
+  const last = value.at(-1)
+  const marked = !inputValue && editingId === null && last?.id === markedId ? last : null
+  const skipDeletion = useRef(false)
+  const lastChip = useRef<HTMLDivElement>(null)
   const editing = value.find((item) => item.id === editingId)
   const activeIds = new Set(value.map((item) => item.id))
   const options = items.filter((item) => (
@@ -60,7 +66,43 @@ export function FilterCombobox<Item extends FilterComboboxItem>({
     (!activeIds.has(item.id) || item.id === editingId)
   ))
 
+  function unmark() {
+    setMarkedId(null)
+  }
+
+  function releaseKey() {
+    skipDeletion.current = false
+  }
+
+  function backspace(event: KeyboardEvent | InputEvent) {
+    if (!last || editingId !== null || inputValue || input.current?.value !== '' ||
+        event.defaultPrevented || event.isComposing) return
+    event.preventDefault()
+    if ('repeat' in event ? event.repeat : skipDeletion.current) return
+    if (marked) {
+      remove(marked)
+    } else {
+      setMarkedId(last.id)
+      lastChip.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    }
+  }
+
+  useEffect(() => {
+    const node = input.current
+    function beforeInput(event: InputEvent) {
+      if (event.inputType === 'deleteContentBackward') backspace(event)
+      else unmark()
+    }
+    node?.addEventListener('beforeinput', beforeInput)
+    return () => node?.removeEventListener('beforeinput', beforeInput)
+  })
+
+  useEffect(() => {
+    if (!marked && markedId !== null) unmark()
+  }, [marked, markedId])
+
   function changeOpen(next: boolean, committed = false) {
+    unmark()
     if (!next) {
       if (!keepQuery && (committed || editingId !== null) && inputValue) onInputValueChange('')
       if (editingId !== null) onEditingIdChange(null)
@@ -69,6 +111,7 @@ export function FilterCombobox<Item extends FilterComboboxItem>({
   }
 
   function edit(item: Item) {
+    unmark()
     if (!keepQuery && inputValue) onInputValueChange('')
     if (editingId !== item.id) onEditingIdChange(item.id)
     if (!open) onOpenChange(true)
@@ -76,6 +119,7 @@ export function FilterCombobox<Item extends FilterComboboxItem>({
   }
 
   function remove(item: Item) {
+    unmark()
     onValueChange(value.filter(({ id }) => id !== item.id))
     if (editingId === item.id) changeOpen(false)
     input.current?.focus({ preventScroll: true })
@@ -110,7 +154,11 @@ export function FilterCombobox<Item extends FilterComboboxItem>({
         {value.length > 0 && (
           <div data-slot="filter-combobox-chips" className="flex min-w-0 items-center gap-1 overflow-x-auto overscroll-x-contain scrollbar-none">
             {value.map((item) => (
-              <div key={item.id} data-slot="filter-combobox-chip" className="flex max-w-full shrink-0 items-center rounded-md bg-secondary text-secondary-foreground">
+              <div
+                key={item.id} ref={item === last ? lastChip : undefined} data-slot="filter-combobox-chip"
+                data-marked={item === marked || undefined}
+                className="flex max-w-full shrink-0 items-center rounded-md bg-secondary text-secondary-foreground data-marked:inset-ring-2 data-marked:inset-ring-ring"
+              >
                 <Button
                   type="button" variant="ghost" size="xs"
                   className={`${chipButton} min-w-0 shrink justify-start rounded-s-md rounded-e-none`}
@@ -130,10 +178,22 @@ export function FilterCombobox<Item extends FilterComboboxItem>({
             ))}
           </div>
         )}
+        <span className="sr-only" aria-live="polite">
+          {marked && (texts.markedLabel ?? texts.removeLabel)(marked)}
+        </span>
         <ComboboxInput
+          onKeyDown={event => {
+            const modified = event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
+            skipDeletion.current = event.key === 'Backspace' || event.repeat || modified || event.nativeEvent.isComposing
+            if (event.key === 'Backspace' && !modified) backspace(event.nativeEvent)
+            else if (event.key !== 'Unidentified' || modified) unmark()
+          }}
+          onKeyUp={releaseKey}
+          onBlur={() => { releaseKey(); unmark() }}
+          onPointerDown={unmark} onCompositionStart={unmark}
           ref={input} id={id} aria-label={texts.label}
           placeholder={value.length ? '' : texts.placeholder}
-          className="h-auto min-h-6 min-w-8 px-1"
+          className="h-auto min-h-6 min-w-12 px-1"
         />
         <ComboboxTrigger aria-label={texts.triggerLabel} className={value.length ? '@max-2xs:hidden' : undefined} />
       </ComboboxInputGroup>
