@@ -9,36 +9,11 @@ import { SelectSample } from '@/components/catalog/select-sample'
 import { SelectionSample } from '@/components/catalog/selection-sample'
 import { SelectionComparisonSample, SelectionFiltersSample } from '@/components/catalog/selection-tools-sample'
 import { TryExample, CollectionDemo, FormDemo, StateDemo, ExplorerDemo, NavigationDemo } from '@/components/catalog/workshop'
-import { Specimen } from '@/components/catalog/specimen'
+import { Specimen, groups } from '@/components/catalog/specimen'
 import { ActionsSample, AlertSample, CardSample, SheetSample, WritingSample } from '@/components/catalog/standard-samples'
 import { TableSample } from '@/components/catalog/table-sample'
 import { Button } from '@/components/ui/button'
 import { registry } from '@/lib/registry'
-
-const links = [
-  { id: 'list-controls', name: 'List controls', number: '01' },
-  { id: 'select', name: 'Select', number: '02' },
-  { id: 'table-controls', name: 'Table controls', number: '03' },
-  { id: 'note-review', name: 'Note review', number: '04' },
-  { id: 'combobox', name: 'Combobox', number: '05' },
-  { id: 'alert', name: 'Alert', number: '06' },
-  { id: 'material-card', name: 'Card, Badge & Skeleton', number: '07' },
-  { id: 'writing-fields', name: 'Label & Textarea', number: '08' },
-  { id: 'proof-actions', name: 'Menu & Alert dialog', number: '09' },
-  { id: 'sheet', name: 'Sheet', number: '10' },
-  { id: 'popover', name: 'Popover', number: '11' },
-  { id: 'slider', name: 'Slider', number: '12' },
-  { id: 'tabs', name: 'Tabs', number: '13' },
-  { id: 'filter-combobox', name: 'Filter combobox', number: '14' },
-  { id: 'selection', name: 'Selection', number: '15' },
-  { id: 'selection-filters', name: 'Selection filters', number: '16' },
-  { id: 'selection-comparison', name: 'Selection comparison', number: '17' },
-  { id: 'interface-standard', name: 'Foundations', number: '18' },
-  { id: 'fields', name: 'Form template', number: '19' },
-  { id: 'page-states', name: 'Page states', number: '20' },
-  { id: 'explorer', name: 'Map and gallery', number: '21' },
-  { id: 'data-table', name: 'Collection template', number: '22' },
-] as const
 
 const noteItems = [
   { item: 'button', label: 'Button' },
@@ -74,7 +49,7 @@ function Diagram() {
 
 export function App() {
   const [theme, setTheme] = useState<Theme>('portfolio')
-  const [section, setSection] = useState(() => window.location.hash.slice(1) || 'list-controls')
+  const [section, setSection] = useState(() => window.location.hash.slice(1) || 'interface-standard')
   const headerRef = useRef<HTMLElement>(null)
   const themeFrame = useRef(0)
 
@@ -107,7 +82,7 @@ export function App() {
   useEffect(() => {
     const initialAnchor = window.location.hash.slice(1)
     if (initialAnchor) document.getElementById(initialAnchor)?.scrollIntoView()
-    const onHashChange = () => setSection(window.location.hash.slice(1) || 'list-controls')
+    const onHashChange = () => setSection(window.location.hash.slice(1) || 'interface-standard')
     window.addEventListener('hashchange', onHashChange)
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
@@ -145,7 +120,7 @@ export function App() {
               <p className="eyebrow">Johan Eilertsen</p>
               <h1 id="workshop-title">The component <em>workshop.</em></h1>
               <p className="hero-description">I use these React components in my own projects. Switch themes to see how the same button looks in Nordøy and Hysvær.</p>
-              <a className="hero-link" href="#catalog">Browse components <IconArrowDown size={16} stroke={1.8} aria-hidden="true" /></a>
+              <a className="hero-link" href="#levels">From parts to pages <IconArrowDown size={16} stroke={1.8} aria-hidden="true" /></a>
             </div>
             <Diagram />
           </section>
@@ -153,30 +128,41 @@ export function App() {
             <aside className="catalog-index">
               <nav aria-labelledby="catalog-index-title">
                 <h2 id="catalog-index-title" className="eyebrow">CATALOG INDEX</h2>
-                <ul>
-                  {links.map(({ id, name, number }) => (
-                    <li key={id}>
-                      <a href={`#${id}`} aria-current={section === id ? 'location' : undefined}>
-                        <span className="index-number" aria-hidden="true">{number}</span>{name}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
+                {groups.map(({ label, items }) => (
+                  <div key={label} className="index-group">
+                    <h3 className="eyebrow" id={`index-${label}`}>{label}</h3>
+                    <ul aria-labelledby={`index-${label}`}>
+                      {items.map(({ id, name, number }) => (
+                        <li key={id}>
+                          <a href={`#${id}`} aria-current={section === id ? 'location' : undefined}>
+                            <span className="index-number" aria-hidden="true">{number}</span>{name}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
               </nav>
               <div className="external-index">
                 <a className="text-link" href="https://ui.shadcn.com/docs/components">shadcn/ui components <IconArrowUpRight size={14} stroke={1.7} aria-hidden="true" /></a>
               </div>
             </aside>
             <div className="catalog-items">
-              <Specimen index="01" item="list-controls" title="List controls" summary="Choose Print, then sort the results by name." usage={`<ListControls
-  filter={{ label: 'Format', options: formats, value: format,
-            onValueChange: setFormat }}
-  sort={{ label: 'Sort by', options: orders, value: order,
-          onValueChange: setOrder }}
-/>`}>
-                <Library />
+              <section id="levels" aria-labelledby="levels-title" className="levels">
+                <h2 id="levels-title">From parts to pages</h2>
+                <dl>
+                  {groups.map(({ label, description, example }) => (
+                    <div key={label}>
+                      <dt><a className="text-link" href={`#${example}`}>{label} <IconArrowDown size={14} aria-hidden="true" /></a></dt>
+                      <dd>{description}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+              <Specimen item="interface-standard" summary="The navigation molecule combines a mark, identity and return link. Its type depends on the theme, loaded fonts and root text size. Try a narrow width to see which labels stay." installItems={[{ item: 'interface-standard', label: 'Theme and navigation' }, { item: 'data-table', label: 'Data table' }, { item: 'choice-fields', label: 'Choice controls' }]} usage={`navbar({ page, mark, name, role, label, lang, home })`}>
+                <TryExample name="foundations"><NavigationDemo /></TryExample>
               </Specimen>
-              <Specimen index="02" item="select" title="Select" summary="Choose a paper finish. The sheet size is fixed." usage={`<Select items={finishes} value={finish} onValueChange={setFinish}>
+              <Specimen item="select" summary="Choose a paper finish. The sheet size is fixed." usage={`<Select items={finishes} value={finish} onValueChange={setFinish}>
   <SelectTrigger aria-label="Paper finish" icon={<IconTexture />}>
     <SelectValue />
   </SelectTrigger>
@@ -191,7 +177,7 @@ export function App() {
 </Select>`}>
                 <SelectSample />
               </Specimen>
-              <Specimen index="03" item="table-controls" title="Table controls" summary="Sort by sheet count to see which material is running low." usage={`<SearchFilter items={materials} value={material}
+              <Specimen item="table-controls" summary="Sort by sheet count to see which material is running low." usage={`<SearchFilter items={materials} value={material}
   onValueChange={setMaterial} label="Search materials"
   emptyText="No matching materials." triggerLabel="All stock"
   clearLabel="Clear material filter" />
@@ -203,25 +189,7 @@ export function App() {
 </th>`}>
                 <TableSample />
               </Specimen>
-              <Specimen index="04" item="note-review" installItems={noteItems} title="Note review" summary="Choose a text file to see its name and size next to the note. The file stays on your device." usage={`<CSPProvider>
-  <Input type="search" aria-label="Search notes" value={query}
-    onChange={(event) => setQuery(event.currentTarget.value)} />
-  <Input type="file" aria-label="Attach a text file" accept=".txt"
-    ref={fileField} onChange={attachFile} />
-  <Dialog open={open} onOpenChange={setOpen}>
-    <DialogTrigger render={<Button />}>Review note</DialogTrigger>
-    <DialogContent>
-      <DialogTitle>{note.title}</DialogTitle>
-      <DialogDescription>{note.text}</DialogDescription>
-      <DialogClose render={<Button variant="outline" />}>
-        Back to notes
-      </DialogClose>
-    </DialogContent>
-  </Dialog>
-</CSPProvider>`}>
-                <NoteSample />
-              </Specimen>
-              <Specimen index="05" item="combobox" title="Combobox" summary="Search for BP and select Birch plywood to see how many sheets are left." usage={`<Combobox items={materials} value={material} onValueChange={setMaterial}
+              <Specimen item="combobox" summary="Search for BP and select Birch plywood to see how many sheets are left." usage={`<Combobox items={materials} value={material} onValueChange={setMaterial}
   itemToStringLabel={(item) => item.name}
   itemToStringValue={(item) => item.code} autoHighlight>
   <ComboboxInputGroup>
@@ -240,7 +208,7 @@ export function App() {
 </Combobox>`}>
                 <ComboboxSample />
               </Specimen>
-              <Specimen index="06" item="alert" title="Alert" summary="Check the stock or retry a failed print job." usage={`<Alert role="status" size="compact">
+              <Specimen item="alert" summary="Check the stock or retry a failed print job." usage={`<Alert role="status" size="compact">
   <AlertDescription>{stockMessage}</AlertDescription>
 </Alert>
 <Alert variant="destructive">
@@ -249,7 +217,52 @@ export function App() {
 </Alert>`}>
                 <AlertSample />
               </Specimen>
-              <Specimen index="07" item="material-card" title="Card, Badge & Skeleton" summary="Turn on the loading state to see which details stay visible." installItems={[{ item: 'card', label: 'Card' }, { item: 'badge', label: 'Badge' }, { item: 'skeleton', label: 'Skeleton' }]} usage={`<Card aria-busy={loading}>
+              <Specimen item="sheet" summary="Open the checklist and scroll to the last step." usage={`<Sheet open={open} onOpenChange={setOpen}>
+  <SheetTrigger render={<Button />}>Open print checklist</SheetTrigger>
+  <SheetContent side="top">
+    <SheetHeader>
+      <SheetTitle>Checklist</SheetTitle>
+      <SheetClose render={<Button variant="outline" />}>Done</SheetClose>
+    </SheetHeader>
+    {checklist}
+  </SheetContent>
+</Sheet>`}>
+                <SheetSample />
+              </Specimen>
+              <Specimen item="popover" summary="Open Paper details, then press Escape to return to the button." usage={`<Popover open={open} onOpenChange={setOpen}>
+  <PopoverTrigger render={<Button />}>Paper details</PopoverTrigger>
+  <PopoverContent aria-label="Cotton proof stock"
+    positionerProps={{ side: 'bottom', align: 'start' }}>
+    A warm white sheet for checking ink density.
+  </PopoverContent>
+</Popover>`}>
+                <PopoverSample />
+              </Specimen>
+              <Specimen item="slider" summary="Change the proof scale in steps of 0.25×." usage={`<span id="proof-scale">Proof scale</span>
+<Slider min={1} max={3} step={0.25}
+  value={scale} onValueChange={setScale}
+  aria-labelledby="proof-scale" getAriaLabel={() => 'Proof scale'} />`}>
+                <SliderSample />
+              </Specimen>
+              <Specimen item="tabs" summary="Arrow keys move focus; Enter or Space selects a panel." usage={`<Tabs defaultValue="matte">
+  <TabsList variant="line" aria-label="Proof finish">
+    <TabsTrigger value="matte">Matte finish</TabsTrigger>
+    <TabsTrigger value="satin">Satin finish</TabsTrigger>
+  </TabsList>
+  <TabsContent value="matte">Less reflection.</TabsContent>
+  <TabsContent value="satin">A slight sheen.</TabsContent>
+</Tabs>`}>
+                <TabsSample />
+              </Specimen>
+              <Specimen item="list-controls" summary="Choose Print, then sort the results by name." usage={`<ListControls
+  filter={{ label: 'Format', options: formats, value: format,
+            onValueChange: setFormat }}
+  sort={{ label: 'Sort by', options: orders, value: order,
+          onValueChange: setOrder }}
+/>`}>
+                <Library />
+              </Specimen>
+              <Specimen item="material-card" summary="Turn on the loading state to see which details stay visible." installItems={[{ item: 'card', label: 'Card' }, { item: 'badge', label: 'Badge' }, { item: 'skeleton', label: 'Skeleton' }]} usage={`<Card aria-busy={loading}>
   <CardHeader>
     <CardTitle as="h3">Cotton paper</CardTitle>
     <CardDescription>Untrimmed, warm white stock</CardDescription>
@@ -262,11 +275,63 @@ export function App() {
 </Card>`}>
                 <CardSample />
               </Specimen>
-              <Specimen index="08" item="writing-fields" title="Label & Textarea" summary="Save a note to see it below the field." installItems={[{ item: 'label', label: 'Label' }, { item: 'textarea', label: 'Textarea' }]} usage={`<Label htmlFor="proof-note">Proofing note</Label>
+              <Specimen item="writing-fields" summary="Save a note to see it below the field." installItems={[{ item: 'label', label: 'Label' }, { item: 'textarea', label: 'Textarea' }]} usage={`<Label htmlFor="proof-note">Proofing note</Label>
 <Textarea id="proof-note" name="note" rows={3} required />`}>
                 <WritingSample />
               </Specimen>
-              <Specimen index="09" item="proof-actions" title="Menu & Alert dialog" summary="Group links and actions in a menu. Ask for confirmation before discarding work." installItems={[{ item: 'menu', label: 'Menu' }, { item: 'alert-dialog', label: 'Alert dialog' }]} usage={`<Menu>
+              <Specimen item="filter-combobox" summary="Choose a material, then select its name to change it or × to remove it." usage={`<FilterCombobox
+  items={matchingChoices} value={filters} inputValue={query}
+  open={open} editingId={editingId}
+  onValueChange={setFilters} onInputValueChange={setQuery}
+  onOpenChange={setOpen} onEditingIdChange={setEditingId}
+  texts={{
+    label: 'Workshop filters', placeholder: 'Search',
+    triggerLabel: 'Show workshop choices', emptyText: 'No matching choices.',
+    editLabel: (item) => \`Edit \${item.category}: \${item.label}\`,
+    removeLabel: (item) => \`Remove \${item.category}: \${item.label}\`,
+  }}
+/>`}>
+                <FilterComboboxSample />
+              </Specimen>
+              <Specimen item="selection" summary="Sort by Printed to find the earliest run, then show the remaining proofs." usage={`<Selection
+  rows={proofs} rowKey={(proof) => proof.id}
+  caption="Workshop proof runs" empty="No proof runs."
+  columns={[
+    { key: 'proof', label: 'Proof', cell: (proof) => proof.name },
+    { key: 'printed', label: 'Printed', value: (proof) => proof.printed,
+      cell: (proof) => proof.printed === null ? 'Not printed' : dateFormat.format(proof.printed) },
+  ]}
+  texts={{ showMore: 'Show more', rowCount: (shown, total) => \`\${shown} of \${total} proof runs\` }}
+/>`}>
+                <SelectionSample />
+              </Specimen>
+              <Specimen item="selection-filters" summary="Find paper by name, add or remove a finish, or start the search again." usage={`<SelectionFilters
+  query={query} onQueryChange={setQuery}
+  items={finishes} value={filters} onValueChange={setFilters}
+  onReset={() => { setQuery(''); setFilters([]) }}
+  texts={filterTexts}
+/>`}>
+                <SelectionFiltersSample />
+              </Specimen>
+              <Specimen item="note-review" installItems={noteItems} summary="Choose a text file to see its name and size next to the note. The file stays on your device." usage={`<CSPProvider>
+  <Input type="search" aria-label="Search notes" value={query}
+    onChange={(event) => setQuery(event.currentTarget.value)} />
+  <Input type="file" aria-label="Attach a text file" accept=".txt"
+    ref={fileField} onChange={attachFile} />
+  <Dialog open={open} onOpenChange={setOpen}>
+    <DialogTrigger render={<Button />}>Review note</DialogTrigger>
+    <DialogContent>
+      <DialogTitle>{note.title}</DialogTitle>
+      <DialogDescription>{note.text}</DialogDescription>
+      <DialogClose render={<Button variant="outline" />}>
+        Back to notes
+      </DialogClose>
+    </DialogContent>
+  </Dialog>
+</CSPProvider>`}>
+                <NoteSample />
+              </Specimen>
+              <Specimen item="proof-actions" summary="Group links and actions in a menu. Ask for confirmation before discarding work." installItems={[{ item: 'menu', label: 'Menu' }, { item: 'alert-dialog', label: 'Alert dialog' }]} usage={`<Menu>
   <MenuTrigger render={<Button />}>Options</MenuTrigger>
   <MenuContent>
     <MenuItem onClick={pin}>Pin proof</MenuItem>
@@ -284,78 +349,7 @@ export function App() {
 </AlertDialog>`}>
                 <ActionsSample />
               </Specimen>
-              <Specimen index="10" item="sheet" title="Sheet" summary="Open the checklist and scroll to the last step." usage={`<Sheet open={open} onOpenChange={setOpen}>
-  <SheetTrigger render={<Button />}>Open print checklist</SheetTrigger>
-  <SheetContent side="top">
-    <SheetHeader>
-      <SheetTitle>Checklist</SheetTitle>
-      <SheetClose render={<Button variant="outline" />}>Done</SheetClose>
-    </SheetHeader>
-    {checklist}
-  </SheetContent>
-</Sheet>`}>
-                <SheetSample />
-              </Specimen>
-              <Specimen index="11" item="popover" title="Popover" summary="Open Paper details, then press Escape to return to the button." usage={`<Popover open={open} onOpenChange={setOpen}>
-  <PopoverTrigger render={<Button />}>Paper details</PopoverTrigger>
-  <PopoverContent aria-label="Cotton proof stock"
-    positionerProps={{ side: 'bottom', align: 'start' }}>
-    A warm white sheet for checking ink density.
-  </PopoverContent>
-</Popover>`}>
-                <PopoverSample />
-              </Specimen>
-              <Specimen index="12" item="slider" title="Slider" summary="Change the proof scale in steps of 0.25×." usage={`<span id="proof-scale">Proof scale</span>
-<Slider min={1} max={3} step={0.25}
-  value={scale} onValueChange={setScale}
-  aria-labelledby="proof-scale" getAriaLabel={() => 'Proof scale'} />`}>
-                <SliderSample />
-              </Specimen>
-              <Specimen index="13" item="tabs" title="Tabs" summary="Arrow keys move focus; Enter or Space selects a panel." usage={`<Tabs defaultValue="matte">
-  <TabsList variant="line" aria-label="Proof finish">
-    <TabsTrigger value="matte">Matte finish</TabsTrigger>
-    <TabsTrigger value="satin">Satin finish</TabsTrigger>
-  </TabsList>
-  <TabsContent value="matte">Less reflection.</TabsContent>
-  <TabsContent value="satin">A slight sheen.</TabsContent>
-</Tabs>`}>
-                <TabsSample />
-              </Specimen>
-              <Specimen index="14" item="filter-combobox" title="Filter combobox" summary="Choose a material, then select its name to change it or × to remove it." usage={`<FilterCombobox
-  items={matchingChoices} value={filters} inputValue={query}
-  open={open} editingId={editingId}
-  onValueChange={setFilters} onInputValueChange={setQuery}
-  onOpenChange={setOpen} onEditingIdChange={setEditingId}
-  texts={{
-    label: 'Workshop filters', placeholder: 'Search',
-    triggerLabel: 'Show workshop choices', emptyText: 'No matching choices.',
-    editLabel: (item) => \`Edit \${item.category}: \${item.label}\`,
-    removeLabel: (item) => \`Remove \${item.category}: \${item.label}\`,
-  }}
-/>`}>
-                <FilterComboboxSample />
-              </Specimen>
-              <Specimen index="15" item="selection" title="Selection" summary="Sort by Printed to find the earliest run, then show the remaining proofs." usage={`<Selection
-  rows={proofs} rowKey={(proof) => proof.id}
-  caption="Workshop proof runs" empty="No proof runs."
-  columns={[
-    { key: 'proof', label: 'Proof', cell: (proof) => proof.name },
-    { key: 'printed', label: 'Printed', value: (proof) => proof.printed,
-      cell: (proof) => proof.printed === null ? 'Not printed' : dateFormat.format(proof.printed) },
-  ]}
-  texts={{ showMore: 'Show more', rowCount: (shown, total) => \`\${shown} of \${total} proof runs\` }}
-/>`}>
-                <SelectionSample />
-              </Specimen>
-              <Specimen index="16" item="selection-filters" title="Selection filters" summary="Find paper by name, add or remove a finish, or start the search again." usage={`<SelectionFilters
-  query={query} onQueryChange={setQuery}
-  items={finishes} value={filters} onValueChange={setFilters}
-  onReset={() => { setQuery(''); setFilters([]) }}
-  texts={filterTexts}
-/>`}>
-                <SelectionFiltersSample />
-              </Specimen>
-              <Specimen index="17" item="selection-comparison" title="Selection comparison" summary="Choose which proofs to compare. Each selected proof gets its own column." usage={`<SelectionComparison
+              <Specimen item="selection-comparison" summary="Choose which proofs to compare. Each selected proof gets its own column." usage={`<SelectionComparison
   rows={selectedProofs} rowKey={(proof) => proof.id} rowLabel={(proof) => proof.name}
   properties={[
     { key: 'stock', label: 'Paper stock', cell: (proof) => proof.stock },
@@ -365,20 +359,22 @@ export function App() {
 />`}>
                 <SelectionComparisonSample />
               </Specimen>
-              <Specimen index="18" item="interface-standard" title="Foundations" summary="Preview the navigation at a fixed width. Return to the workshop inside the preview." installItems={[{ item: 'interface-standard', label: 'Theme and navigation' }, { item: 'data-table', label: 'Data table' }, { item: 'choice-fields', label: 'Choice controls' }]} usage={`navbar({ page, mark, name, role, label, lang, home })`}>
-                <TryExample name="foundations"><NavigationDemo /></TryExample>
-              </Specimen>
-              <Specimen index="19" item="fields" title="Form template" summary="Choose a print run, set its options and check a date range." installItems={[{ item: 'fields', label: 'Form fields' }, { item: 'choice-fields', label: 'Choice controls' }, { item: 'page-states', label: 'States' }]} usage={`<DateRangePicker label="Schedule" start={from} end={to} orderError="Check dates" />`}>
-                <TryExample name="form template"><FormDemo /></TryExample>
-              </Specimen>
-              <Specimen index="20" item="page-states" title="Page states" summary="Keep a place for the next response. Try the error and retry." usage={`<ErrorState message="Offline." retryLabel="Retry" retry={refresh} />`}>
+              <Specimen item="page-states" summary="Keep a place for the next response. Try the error and retry." usage={`<ErrorState message="Offline." retryLabel="Retry" retry={refresh} />`}>
                 <TryExample name="page states"><StateDemo /></TryExample>
               </Specimen>
-              <Specimen index="21" item="explorer" title="Map and gallery" summary="Choose a studio on the floor plan, in the list or by turning the page." usage={`<MapList {...places} map={renderMap} details={renderStudio} />`}>
+              <Specimen item="explorer" summary="Choose a studio on the floor plan, in the list or by turning the page." usage={`<MapList {...places} map={renderMap} details={renderStudio} />`}>
                 <TryExample name="map and gallery"><ExplorerDemo /></TryExample>
               </Specimen>
-              <Specimen index="22" item="data-table" title="Collection template" summary="Search 200 proofs, change the columns, open a detail or compare three papers." installItems={[{ item: 'data-table', label: 'Data table' }, { item: 'selection-comparison', label: 'Comparison' }, { item: 'choice-fields', label: 'Choice controls' }, { item: 'page-states', label: 'States' }, { item: 'interface-standard', label: 'Theme and navigation' }]} usage={`<DataTable {...table} filter={filters} matches={matches} resultLabel={count} />`}>
+              <Specimen item="fields" summary="Choose a print run, set its options and check a date range." installItems={[{ item: 'fields', label: 'Form fields' }, { item: 'choice-fields', label: 'Choice controls' }, { item: 'page-states', label: 'States' }]} usage={`<DateRangePicker label="Schedule" start={from} end={to} orderError="Check dates" />`}>
+                <TryExample name="form template"><FormDemo /></TryExample>
+              </Specimen>
+              <Specimen item="data-table" summary="Search 200 proofs, change the columns, open a detail or compare three papers." installItems={[{ item: 'data-table', label: 'Data table' }, { item: 'selection-comparison', label: 'Comparison' }, { item: 'choice-fields', label: 'Choice controls' }, { item: 'page-states', label: 'States' }, { item: 'interface-standard', label: 'Theme and navigation' }]} usage={`<DataTable {...table} filter={filters} matches={matches} resultLabel={count} />`}>
                 <TryExample name="collection template"><CollectionDemo /></TryExample>
+              </Specimen>
+              <Specimen item="print-order" summary="Use the form template to prepare a job ticket for 50 exhibition posters. Review the ticket and revise the order." installItems={[{ item: 'fields', label: 'Form fields' }, { item: 'choice-fields', label: 'Choice controls' }, { item: 'page-states', label: 'States' }, { item: 'button', label: 'Button' }]} usage={`<PageHeader title="Exhibition posters" metadata="50 copies · A3" />
+<RadioGroup label="Print sides" options={sides} value={side} onChange={setSide} />
+<Button onClick={review}>Review ticket</Button>`}>
+                <TryExample name="print order"><FormDemo order /></TryExample>
               </Specimen>
             </div>
           </div>

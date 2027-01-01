@@ -69,20 +69,34 @@ export function CollectionDemo() {
   )
 }
 
-export function FormDemo() {
+export function FormDemo({ order = false }: { order?: boolean }) {
+  const [review, setReview] = useState(false)
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [side, setSide] = useState('one')
   const [checked, setChecked] = useState(false)
   const [proof, setProof] = useState(true)
+  const choices = [side === 'one' ? 'Single-sided' : 'Double-sided', checked ? 'with cover' : 'no cover', proof ? 'proof requested' : 'no proof'].join(' · ')
+  const invalid = Boolean(from && to && to < from)
+  const ticket = [choices, from && 'From ' + from, to && 'Until ' + to].filter(Boolean).join(' · ')
   return (
     <div className="grid min-w-0 gap-3">
-      <RadioGroup label="Print sides" options={[{value:'one', label:'One side'}, {value:'both', label:'Both sides'}]} value={side} onChange={setSide} />
-      <Checkbox label="Include cover" checked={checked} onChange={setChecked} />
-      <Switch label="Request a proof" checked={proof} onChange={setProof} />
-      <DateRangePicker label="Production window" start={{label:'From',value:from,onChange:setFrom}}
-        end={{label:'Until',value:to,onChange:setTo}} orderError="Choose an end date on or after the start." />
-      <InlineFeedback message={[side === 'one' ? 'Single-sided' : 'Double-sided', checked ? 'with cover' : 'no cover', proof ? 'proof requested' : 'no proof'].join(' · ')} />
+      {order && <PageHeader title="Exhibition posters" metadata="50 copies · A3" />}
+      <div hidden={review}>
+        <div className="grid min-w-0 gap-3">
+          <RadioGroup label="Print sides" options={[{value:'one', label:'One side'}, {value:'both', label:'Both sides'}]} value={side} onChange={setSide} />
+          <Checkbox label="Include cover" checked={checked} onChange={setChecked} />
+          <Switch label="Request a proof" checked={proof} onChange={setProof} />
+          <DateRangePicker label="Production window" start={{label:'From',value:from,onChange:setFrom}}
+            end={{label:'Until',value:to,onChange:setTo}} orderError="Choose an end date on or after the start." />
+        </div>
+      </div>
+      <InlineFeedback message={review ? 'Job ticket · ' + ticket : choices} />
+      {order && (
+        <Button disabled={invalid} onClick={() => setReview(!review)}>
+          {review ? 'Revise order' : 'Review ticket'}
+        </Button>
+      )}
     </div>
   )
 }

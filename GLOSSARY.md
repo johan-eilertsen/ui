@@ -1,7 +1,7 @@
 # Assembly UI glossary
 
 - **Catalog** — the public collection of live, inspectable component specimens. Upstream shadcn links are not catalog entries.
-- **Specimen** — an interactive example for one installable entry, with usage and source.
+- **Specimen** — an interactive example with guidance, usage and source for the items it uses.
 - **Registry item** — the named, installable source and dependency description for one contribution.
 - **Release snapshot** — the frozen set of registry items at a versioned address. The latest catalog can change without changing an earlier snapshot.
 - **List controls** — a filter and a sort order presented together. They do not own or transform the collection.
@@ -21,6 +21,17 @@
 - **Popover** — a non-modal information surface anchored to its trigger.
 - **Slider** — a bounded number field with one thumb per value and support for keyboard, pointer and touch input.
 - **Tabs** — a named group of choices and their associated panels. Selection and focus are separate by default.
+
+## From parts to pages
+
+- **Foundation** supplies shared values and rules. A theme maps text and surface roles to colors and fonts.
+- **Component** is a building block. A primitive such as Select handles one interaction.
+- **Molecule** combines components into a single control, such as a filter with view actions.
+- **Pattern** describes how a task unfolds, including focus and recovery. Note review returns the reader to the same results.
+- **Template** lays out reusable controls and patterns, such as print options and a date range.
+- **Page** applies a template to a concrete task and its data, such as preparing a ticket for 50 posters.
+
+Catalog levels describe use. A single example can use several installable items.
 
 ## Compositions
 
