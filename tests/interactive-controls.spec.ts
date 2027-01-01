@@ -87,9 +87,9 @@ test('steps a named controlled Slider by a quarter using keys, pointer and touch
     await control.evaluate((node) => node.addEventListener('touchstart', (event) => {
       if (event.isTrusted) (node as HTMLElement).dataset.touched = 'true'
     }, { once: true }))
-    await session.send('Inndatafelt.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x(0.375), y }] })
-    await session.send('Inndatafelt.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x(0.75), y }] })
-    await session.send('Inndatafelt.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x(0.375), y }] })
+    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x(0.75), y }] })
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
     await expect(control).toHaveAttribute('data-touched', 'true')
   } else {
     await page.mouse.move(x(0.375), y)

@@ -151,11 +151,11 @@ test('keeps the field stable with long values, overflow, theme and browser text 
     const client = await page.context().newCDPSession(page)
     const y = Math.round(box.y + box.height / 2)
     const x = Math.round(box.x + box.width - 5)
-    await client.send('Inndatafelt.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+    await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
     for (const fraction of [0.25, 0.5, 0.75]) {
-      await client.send('Inndatafelt.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: Math.round(x - box.width * fraction), y }] })
+      await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: Math.round(x - box.width * fraction), y }] })
     }
-    await client.send('Inndatafelt.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
     await expect.poll(() => strip.evaluate((node) => node.scrollLeft)).toBeGreaterThan(0)
     await client.detach()
   }
