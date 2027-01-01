@@ -1033,7 +1033,13 @@ async function upgradeFilterComboboxAndRollback(cwd, old) {
   await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
   await npm(cwd, 'ci', '--strict-peer-deps', '--no-fund')
   const withoutClientDirective = (source) => source.replace(/^["']use client["'];?\n\n?/, '')
-  assert.equal(withoutClientDirective(await read(cwd, primitivePath('combobox'))), withoutClientDirective(saved.get(primitivePath('combobox'))))
+  const previousCombobox = withoutClientDirective(saved.get(primitivePath('combobox')))
+  const upgradedCombobox = previousCombobox.replace(
+    'text-sm outline-none placeholder:text-muted-foreground',
+    'text-base md:not-any-pointer-coarse:text-sm outline-none placeholder:text-sm placeholder:text-muted-foreground',
+  )
+  assert.notEqual(upgradedCombobox, previousCombobox)
+  assert.equal(withoutClientDirective(await read(cwd, primitivePath('combobox'))), upgradedCombobox)
   await build(cwd, current)
   await checkFilterCombobox(cwd, false)
   const added = [...extraCheckerPaths, filterPath, primitivePath('filter-combobox'), primitivePath('button'), payloadPath(current, 'filter-combobox')]
