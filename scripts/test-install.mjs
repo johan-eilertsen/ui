@@ -1036,7 +1036,7 @@ async function upgradeFilterComboboxAndRollback(cwd, old) {
   const previousCombobox = withoutClientDirective(saved.get(primitivePath('combobox')))
   const upgradedCombobox = previousCombobox.replace(
     'text-sm outline-none placeholder:text-muted-foreground',
-    'text-base md:not-any-pointer-coarse:text-sm outline-none placeholder:text-sm placeholder:text-muted-foreground',
+    'text-base/5 md:not-any-pointer-coarse:text-sm outline-none placeholder:text-sm placeholder:text-muted-foreground',
   )
   assert.notEqual(upgradedCombobox, previousCombobox)
   assert.equal(withoutClientDirective(await read(cwd, primitivePath('combobox'))), upgradedCombobox)

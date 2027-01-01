@@ -43,7 +43,7 @@ export function SearchFilter({ items, value, onValueChange, label, emptyText, tr
         <Combobox.Positioner align="start" sideOffset={4} className="z-50 max-w-(--available-width)">
           <Combobox.Popup className="w-56 max-w-full overflow-hidden rounded-lg border border-border bg-popover text-popover-foreground shadow-md">
             <div className="flex items-center gap-1 border-b border-border p-1">
-              <Combobox.Input aria-label={label} placeholder={label} className="h-8 min-w-0 flex-1 rounded-md bg-transparent px-2 text-base md:not-any-pointer-coarse:text-sm outline-none placeholder:text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring" />
+              <Combobox.Input aria-label={label} placeholder={label} className="h-8 min-w-0 flex-1 rounded-md bg-transparent px-2 text-base/5 md:not-any-pointer-coarse:text-sm outline-none placeholder:text-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring" />
             </div>
             <Combobox.Empty><span className="block px-3 py-2 text-sm text-muted-foreground">{emptyText}</span></Combobox.Empty>
             <Combobox.List className="max-h-56 overflow-y-auto p-1 empty:hidden">
