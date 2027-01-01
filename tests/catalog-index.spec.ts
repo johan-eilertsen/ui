@@ -86,6 +86,9 @@ test('connects each catalog level to a working example and preserves the order o
   const nav = page.getByRole('navigation', { name: 'Catalog index' })
   const labels = ['Foundations', 'Components', 'Molecules', 'Patterns', 'Templates', 'Pages']
   await expect(nav.getByRole('heading', { level: 3 })).toHaveText(labels)
+  const numbers = nav.locator('.index-number')
+  await expect(numbers).toHaveCount(23)
+  expect(await numbers.evaluateAll(items => items.every(item => item.clientHeight <= Math.ceil(parseFloat(getComputedStyle(item).lineHeight))))).toBe(true)
   const guide = page.getByRole('region', { name: 'From parts to pages' })
   await expect(guide.locator('dd')).toHaveCount(labels.length)
   const sections = await page.locator('.specimen').evaluateAll(nodes => nodes.map(node => '#' + node.id))

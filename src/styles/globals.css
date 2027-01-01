@@ -160,7 +160,7 @@
 .catalog-index nav a { display: flex; align-items: center; gap: calc(var(--spacing) * 3); min-block-size: calc(var(--spacing) * 10); padding-inline: calc(var(--spacing) * 3); border-radius: var(--radius); font-size: var(--control-copy-size); font-weight: var(--index-link-weight); }
 .catalog-index nav a:hover { background: var(--muted); }
 .catalog-index nav a[aria-current] { color: var(--accent-foreground); background: var(--accent); font-weight: var(--strong-copy-weight); }
-.index-number { color: var(--muted-foreground); }
+.index-number { flex: none; white-space: nowrap; color: var(--muted-foreground); }
 .catalog-index nav a[aria-current] .index-number { color: inherit; }
 .external-index { display: grid; justify-items: start; margin-block-start: calc(var(--spacing) * 9); }
 .text-link { min-block-size: calc(var(--spacing) * 6); font-size: var(--theme-label-size); font-weight: var(--text-link-weight); }
