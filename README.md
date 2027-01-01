@@ -14,14 +14,14 @@ Use one `TableFilter` (also exported as `SelectionFilters`) for a filterable tab
 
 | Task | Registry item | Use and verify |
 | --- | --- | --- |
-| Search a collection | `data-table` | Compose one TableFilter with Selection. Supply stable row IDs, a predicate, a localized count and sortable column values. Keep comparison IDs in the parent across filtering and sorting. |
+| Search a collection | [data-table](https://ui.johaneilertsen.no/#data-table) | Compose one TableFilter with Selection. Supply stable row IDs, a predicate, a localized count and sortable column values. Keep comparison IDs in the parent across filtering and sorting. |
 | Filter an existing view | selection-filters | TableFilter accepts the existing SelectionFilters props. Optional actions take an id, label, run function and disabled flag. Keep the count and reset below the field. |
 | Keep related controls on a row | data-table | ControlGroup names the group and equalizes direct children. Keep primary actions short. Check keyboard access if the group scrolls. |
-| Collect input | `fields` and choice-fields | Spread the FormField render argument onto the actual input. DatePicker and DateRangePicker use native local dates in YYYY-MM-DD format. Supply the range error. Use Checkbox for inclusion, RadioGroup for a single choice and Switch for an immediate toggle. |
-| Show progress or recover | `page-states` | Start with PageHeader. Reserve space with LoadingState, explain EmptyState and keep retry next to ErrorState. Use InlineFeedback for standing status, Toast for dismissible updates and DetailPanel for details with focus return. |
-| Explore related views | `explorer` | MapList and Gallery share the same selected ID. Provide a keyboard path through the list, meaningful image descriptions and localized previous and next labels. |
+| Collect input | [fields](https://ui.johaneilertsen.no/#fields) and choice-fields | Spread the FormField render argument onto the actual input. DatePicker and DateRangePicker use native local dates in YYYY-MM-DD format. Supply the range error. Use Checkbox for inclusion, RadioGroup for a single choice and Switch for an immediate toggle. |
+| Show progress or recover | [page-states](https://ui.johaneilertsen.no/#page-states) | Start with PageHeader. Reserve space with LoadingState, explain EmptyState and keep retry next to ErrorState. Use InlineFeedback for standing status, Toast for dismissible updates and DetailPanel for details with focus return. |
+| Explore related views | [explorer](https://ui.johaneilertsen.no/#explorer) | MapList and Gallery share the same selected ID. Provide a keyboard path through the list, meaningful image descriptions and localized previous and next labels. |
 
-Try narrowing the result set after selecting a comparison row. The entry stays selected. A first Backspace in an empty field marks the last chip. A second, separate press removes it. Supply a localized markedLabel that explains the next press.
+The collection example has 200 synthetic rows. Try narrowing the result set after selecting a comparison row. The entry stays selected. A first Backspace in an empty field marks the last chip. A second, separate press removes it. Supply a localized markedLabel that explains the next press.
 
 Use `useResource(key, load)` from page-states with a stable loader, for example a module function or a useCallback. Include identity and scope in the key. Forward the AbortSignal to fetch. During a refresh the previous response stays available for that key. Render the error alongside retained data and call refresh to retry. A key change clears the old view. Completion after cancellation is ignored.
 
@@ -328,7 +328,7 @@ Run at narrow and wide widths, normal and 200% text size, and in the themes and 
 
 ## Develop and verify
 
-Use `checkInterface(page, { filters: 1, tables: 1, roles: { background: '#eeeee8' } })` for one visible DataTable in the default theme. Mark custom wrappers with data-filterable="true". Pass the exact expected role values for a custom theme.
+Run `npx playwright install chromium webkit` once. After the production build, run `npm run test:patterns` alongside the catalog and installation suites. It checks both engines at 320, 390, 768, 1024 and 1260 CSS pixels with normal and doubled text. Use `checkInterface(page, { filters: 1, tables: 1, roles: { background: '#eeeee8' } })` for one visible DataTable in the default theme. Mark custom wrappers with data-filterable="true". Pass the exact expected role values for a custom theme.
 
 On an iPhone, focus the search field, keep the software keyboard open and verify scale, unobscured input, options and scrolling in both orientations. Add two chips, cancel a removal, hold Backspace, then try two separate presses. Repeat with dictation or composition, enlarged text, a date field and VoiceOver. Record device, OS, browser, release and observed result. Browser emulation covers layout and events only.
 

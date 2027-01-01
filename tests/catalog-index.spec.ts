@@ -33,9 +33,9 @@ test('scrolls the sticky catalog index independently and reaches the last links 
   await expect(shadcnLink).toBeInViewport({ ratio: 1 })
   await page.keyboard.press('Shift+Tab')
   await page.keyboard.press('Enter')
-  await expect(page).toHaveURL(/#selection-comparison$/)
+  await expect(page).toHaveURL(/#data-table$/)
   await expect(lastComponent).toHaveAttribute('aria-current', 'location')
-  await expect(page.locator('#selection-comparison').getByRole('heading', { name: 'Selection comparison', exact: true })).toBeInViewport({ ratio: 1 })
+  await expect(page.locator('#data-table').getByRole('heading', { name: 'Collection template', exact: true })).toBeInViewport({ ratio: 1 })
 })
 
 test('keeps the earlier index links clear of the header at the bottom of the page', async ({ page }, info) => {

@@ -18,7 +18,8 @@
     "test": "node --test tests/*.test.mjs",
     "test:browser": "playwright test",
     "test:visual": "playwright test --config playwright.visual.config.ts",
-    "test:install": "node scripts/test-install.mjs"
+    "test:install": "node scripts/test-install.mjs",
+    "test:patterns": "playwright test -c playwright.patterns.config.ts"
   },
   "dependencies": {
     "@base-ui/react": "1.10.0",

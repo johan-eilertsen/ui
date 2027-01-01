@@ -16,6 +16,7 @@ type Material = (typeof materials)[number]
 export function ComboboxSample() {
   const id = useId()
   const container = useRef<HTMLDivElement>(null)
+  const anchor = useRef<HTMLDivElement>(null)
   const [material, setMaterial] = useState<Material | null>(null)
   const [query, setQuery] = useState('')
 
@@ -34,17 +35,17 @@ export function ComboboxSample() {
           filter={(item, text) => `${item.name} ${item.code}`.toLowerCase().includes(text.trim().toLowerCase())}
           autoHighlight
         >
-          <ComboboxInputGroup>
+          <ComboboxInputGroup ref={anchor}>
             <ComboboxInput id={id} placeholder="Search by name or code" />
             <ComboboxClear aria-label="Clear material" />
             <ComboboxTrigger aria-label="Show materials" />
           </ComboboxInputGroup>
-          <ComboboxContent container={container}>
+          <ComboboxContent container={container} positionerProps={{ anchor }}>
             <ComboboxEmpty>No matching materials.</ComboboxEmpty>
             <ComboboxList<Material>>
               {(item) => (
-                <ComboboxItem key={item.code} value={item} disabled={item.unavailable}>
-                  <span className="min-w-0 flex-1">{item.name}</span>
+                <ComboboxItem className="flex-wrap" key={item.code} value={item} disabled={item.unavailable}>
+                  <span className="min-w-0 flex-auto wrap-anywhere">{item.name}</span>
                   <span className="font-mono text-xs">{item.code}</span>
                   <ComboboxItemIndicator />
                 </ComboboxItem>

@@ -233,7 +233,7 @@
 }
 
 @container catalog (width < 18rem) {
-  #selection-comparison .specimen-body { padding-inline: calc(var(--spacing) / 2); }
+  #combobox .specimen-body, #selection-comparison .specimen-body { padding-inline: calc(var(--spacing) / 2); }
 }
 
 @media (max-width: 34rem) {

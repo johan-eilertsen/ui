@@ -50,9 +50,11 @@ jobs:
       - run: npm ci --strict-peer-deps && npm ci --prefix scripts/assembly-check --strict-peer-deps && npm run build
         working-directory: .openclaw/visual-base
       - run: npm ci --strict-peer-deps && npm ci --prefix scripts/assembly-check --strict-peer-deps && npm run build
-      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npx playwright install --with-deps --only-shell chromium webkit
       - name: Exercise the standard controls after source and dependency changes
         run: npx playwright test tests/interface.spec.ts tests/selection-tools.spec.ts --workers=2
+      - name: Check composition and accessibility in Chromium and WebKit
+        run: npm run test:patterns -- --reporter=line,github
       - name: Compare base and candidate
         id: compare
         run: npm run test:visual -- --reporter=line,github
