@@ -8,6 +8,7 @@ import { NoteSample } from '@/components/catalog/note-sample'
 import { SelectSample } from '@/components/catalog/select-sample'
 import { SelectionSample } from '@/components/catalog/selection-sample'
 import { SelectionComparisonSample, SelectionFiltersSample } from '@/components/catalog/selection-tools-sample'
+import { TryExample, CollectionDemo, FormDemo, StateDemo, ExplorerDemo, NavigationDemo } from '@/components/catalog/workshop'
 import { Specimen } from '@/components/catalog/specimen'
 import { ActionsSample, AlertSample, CardSample, SheetSample, WritingSample } from '@/components/catalog/standard-samples'
 import { TableSample } from '@/components/catalog/table-sample'
@@ -32,6 +33,11 @@ const links = [
   { id: 'selection', name: 'Selection', number: '15' },
   { id: 'selection-filters', name: 'Selection filters', number: '16' },
   { id: 'selection-comparison', name: 'Selection comparison', number: '17' },
+  { id: 'interface-standard', name: 'Foundations', number: '18' },
+  { id: 'fields', name: 'Form template', number: '19' },
+  { id: 'page-states', name: 'Page states', number: '20' },
+  { id: 'explorer', name: 'Map and gallery', number: '21' },
+  { id: 'data-table', name: 'Collection template', number: '22' },
 ] as const
 
 const noteItems = [
@@ -358,6 +364,21 @@ export function App() {
   caption="Selected proofs" empty="Choose at least one proof to compare." unknown="Unknown"
 />`}>
                 <SelectionComparisonSample />
+              </Specimen>
+              <Specimen index="18" item="interface-standard" title="Foundations" summary="Preview the navigation at a fixed width. Return to the workshop inside the preview." installItems={[{ item: 'interface-standard', label: 'Theme and navigation' }, { item: 'data-table', label: 'Data table' }, { item: 'choice-fields', label: 'Choice controls' }]} usage={`navbar({ page, mark, name, role, label, lang, home })`}>
+                <TryExample name="foundations"><NavigationDemo /></TryExample>
+              </Specimen>
+              <Specimen index="19" item="fields" title="Form template" summary="Choose a print run, set its options and check a date range." installItems={[{ item: 'fields', label: 'Form fields' }, { item: 'choice-fields', label: 'Choice controls' }, { item: 'page-states', label: 'States' }]} usage={`<DateRangePicker label="Schedule" start={from} end={to} orderError="Check dates" />`}>
+                <TryExample name="form template"><FormDemo /></TryExample>
+              </Specimen>
+              <Specimen index="20" item="page-states" title="Page states" summary="Keep a place for the next response. Try the error and retry." usage={`<ErrorState message="Offline." retryLabel="Retry" retry={refresh} />`}>
+                <TryExample name="page states"><StateDemo /></TryExample>
+              </Specimen>
+              <Specimen index="21" item="explorer" title="Map and gallery" summary="Choose a studio on the floor plan, in the list or by turning the page." usage={`<MapList {...places} map={renderMap} details={renderStudio} />`}>
+                <TryExample name="map and gallery"><ExplorerDemo /></TryExample>
+              </Specimen>
+              <Specimen index="22" item="data-table" title="Collection template" summary="Search 200 proofs, change the columns, open a detail or compare three papers." installItems={[{ item: 'data-table', label: 'Data table' }, { item: 'selection-comparison', label: 'Comparison' }, { item: 'choice-fields', label: 'Choice controls' }, { item: 'page-states', label: 'States' }, { item: 'interface-standard', label: 'Theme and navigation' }]} usage={`<DataTable {...table} filter={filters} matches={matches} resultLabel={count} />`}>
+                <TryExample name="collection template"><CollectionDemo /></TryExample>
               </Specimen>
             </div>
           </div>

@@ -24,9 +24,33 @@
     --font-mono: "IBM Plex Mono", monospace;
     --font-display: Newsreader, Georgia, serif;
     --control-height: max(44px, 2.8rem);
-    --filter-gap: .5rem;
+    --font-body: var(--font-mono);
+    --success: #346345;
+    --success-foreground: #ffffff;
+    --warning: #8a540b;
+    --warning-foreground: #ffffff;
+    --info: #35557c;
+    --info-foreground: #ffffff;
+    --selected: var(--primary);
+    --selected-foreground: var(--primary-foreground);
+    --disabled: var(--muted);
+    --disabled-foreground: var(--muted-foreground);
+    --field: var(--muted);
+    --space-related: .5rem;
+    --space-section: 1.5rem;
+    --icon-size: 1.125rem;
+    --control-height-sm: 1.75rem;
+    --control-height-default: 2rem;
+    --control-height-lg: 2.25rem;
+    --body-size: 1rem;
+    --meta-size: .8125rem;
+    --heading-size: 1.5rem;
+    --motion-fast: 120ms;
+    --motion-standard: 180ms;
+    --motion-panel: 220ms;
+    --filter-gap: var(--space-related);
     --filter-row-gap: .25rem;
     --filter-leading: 1.35;
-    --label-size: .8125rem;
+    --label-size: var(--meta-size);
   }
 }

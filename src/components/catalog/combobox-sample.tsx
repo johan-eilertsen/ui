@@ -43,8 +43,8 @@ export function ComboboxSample() {
             <ComboboxEmpty>No matching materials.</ComboboxEmpty>
             <ComboboxList<Material>>
               {(item) => (
-                <ComboboxItem key={item.code} value={item} disabled={item.unavailable}>
-                  <span className="min-w-0 flex-1">{item.name}</span>
+                <ComboboxItem className="flex-wrap" key={item.code} value={item} disabled={item.unavailable}>
+                  <span className="min-w-0 flex-auto wrap-anywhere">{item.name}</span>
                   <span className="font-mono text-xs">{item.code}</span>
                   <ComboboxItemIndicator />
                 </ComboboxItem>

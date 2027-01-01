@@ -106,6 +106,12 @@ known.set('selection-filters', [
 known.set('selection-comparison', [
   ['src/components/assembly/selection-comparison.tsx', { type: 'registry:component', target: '@components/assembly/selection-comparison.tsx' }],
 ])
+const assemblyFile = name => [`src/components/assembly/${name}.tsx`, { type: 'registry:component', target: `@components/assembly/${name}.tsx` }]
+known.set('data-table', [assemblyFile('data-table'), ...known.get('selection'), ...known.get('selection-filters')])
+known.set('choice-fields', [uiFile('choice-fields'), ...known.get('label')])
+known.set('fields', [assemblyFile('fields'), ...known.get('input'), ...known.get('label')])
+known.set('page-states', [assemblyFile('page-states'), ...known.get('button'), ...known.get('dialog'), ...known.get('skeleton')])
+known.set('explorer', [assemblyFile('explorer'), ...known.get('button')])
 const license = ['docs/registry-license.md', { type: 'registry:file', target: '@ui/assembly-license.md' }]
 if (!items.length || items.some((item) => !known.has(item))) {
   throw new Error(`Choose installed Assembly items: ${[...known.keys()].join(', ')}.`)

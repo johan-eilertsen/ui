@@ -1,11 +1,5 @@
 :root {
   color-scheme: light;
-  --success: #346345;
-  --success-foreground: #fff;
-  --warning: #8a540b;
-  --warning-foreground: #fff;
-  --info: #35557c;
-  --info-foreground: #fff;
   --header-surface: var(--background);
   --diagram: var(--secondary);
   --diagram-grid: #b9b6a9;
