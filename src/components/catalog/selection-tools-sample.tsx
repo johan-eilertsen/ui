@@ -27,7 +27,7 @@ export function SelectionFiltersSample() {
           filter: {
             label: 'Finish filters', emptyText: 'No other finishes.',
             triggerLabel: 'Filter', editLabel: (item) => `Edit ${item.label}`,
-            removeLabel: (item) => `Remove ${item.label}`,
+            markedLabel: (item) => `${item.label} selected. Press Backspace again to remove.`, removeLabel: (item) => `Remove ${item.label}`,
           },
         }} />
       <ul aria-label="Matching papers" className="grid min-w-0 gap-2 text-sm" aria-live="polite">
@@ -102,7 +102,7 @@ function CollectionSample({ collection: { label, group, entries, properties } }:
       <SelectionFilters count={`${visible.length} of ${entries.length}`} items={options} value={filters} onValueChange={setFilters} query={query} onQueryChange={setQuery}
         singlePerCategory onReset={() => { setQuery(''); setFilters([]) }} texts={{
           searchLabel: `Find ${label.toLowerCase()}`, reset: 'Reset',
-          filter: { label: group, triggerLabel: 'Filter', emptyText: 'No other choices.', editLabel: (item) => `Edit ${item.label}`, removeLabel: (item) => `Remove ${item.label}` },
+          filter: { label: group, triggerLabel: 'Filter', emptyText: 'No other choices.', editLabel: (item) => `Edit ${item.label}`, markedLabel: (item) => `${item.label} selected. Press Backspace again to remove.`, removeLabel: (item) => `Remove ${item.label}` },
         }} />
       <Selection rows={visible} rowKey={(entry) => entry.id} caption={label} empty="No matching entries."
         columns={[

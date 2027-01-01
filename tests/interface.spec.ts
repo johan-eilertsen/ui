@@ -126,6 +126,23 @@ test('handles mobile deletion events without a key and ignores composition', asy
       bubbles: true, cancelable: true, inputType: 'deleteContentBackward', isComposing: composing,
     }))
   }, isComposing)
+  const marked = group.locator('[data-marked]')
+  for (const key of ['Backspace', 'Unidentified']) {
+    await input.dispatchEvent('keydown', { key })
+    await erase()
+    await expect(marked).toHaveText('Smooth')
+    await expect(group.locator('[aria-live="polite"]').filter({ hasText: 'Backspace' })).toContainText('Smooth selected')
+    for (let i = 0; i < 5; i++) {
+      await input.dispatchEvent('keydown', { key, repeat: true })
+      await erase()
+    }
+    await expect(marked).toHaveText('Smooth')
+    await input.dispatchEvent('keyup', { key })
+    await input.press('Escape')
+    await expect(marked).toHaveCount(0)
+  }
+  await input.press('Shift+Backspace')
+  await expect(marked).toHaveCount(0)
   await erase(true)
   await expect(group.locator('[data-marked]')).toHaveCount(0)
   await erase()

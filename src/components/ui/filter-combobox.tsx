@@ -31,6 +31,7 @@ export type FilterComboboxProps<Item extends FilterComboboxItem = FilterCombobox
     triggerLabel: string
     editLabel: (item: Item) => string
     removeLabel: (item: Item) => string
+    markedLabel?: (item: Item) => string
   }
   table?: boolean
   keepQuery?: boolean
@@ -56,6 +57,7 @@ export function FilterCombobox<Item extends FilterComboboxItem>({
   const [markedId, setMarkedId] = useState<string | null>(null)
   const last = value.at(-1)
   const marked = !inputValue && editingId === null && last?.id === markedId ? last : null
+  const skipDeletion = useRef(false)
   const lastChip = useRef<HTMLDivElement>(null)
   const editing = value.find((item) => item.id === editingId)
   const activeIds = new Set(value.map((item) => item.id))
@@ -68,11 +70,15 @@ export function FilterCombobox<Item extends FilterComboboxItem>({
     setMarkedId(null)
   }
 
+  function releaseKey() {
+    skipDeletion.current = false
+  }
+
   function backspace(event: KeyboardEvent | InputEvent) {
     if (!last || editingId !== null || inputValue || input.current?.value !== '' ||
         event.defaultPrevented || event.isComposing) return
     event.preventDefault()
-    if ('repeat' in event && event.repeat) return
+    if ('repeat' in event ? event.repeat : skipDeletion.current) return
     if (marked) {
       remove(marked)
     } else {
@@ -172,16 +178,19 @@ export function FilterCombobox<Item extends FilterComboboxItem>({
             ))}
           </div>
         )}
-        <span className="sr-only" aria-live="polite">{marked && texts.removeLabel(marked)}</span>
+        <span className="sr-only" aria-live="polite">
+          {marked && (texts.markedLabel ?? texts.removeLabel)(marked)}
+        </span>
         <ComboboxInput
           onKeyDown={event => {
-            if (event.key === 'Backspace' && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
-              backspace(event.nativeEvent)
-            } else if (event.key !== 'Unidentified') {
-              unmark()
-            }
+            const modified = event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
+            skipDeletion.current = event.key === 'Backspace' || event.repeat || modified || event.nativeEvent.isComposing
+            if (event.key === 'Backspace' && !modified) backspace(event.nativeEvent)
+            else if (event.key !== 'Unidentified' || modified) unmark()
           }}
-          onBlur={unmark} onPointerDown={unmark} onCompositionStart={unmark}
+          onKeyUp={releaseKey}
+          onBlur={() => { releaseKey(); unmark() }}
+          onPointerDown={unmark} onCompositionStart={unmark}
           ref={input} id={id} aria-label={texts.label}
           placeholder={value.length ? '' : texts.placeholder}
           className="h-auto min-h-6 min-w-12 px-1"

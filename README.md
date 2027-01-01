@@ -381,7 +381,7 @@ For offline HTML, build into a clean output directory on both upgrade and rollba
 
 Update the registry namespace, installed items, original payloads and interface check together. Keep v0.15.0 for rollback. Editable fields use the base text size on narrow and touch screens. Keep pinch zoom available. Test the open list with the keyboard visible on a phone.
 
-With an empty filter input, press Backspace to mark the last chip, then Backspace again to remove it. Focus stays in the field. Typing, Escape or leaving the field cancels the mark. The remove button remains available for touch and pointer use.
+With an empty filter input, press Backspace to mark the last chip, then Backspace again to remove it. Focus stays in the field. Typing, Escape or leaving the field cancels the mark. The remove button remains available for touch and pointer use. Supply `texts.markedLabel(item)` for a localized announcement of the selection and second press. It defaults to the remove label.
 
 ### Upgrading to v0.15.0
 

@@ -45,7 +45,7 @@ export function FilterComboboxSample() {
             label: 'Workshop filters', placeholder: 'Search',
             triggerLabel: 'Show workshop choices', emptyText: 'No matching choices.',
             editLabel: (item) => `Edit ${item.category.toLowerCase()}: ${item.label}`,
-            removeLabel: (item) => `Remove ${item.category.toLowerCase()}: ${item.label}`,
+            markedLabel: (item) => `${item.label} selected. Press Backspace again to remove.`, removeLabel: (item) => `Remove ${item.category.toLowerCase()}: ${item.label}`,
           }}
         />
         <p role="status">{value.length} {value.length === 1 ? 'filter' : 'filters'} selected</p>
