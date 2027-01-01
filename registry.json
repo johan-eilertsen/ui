@@ -29,10 +29,11 @@
       "name": "filter-combobox",
       "type": "registry:ui",
       "title": "FilterCombobox",
-      "description": "One controlled search field with editable filter chips and category-scoped replacements.",
+      "description": "One controlled search field with optional choice tabs and editable filter chips.",
       "dependencies": ["@base-ui/react@1.10.0", "@tabler/icons-react@3.64.0", "class-variance-authority@0.7.1"],
       "files": [
         { "path": "src/components/ui/filter-combobox.tsx", "type": "registry:ui" },
+        { "path": "src/components/ui/tabs.tsx", "type": "registry:ui" },
         { "path": "src/components/ui/combobox.tsx", "type": "registry:ui" },
         { "path": "src/components/ui/button.tsx", "type": "registry:ui" },
         { "path": "docs/registry-license.md", "target": "@ui/assembly-license.md", "type": "registry:file" }
@@ -72,6 +73,7 @@
       "files": [
         { "path": "src/components/assembly/selection-filters.tsx", "target": "@components/assembly/selection-filters.tsx", "type": "registry:component" },
         { "path": "src/components/ui/filter-combobox.tsx", "type": "registry:ui" },
+        { "path": "src/components/ui/tabs.tsx", "type": "registry:ui" },
         { "path": "src/components/ui/combobox.tsx", "type": "registry:ui" },
         { "path": "src/components/ui/menu.tsx", "type": "registry:ui" },
         { "path": "src/components/ui/button.tsx", "type": "registry:ui" },
@@ -321,6 +323,7 @@
           "path": "src/components/ui/filter-combobox.tsx",
           "type": "registry:ui"
         },
+        { "path": "src/components/ui/tabs.tsx", "type": "registry:ui" },
         {
           "path": "src/components/ui/combobox.tsx",
           "type": "registry:ui"

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useImperativeHandle, useRef, useState, type ComponentProps, type FocusEvent, type Ref } from 'react'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { IconX } from '@tabler/icons-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -11,11 +12,13 @@ import {
 export type FilterComboboxItem = {
   id: string
   category: string
+  tab?: string
   label: string
 }
 
 export type FilterComboboxProps<Item extends FilterComboboxItem = FilterComboboxItem> = {
   items: readonly Item[]
+  tabs?: readonly { id: string; label: string }[]
   value: readonly Item[]
   inputValue: string
   open: boolean
@@ -27,6 +30,8 @@ export type FilterComboboxProps<Item extends FilterComboboxItem = FilterCombobox
   texts: {
     label: string
     placeholder?: string
+    tabsLabel?: string
+    allLabel?: string
     emptyText: string
     triggerLabel: string
     editLabel: (item: Item) => string
@@ -47,12 +52,19 @@ function revealChipAction(event: FocusEvent<HTMLButtonElement>) {
 }
 
 export function FilterCombobox<Item extends FilterComboboxItem>({
-  items, value, inputValue, open, editingId, onValueChange, onInputValueChange,
+  items, tabs, value, inputValue, open, editingId, onValueChange, onInputValueChange,
   onOpenChange, onEditingIdChange, texts, id, inputRef, container, keepQuery = false, table = false,
 }: FilterComboboxProps<Item>) {
   const input = useRef<HTMLInputElement>(null)
   const field = useRef<HTMLDivElement>(null)
   useImperativeHandle(inputRef, () => input.current!, [])
+
+  const tabList = useRef<HTMLDivElement>(null)
+  const [tab, setTab] = useState('')
+  const activeTab = open && editingId === null && tabs?.some(entry => entry.id === tab) ? tab : ''
+  useEffect(() => {
+    if (!open || editingId !== null || !tabs?.some(entry => entry.id === tab)) setTab('')
+  }, [open, editingId, tabs, tab])
 
   const [markedId, setMarkedId] = useState<string | null>(null)
   const last = value.at(-1)
@@ -62,6 +74,7 @@ export function FilterCombobox<Item extends FilterComboboxItem>({
   const editing = value.find((item) => item.id === editingId)
   const activeIds = new Set(value.map((item) => item.id))
   const options = items.filter((item) => (
+    (!activeTab || item.tab === activeTab) &&
     (editingId === null || item.category === editing?.category) &&
     (!activeIds.has(item.id) || item.id === editingId)
   ))
@@ -125,6 +138,15 @@ export function FilterCombobox<Item extends FilterComboboxItem>({
     input.current?.focus({ preventScroll: true })
   }
 
+  const results = (
+    <>
+      <ComboboxEmpty>{texts.emptyText}</ComboboxEmpty>
+      <ComboboxList<Item>>
+        {(item) => <ComboboxItem key={item.id} value={item} className="px-2 wrap-anywhere">{item.label}</ComboboxItem>}
+      </ComboboxList>
+    </>
+  )
+
   return (
     <Combobox<Item>
       items={options}
@@ -183,6 +205,14 @@ export function FilterCombobox<Item extends FilterComboboxItem>({
         </span>
         <ComboboxInput
           onKeyDown={event => {
+            if (event.key === 'Tab' && !event.shiftKey && open && !event.nativeEvent.isComposing) {
+              const selected = tabList.current?.querySelector<HTMLElement>('[aria-selected="true"]')
+              if (selected) {
+                event.preventDefault()
+                selected.focus()
+                return
+              }
+            }
             const modified = event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
             skipDeletion.current = event.key === 'Backspace' || event.repeat || modified || event.nativeEvent.isComposing
             if (event.key === 'Backspace' && !modified) backspace(event.nativeEvent)
@@ -198,10 +228,31 @@ export function FilterCombobox<Item extends FilterComboboxItem>({
         <ComboboxTrigger aria-label={texts.triggerLabel} className={value.length ? '@max-2xs:hidden' : undefined} />
       </ComboboxInputGroup>
       <ComboboxContent container={container} positionerProps={{ anchor: field }}>
-        <ComboboxEmpty>{texts.emptyText}</ComboboxEmpty>
-        <ComboboxList<Item>>
-          {(item) => <ComboboxItem key={item.id} value={item} className="px-2 wrap-anywhere">{item.label}</ComboboxItem>}
-        </ComboboxList>
+        {tabs?.length ? (
+          <Tabs className="min-h-0 gap-0" value={activeTab} onValueChange={next => setTab(typeof next === 'string' ? next : '')}>
+            {editingId === null && (
+              <TabsList ref={tabList} variant="line" aria-label={texts.tabsLabel ?? texts.label}
+                className="w-full shrink-0 overflow-x-auto overscroll-x-contain border-b border-border p-1 data-[orientation=horizontal]:flex-nowrap"
+                onMouseDown={event => event.preventDefault()}
+                onKeyDown={event => {
+                  if (event.key !== 'Escape' && event.key !== 'ArrowDown' && event.key !== 'Tab') return
+                  const leaving = event.key === 'Tab' && !event.shiftKey
+                  if (!leaving) event.preventDefault()
+                  event.stopPropagation()
+                  input.current?.focus({ preventScroll: true })
+                  if (leaving || event.key === 'Escape') changeOpen(false)
+                }}>
+                {[{ id: '', label: texts.allLabel ?? 'All' }, ...tabs].map(entry => (
+                  <TabsTrigger key={entry.id} value={entry.id} className="shrink-0 whitespace-nowrap"
+                    onFocus={event => event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' })}>
+                    {entry.label}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            )}
+            <TabsContent className="flex min-h-0 flex-col" tabIndex={-1} value={activeTab}>{results}</TabsContent>
+          </Tabs>
+        ) : results}
       </ComboboxContent>
     </Combobox>
   )

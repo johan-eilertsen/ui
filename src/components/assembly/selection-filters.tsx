@@ -11,6 +11,7 @@ export type SelectionFiltersProps<Item extends FilterComboboxItem = FilterCombob
   query: string
   onQueryChange: (query: string) => void
   items: readonly Item[]
+  tabs?: FilterComboboxProps<Item>['tabs']
   value: readonly Item[]
   onValueChange: (value: Item[]) => void
   onReset: () => void
@@ -30,7 +31,7 @@ export type SelectionFiltersProps<Item extends FilterComboboxItem = FilterCombob
 }
 
 export function SelectionFilters<Item extends FilterComboboxItem>({
-  query, onQueryChange, items, value, onValueChange, onReset, singlePerCategory = false, texts, className, count, actions,
+  query, onQueryChange, items, tabs, value, onValueChange, onReset, singlePerCategory = false, texts, className, count, actions,
 }: SelectionFiltersProps<Item>) {
   const search = useRef<HTMLInputElement>(null)
   const [open, setOpen] = useState(false)
@@ -59,7 +60,7 @@ export function SelectionFilters<Item extends FilterComboboxItem>({
   return (
     <div data-slot="table-filter" role="group" aria-label={texts.filter.label}
       className={cn('grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1', className)}>
-      <FilterCombobox table keepQuery items={choices} value={value} inputValue={inputValue} open={open}
+      <FilterCombobox table keepQuery tabs={tabs} items={choices} value={value} inputValue={inputValue} open={open}
         editingId={editing} onEditingIdChange={id => { setDraft(''); setEditing(id) }} inputRef={search}
         onOpenChange={setOpen} onInputValueChange={editing === null ? onQueryChange : setDraft} onValueChange={update}
         texts={{ ...texts.filter, label: texts.searchLabel, placeholder: texts.searchPlaceholder }} />

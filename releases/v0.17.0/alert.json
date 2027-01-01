@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "alert",
+  "title": "Alert",
+  "description": "A presentational alert with optional live-region semantics and caller-owned content.",
+  "dependencies": [
+    "class-variance-authority@0.7.1"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/alert.tsx",
+      "content": "import * as React from \"react\"\nimport { cva, type VariantProps } from \"class-variance-authority\"\nimport { cn } from \"@/lib/utils\"\n\nconst alertVariants = cva(\n  \"grid min-w-0 gap-2 rounded-lg border text-left text-sm wrap-anywhere\",\n  {\n    variants: {\n      variant: {\n        default: \"bg-card text-card-foreground\",\n        success: \"bg-[var(--alert-success-background,var(--color-accent))] text-[color:var(--alert-success-foreground,var(--color-accent-foreground))]\",\n        warning: \"bg-[var(--alert-warning-background,var(--color-secondary))] text-[color:var(--alert-warning-foreground,var(--color-secondary-foreground))]\",\n        destructive: \"border-destructive bg-card text-destructive\",\n      },\n      size: {\n        default: \"p-4\",\n        compact: \"px-2.5 py-2\",\n        flush: \"rounded-none border-0\",\n      },\n    },\n    defaultVariants: { variant: \"default\", size: \"default\" },\n  }\n)\n\nfunction Alert({ className, variant, size, ...props }: React.ComponentProps<\"div\"> & VariantProps<typeof alertVariants>) {\n  return <div data-slot=\"alert\" className={cn(alertVariants({ variant, size }), className)} {...props} />\n}\n\nfunction AlertDescription({ className, ...props }: React.ComponentProps<\"div\">) {\n  return <div data-slot=\"alert-description\" className={cn(\"[&_a]:underline [&_a]:underline-offset-3\", className)} {...props} />\n}\n\nexport { Alert, AlertDescription }\n",
+      "type": "registry:ui"
+    },
+    {
+      "path": "docs/registry-license.md",
+      "content": "# Assembly UI license notices\n\n## Assembly UI\n\nMIT License\n\nCopyright (c) 2026 johan-eilertsen\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n\n## shadcn/ui\n\nThe Alert, AlertDialog, Badge, Button, Card, Combobox, Dialog, Input, Label,\nMenu, Popover, Select, Sheet, Skeleton, Slider, Tabs and Textarea implementations\nadapt shadcn/ui Base UI components.\n\nMIT License\n\nCopyright (c) 2023 shadcn\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n",
+      "type": "registry:file",
+      "target": "@ui/assembly-license.md"
+    }
+  ],
+  "type": "registry:ui"
+}

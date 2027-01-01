@@ -94,14 +94,14 @@ known.set('list-controls', [
   ['src/components/assembly/list-controls.tsx', { type: 'registry:component', target: '@components/assembly/list-controls.tsx' }],
   uiFile('select'),
 ])
-known.set('filter-combobox', [uiFile('filter-combobox'), uiFile('combobox'), uiFile('button')])
+known.set('filter-combobox', [uiFile('filter-combobox'), uiFile('tabs'), uiFile('combobox'), uiFile('button')])
 known.set('selection', [
   ['src/components/assembly/selection.tsx', { type: 'registry:component', target: '@components/assembly/selection.tsx' }],
   uiFile('table-controls'), uiFile('button'),
 ])
 known.set('selection-filters', [
   ['src/components/assembly/selection-filters.tsx', { type: 'registry:component', target: '@components/assembly/selection-filters.tsx' }],
-  uiFile('filter-combobox'), uiFile('combobox'), uiFile('menu'), uiFile('button'),
+  uiFile('filter-combobox'), uiFile('tabs'), uiFile('combobox'), uiFile('menu'), uiFile('button'),
 ])
 known.set('selection-comparison', [
   ['src/components/assembly/selection-comparison.tsx', { type: 'registry:component', target: '@components/assembly/selection-comparison.tsx' }],

@@ -8,7 +8,7 @@ const choices: StockFilter[] = [
   { id: 'paper', category: 'stock', label: 'Papir', stockCode: 11 },
   { id: 'board', category: 'stock', label: 'Kartong', stockCode: 12 },
   { id: 'linen', category: 'stock', label: 'Lin', stockCode: 13 },
-  { id: 'satin', category: 'finish', label: 'Silkematt', stockCode: 21 },
+  { id: 'satin', category: 'finish', tab: 'finish', label: 'Silkematt', stockCode: 21 },
 ]
 
 export function FilterComboboxFixture() {
@@ -31,11 +31,11 @@ export function FilterComboboxFixture() {
     <section aria-label="Lagerfiltre" className="grid gap-4">
       <Button onClick={preset}>Bruk lagret filter</Button>
       <FilterCombobox
-        items={items} value={value} inputValue={inputValue} open={open} editingId={editingId}
+        tabs={[{ id: 'finish', label: 'Overflate' }]} items={items} value={value} inputValue={inputValue} open={open} editingId={editingId}
         onValueChange={setValue} onInputValueChange={setInputValue}
         onOpenChange={setOpen} onEditingIdChange={setEditingId}
         inputRef={input} texts={{
-          label: 'Filtrer lager', placeholder: 'Søk etter lagervarer',
+          label: 'Filtrer lager', tabsLabel: 'Grupper', allLabel: 'Alle', placeholder: 'Søk etter lagervarer',
           triggerLabel: 'Vis lagervarer', emptyText: 'Fant ingen lagervarer.',
           editLabel: ({ label }) => `Endre ${label}`,
           removeLabel: ({ label }) => `Fjern ${label}`,

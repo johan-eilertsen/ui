@@ -2,6 +2,7 @@ import { useId, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { FilterCombobox, type FilterComboboxItem } from '@/components/ui/filter-combobox'
 
+const tabs = ['Material', 'Finish', 'Format', 'Stock'].map(label => ({ id: label, label }))
 const choices: readonly FilterComboboxItem[] = [
   { id: 'cotton', category: 'Material', label: 'Cotton paper' },
   { id: 'linen', category: 'Material', label: 'Linen board' },
@@ -12,7 +13,7 @@ const choices: readonly FilterComboboxItem[] = [
   { id: 'large', category: 'Format', label: 'A3 sheets' },
   { id: 'ready', category: 'Stock', label: 'In stock' },
   { id: 'order', category: 'Stock', label: 'Made to order' },
-]
+].map(item => ({ ...item, tab: item.category }))
 
 export function FilterComboboxSample() {
   const id = useId()
@@ -37,12 +38,12 @@ export function FilterComboboxSample() {
       <div className="finish-field">
         <label htmlFor={id}>Workshop filters</label>
         <FilterCombobox
-          id={id} inputRef={input} items={items} value={value}
+          id={id} tabs={tabs} inputRef={input} items={items} value={value}
           inputValue={inputValue} open={open} editingId={editingId}
           onValueChange={setValue} onInputValueChange={setInputValue}
           onOpenChange={setOpen} onEditingIdChange={setEditingId}
           texts={{
-            label: 'Workshop filters', placeholder: 'Search',
+            label: 'Workshop filters', tabsLabel: 'Choice groups', allLabel: 'All', placeholder: 'Search',
             triggerLabel: 'Show workshop choices', emptyText: 'No matching choices.',
             editLabel: (item) => `Edit ${item.category.toLowerCase()}: ${item.label}`,
             markedLabel: (item) => `${item.label} selected. Press Backspace again to remove.`, removeLabel: (item) => `Remove ${item.category.toLowerCase()}: ${item.label}`,
