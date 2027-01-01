@@ -13,6 +13,18 @@ for (const width of [320,390,768,1024,1260]) {
       await page.setViewportSize({width,height:940})
       await page.goto('./#data-table')
       if (size === 200) await page.addStyleTag({content:'html{font-size:200%}'})
+      const material = page.locator('#combobox')
+      await material.getByRole('button',{name:'Show materials'}).click()
+      const popup = material.locator('[data-slot=combobox-content]')
+      await expect(popup).toBeVisible()
+      const field = await material.locator('[data-slot=combobox-input-group]').boundingBox()
+      await expect.poll(async () => Math.abs((await popup.boundingBox())!.width - field!.width)).toBeLessThan(2)
+      await expect(material.getByRole('option')).toHaveCount(4)
+      expect(await material.getByRole('option').evaluateAll(items => items.every(node => {
+        const [text, code] = [...node.querySelectorAll('span')].map(e => e.getBoundingClientRect())
+        return text.right <= code.left + 1 || text.bottom <= code.top + 1
+      }))).toBe(true)
+      await page.keyboard.press('Escape')
       const section = await open(page, 'data-table')
       const input = section.getByRole('combobox')
       await expect(input).toBeVisible()
