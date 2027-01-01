@@ -39,7 +39,7 @@ test('scrolls the sticky catalog index independently and reaches the last links 
   await links.nth(-2).focus()
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/#data-table$/)
-  await expect(page.locator('#data-table').getByRole('heading', { name: 'Collection template', exact: true })).toBeInViewport({ ratio: 1 })
+  await expect(page.locator('#data-table').getByRole('heading', { name: 'Tabellmal', exact: true })).toBeInViewport({ ratio: 1 })
 })
 
 test('keeps the earlier index links clear of the header at the bottom of the page', async ({ page }, info) => {
@@ -81,15 +81,15 @@ test('keeps the earlier index links clear of the header at the bottom of the pag
 test('connects each catalog level to a working example and preserves the order on review', async ({ page }, info) => {
   if (info.project.name === 'mobile') await page.setViewportSize({ width: 320, height: 740 })
   await page.goto('./')
-  await page.getByRole('link', { name: 'From parts to pages', exact: true }).click()
+  await page.getByRole('link', { name: 'Fra komponent til side', exact: true }).click()
   await expect(page.locator('#levels-title')).toBeInViewport()
-  const nav = page.getByRole('navigation', { name: 'Catalog index' })
-  const labels = ['Foundations', 'Components', 'Molecules', 'Patterns', 'Templates', 'Pages']
+  const nav = page.getByRole('navigation', { name: 'KATALOG' })
+  const labels = ['Grunnlag', 'Komponenter', 'Molekyler', 'Mønstre', 'Maler', 'Sider']
   await expect(nav.getByRole('heading', { level: 3 })).toHaveText(labels)
   const numbers = nav.locator('.index-number')
   await expect(numbers).toHaveCount(23)
   expect(await numbers.evaluateAll(items => items.every(item => item.clientHeight <= Math.ceil(parseFloat(getComputedStyle(item).lineHeight))))).toBe(true)
-  const guide = page.getByRole('region', { name: 'From parts to pages' })
+  const guide = page.getByRole('region', { name: 'Fra komponent til side' })
   await expect(guide.locator('dd')).toHaveCount(labels.length)
   const sections = await page.locator('.specimen').evaluateAll(nodes => nodes.map(node => '#' + node.id))
   expect(new Set(sections).size).toBe(23)
@@ -102,13 +102,13 @@ test('connects each catalog level to a working example and preserves the order o
     await expect(page.locator(target! + '-title')).toBeInViewport()
   }
   const order = page.locator('#print-order')
-  await order.getByText('Try print order').click()
-  await order.getByRole('radio', { name: 'Both sides' }).click()
-  await order.getByRole('button', { name: 'Review ticket' }).click()
-  await expect(order.getByText(/Job ticket · Double-sided/)).toBeVisible()
-  await page.getByRole('button', { name: 'Ink', exact: true }).click()
-  await order.getByRole('button', { name: 'Revise order' }).click()
-  await expect(order.getByRole('radio', { name: 'Both sides' })).toBeChecked()
+  await order.getByText('Prøv trykkbestillingen').click()
+  await order.getByRole('radio', { name: 'Begge sider' }).click()
+  await order.getByRole('button', { name: 'Se over ordre' }).click()
+  await expect(order.getByText(/Trykkordre · Tosidig/)).toBeVisible()
+  await page.getByRole('button', { name: 'Trening', exact: true }).click()
+  await order.getByRole('button', { name: 'Endre bestilling' }).click()
+  await expect(order.getByRole('radio', { name: 'Begge sider' })).toBeChecked()
   await page.addStyleTag({ content: 'html { font-size: 200% !important }' })
   if (info.project.name === 'mobile') {
     const title = page.locator('#table-controls-title')

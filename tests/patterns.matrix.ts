@@ -14,7 +14,7 @@ for (const width of [320,390,768,1024,1260]) {
       await page.goto('./#data-table')
       if (size === 200) await page.addStyleTag({content:'html{font-size:200%}'})
       const material = page.locator('#combobox')
-      await material.getByRole('button',{name:'Show materials'}).click()
+      await material.getByRole('button',{name:'Vis materialer'}).click()
       const popup = material.locator('[data-slot=combobox-content]')
       await expect(popup).toBeVisible()
       const field = await material.locator('[data-slot=combobox-input-group]').boundingBox()
@@ -34,17 +34,17 @@ for (const width of [320,390,768,1024,1260]) {
       await input.click()
       const tabs = page.getByRole('tablist', {name:'Papirflate'})
       await tabs.getByRole('tab',{name:'Glatt'}).click()
-      await expect(page.getByRole('option')).toHaveText(['Vellum'])
+      await expect(page.getByRole('option')).toHaveText(['Pergament'])
       await expect(section.locator('[data-slot=table-filter-count]')).toContainText('200 av 200')
       await tabs.getByRole('tab',{name:'Alle'}).click()
       await expect(page.getByRole('option')).toHaveCount(3)
-      await input.fill('Cotton')
-      await page.getByRole('option',{name:'Cotton',exact:true}).click()
+      await input.fill('Bomull')
+      await page.getByRole('option',{name:'Bomull',exact:true}).click()
       const count = section.locator('[data-slot=table-filter-count]')
       await expect(count).toContainText('67 av 200')
-      await section.getByRole('button',{name:'Sample actions'}).click()
-      await page.getByRole('menuitem',{name:'Hide weight'}).click()
-      await expect(section.getByRole('columnheader',{name:'Weight'})).toHaveCount(0)
+      await section.getByRole('button',{name:'Visningsvalg'}).click()
+      await page.getByRole('menuitem',{name:'Skjul vekt'}).click()
+      await expect(section.getByRole('columnheader',{name:'Vekt'})).toHaveCount(0)
       await input.press('Backspace')
       await expect(section.locator('[data-marked]')).toHaveCount(1)
       await input.press('Backspace')
@@ -55,47 +55,47 @@ for (const width of [320,390,768,1024,1260]) {
       await expect(section.locator('[data-slot=selection-empty]')).toBeVisible()
       await section.getByRole('button',{name:'Nullstill'}).click()
       await expect(input).toBeFocused()
-      const detail = section.getByRole('button',{name:'Proof 001',exact:true})
+      const detail = section.getByRole('button',{name:'Prøvetrykk 001',exact:true})
       await detail.click()
       await expect(page.getByRole('dialog')).toBeVisible()
       await page.keyboard.press('Escape')
       await expect(detail).toBeFocused()
-      await section.getByRole('checkbox',{name:'Compare 001'}).click()
+      await section.getByRole('checkbox',{name:'Sammenlign 001'}).click()
       await input.fill('002')
       await input.press('Escape')
-      await expect(section.getByRole('button',{name:'Remove 001'})).toBeVisible()
+      await expect(section.getByRole('button',{name:'Fjern 001'})).toBeVisible()
       await checkInterface(page, {filters:3,tables:1})
       const form = await open(page, 'fields')
-      await form.getByRole('radio',{name:'Both sides'}).click()
+      await form.getByRole('radio',{name:'Begge sider'}).click()
       await form.getByRole('checkbox').click()
-      await expect(form.getByRole('status')).toContainText('Double-sided · with cover')
-      await form.getByLabel('From',{exact:true}).fill('2026-07-10')
-      await form.getByLabel('Until',{exact:true}).fill('2026-07-09')
-      await expect(form.getByLabel('Until',{exact:true})).toHaveAttribute('aria-invalid','true')
+      await expect(form.getByRole('status')).toContainText('Tosidig · med omslag')
+      await form.getByLabel('Fra',{exact:true}).fill('2026-07-10')
+      await form.getByLabel('Til',{exact:true}).fill('2026-07-09')
+      await expect(form.getByLabel('Til',{exact:true})).toHaveAttribute('aria-invalid','true')
       const state = await open(page, 'page-states')
-      await expect(state.getByText('Three proofs ready.')).toBeVisible()
-      await state.getByRole('button',{name:'Loading',exact:true}).click()
-      await expect(state.getByText('Loading proofs')).toBeAttached()
-      await expect(state.getByText('Three proofs ready.')).toBeVisible()
-      await state.getByRole('button',{name:'Error',exact:true}).click()
-      await expect(state.getByText('The queue is offline.')).toBeVisible()
-      await expect(state.getByText('Three proofs ready.')).toBeVisible()
-      await state.getByRole('button',{name:'Try again'}).click()
-      await state.getByRole('button',{name:'Dismiss message'}).click()
+      await expect(state.getByText('Tre prøvetrykk er klare.')).toBeVisible()
+      await state.getByRole('button',{name:'Laster',exact:true}).click()
+      await expect(state.getByText('Laster prøvetrykk')).toBeAttached()
+      await expect(state.getByText('Tre prøvetrykk er klare.')).toBeVisible()
+      await state.getByRole('button',{name:'Feil',exact:true}).click()
+      await expect(state.getByText('Køen er frakoblet.')).toBeVisible()
+      await expect(state.getByText('Tre prøvetrykk er klare.')).toBeVisible()
+      await state.getByRole('button',{name:'Prøv igjen'}).click()
+      await state.getByRole('button',{name:'Lukk melding'}).click()
       const explorer = await open(page, 'explorer')
-      await explorer.getByRole('button',{name:'B on map'}).click()
-      await expect(explorer.getByRole('button',{name:'Press',exact:true})).toHaveAttribute('aria-pressed','true')
-      await explorer.getByRole('button',{name:'Next'}).click()
-      await expect(explorer.getByRole('img',{name:'Store'})).toBeVisible()
+      await explorer.getByRole('button',{name:'B på kartet'}).click()
+      await expect(explorer.getByRole('button',{name:'Trykkeri',exact:true})).toHaveAttribute('aria-pressed','true')
+      await explorer.getByRole('button',{name:'Neste'}).click()
+      await expect(explorer.getByRole('img',{name:'Lager'})).toBeVisible()
       const foundation = await open(page, 'interface-standard')
       await foundation.getByRole('button',{name:'320',exact:true}).click()
-      await foundation.getByRole('link',{name:'← Workshop'}).click()
-      await expect(foundation.getByRole('link',{name:'← Workshop'})).toHaveCount(0)
+      await foundation.getByRole('link',{name:'← Verksted'}).click()
+      await expect(foundation.getByRole('link',{name:'← Verksted'})).toHaveCount(0)
       await checkInterface(page, {filters:3,tables:1})
-      await expect(state.getByText('Three proofs ready.')).toBeVisible()
-      await page.getByRole('button',{name:'Ink',exact:true}).click()
+      await expect(state.getByText('Tre prøvetrykk er klare.')).toBeVisible()
+      await page.getByRole('button',{name:'Trening',exact:true}).click()
       await expect(checkInterface(page,{filters:3,roles})).rejects.toThrow('unexpected-background')
-      await checkInterface(page,{filters:3,roles:{background:'#171d27'}})
+      await checkInterface(page,{filters:3,roles:{background:'#000020'}})
     })
   }
 }
@@ -104,11 +104,62 @@ test('discards an obsolete response even if the loader ignores abort', async ({ 
   await page.clock.install()
   await page.goto('./#page-states')
   const state = await open(page, 'page-states')
-  await state.getByRole('button', {name:'Loading',exact:true}).click()
-  await expect(state.getByText('Loading proofs')).toBeAttached()
-  await state.getByRole('button', {name:'Empty',exact:true}).click()
-  await expect(state.getByText('No pending proofs.')).toBeVisible()
+  await state.getByRole('button', {name:'Laster',exact:true}).click()
+  await expect(state.getByText('Laster prøvetrykk')).toBeAttached()
+  await state.getByRole('button', {name:'Tom',exact:true}).click()
+  await expect(state.getByText('Ingen prøvetrykk i kø.')).toBeVisible()
   await page.clock.fastForward(2500)
-  await expect(state.getByText('No pending proofs.')).toBeVisible()
-  await expect(state.getByText('Two delayed proofs.')).toHaveCount(0)
+  await expect(state.getByText('Ingen prøvetrykk i kø.')).toBeVisible()
+  await expect(state.getByText('To forsinkede prøvetrykk.')).toHaveCount(0)
 })
+
+const productThemes = [
+  ['Portefølje', 'portfolio', '#eeeee8'],
+  ['Nordøy', 'nordoy', '#f4efe4'],
+  ['Hysvær', 'hysvaer', 'oklch(0.965 0.012 89)'],
+  ['Trening', 'training', '#000020'],
+  ['Trening · kyst', 'coast', '#f5fbff'],
+  ['Film', 'film', '#f5f4ed'],
+  ['Mat og drikke', 'food', '#f6f5ef'],
+  ['Feltbok', 'field', '#f8f7f0'],
+  ['Laboratorium', 'lab-paper', '#edf2f2'],
+  ['Nattfelt', 'night', '#101814'],
+  ['Mitt rom', 'room', '#fdfcf9'],
+  ['Mitt rom · mørk', 'room-dark', '#1c1d1a'],
+  ['Kart', 'map', '#f6f6ef'],
+  ['Konsulent', 'consulting', '#0c0c0b'],
+] as const
+
+for (const width of [320, 390, 1260]) {
+  test('keeps product themes on one line at ' + width + 'px', async ({ page }) => {
+    await page.setViewportSize({ width, height: 850 })
+    await page.goto('./')
+    const root = page.locator('html')
+    await expect(root).toHaveAttribute('lang', 'nb')
+    const choices = page.getByRole('group', { name: 'Velg tema' })
+    await expect(choices.getByRole('button')).toHaveText(productThemes.map(([label]) => label))
+    for (const [label, id, background] of productThemes) {
+      const button = choices.getByRole('button', { name: label, exact: true })
+      await button.click()
+      await expect(root).toHaveAttribute('data-theme', id)
+      await expect(choices.locator('[aria-pressed=true]')).toHaveText(label)
+      await page.evaluate(() => document.fonts.ready)
+      const layout = await choices.evaluate(node => {
+        const center = (child: Element) => {
+          const box = child.getBoundingClientRect()
+          return Math.round(box.top + box.height / 2)
+        }
+        const row = Array.from(node.closest('header')!.querySelectorAll('.wordmark, .repo-link, button'), center)
+        const style = getComputedStyle(document.documentElement)
+        return {
+          heightDelta: Math.max(...row) - Math.min(...row),
+          overflow: document.documentElement.scrollWidth - window.innerWidth,
+          background: style.getPropertyValue('--background').trim(),
+        }
+      })
+      expect(layout.heightDelta, label).toBeLessThanOrEqual(1)
+      expect(layout.overflow, label).toBeLessThanOrEqual(0)
+      expect(layout.background, label).toBe(background)
+    }
+  })
+}

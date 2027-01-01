@@ -19,24 +19,24 @@ export function AlertSample() {
   return (
     <div className="specimen-body">
       <div className="grid grid-cols-[minmax(0,1fr)] justify-items-start gap-2 rounded-lg bg-muted p-4">
-        <Button className={flexibleButton} variant="outline" onClick={() => setChecked((value) => !value)}>Check stock</Button>
+        <Button className={flexibleButton} variant="outline" onClick={() => setChecked((value) => !value)}>Sjekk lager</Button>
         <Alert size="flush" role="status" data-example="stock" className="bg-transparent">
-          <AlertDescription>{checked ? 'Twelve sample sheets are ready.' : 'No stock check has run yet.'}</AlertDescription>
+          <AlertDescription>{checked ? 'Tolv prøveark er klare.' : 'Lageret er ikke sjekket ennå.'}</AlertDescription>
         </Alert>
       </div>
       <Alert variant="success" size="compact" className="flex items-start">
         <IconCheck size={18} aria-hidden="true" className="shrink-0" />
-        <AlertDescription>Proof ready to review.</AlertDescription>
+        <AlertDescription>Prøvetrykket er klart.</AlertDescription>
       </Alert>
       <Alert variant="warning" aria-live="polite">
         <AlertDescription className="flex items-start gap-2">
           <IconAlertTriangle size={18} aria-hidden="true" className="shrink-0" />
-          <span>The last sheet has an uneven edge. <a href="#material-card">Check the sample card</a> before ordering the next batch.</span>
+          <span>Det siste arket har en ujevn kant. <a href="#material-card">Sjekk prøvekortet</a> før du bestiller neste parti.</span>
         </AlertDescription>
       </Alert>
       <Alert variant="destructive">
-        <AlertDescription role="alert">{retried ? 'Retry failed. Reconnect the proof printer.' : 'The proof printer did not respond.'}</AlertDescription>
-        <div><Button className={flexibleButton} variant="outline" onClick={() => setRetried(true)}>Retry print</Button></div>
+        <AlertDescription role="alert">{retried ? 'Nytt forsøk mislyktes. Koble til skriveren igjen.' : 'Skriveren svarte ikke.'}</AlertDescription>
+        <div><Button className={flexibleButton} variant="outline" onClick={() => setRetried(true)}>Prøv igjen</Button></div>
       </Alert>
     </div>
   )
@@ -48,19 +48,19 @@ export function CardSample() {
   return (
     <div className="specimen-body">
       <div className="flex flex-wrap gap-2">
-        <Button className={flexibleButton} variant="outline" aria-pressed={loading} onClick={() => setLoading((value) => !value)}>Show loading</Button>
-        <Button className={flexibleButton} variant="outline" aria-pressed={sharp} onClick={() => setSharp((value) => !value)}>Sharp inset</Button>
+        <Button className={flexibleButton} variant="outline" aria-pressed={loading} onClick={() => setLoading((value) => !value)}>Vis lasting</Button>
+        <Button className={flexibleButton} variant="outline" aria-pressed={sharp} onClick={() => setSharp((value) => !value)}>Rette hjørner</Button>
       </div>
-      <p className="sr-only" role="status">{loading ? 'Loading material details.' : 'Material details available.'}</p>
+      <p className="sr-only" role="status">{loading ? 'Laster materialdetaljer.' : 'Materialdetaljene er klare.'}</p>
       <Card aria-busy={loading}>
         <CardHeader>
-          <CardTitle as="h3">Hand-pressed cotton paper</CardTitle>
-          <CardDescription>Trim the edges before printing.</CardDescription>
+          <CardTitle as="h3">Håndpresset bomullspapir</CardTitle>
+          <CardDescription>Skjær til kantene før trykking.</CardDescription>
         </CardHeader>
         <CardContent>
           <CardInset shape={sharp ? 'sharp' : 'concentric'}>
             {loading ? <div className="grid gap-2"><Skeleton className="h-4 w-3/4" /><Skeleton className="h-4 w-1/2" /></div>
-              : <div className="grid gap-2"><Badge variant="secondary">Small-batch reference stock</Badge><p>310 g/m² · warm white · deckled edge</p></div>}
+              : <div className="grid gap-2"><Badge variant="secondary">Referansepapir fra et lite opplag</Badge><p>310 g/m² · varmhvit · revet kant</p></div>}
           </CardInset>
         </CardContent>
       </Card>
@@ -76,12 +76,12 @@ export function WritingSample() {
         event.preventDefault()
         setSaved(String(new FormData(event.currentTarget).get('note') ?? ''))
       }}>
-        <Label htmlFor="proof-note">Proofing note</Label>
-        <Textarea id="proof-note" name="note" required rows={3} aria-describedby="proof-note-hint" placeholder="Describe the change to make." />
-        <p id="proof-note-hint" className="text-sm text-muted-foreground">Use a short note for the next print pass.</p>
-        <Button className={flexibleButton} type="submit">Save note</Button>
+        <Label htmlFor="proof-note">Merknad til prøvetrykk</Label>
+        <Textarea id="proof-note" name="note" required rows={3} aria-describedby="proof-note-hint" placeholder="Beskriv endringen." />
+        <p id="proof-note-hint" className="text-sm text-muted-foreground">Skriv en kort merknad til neste trykkrunde.</p>
+        <Button className={flexibleButton} type="submit">Lagre</Button>
       </form>
-      <p role="status" className="text-sm wrap-anywhere">{saved ? `Saved: ${saved}` : 'No note saved.'}</p>
+      <p role="status" className="text-sm wrap-anywhere">{saved ? `Lagret · ${saved}` : 'Ingen merknad lagret.'}</p>
     </div>
   )
 }
@@ -95,38 +95,38 @@ export function ActionsSample() {
     <div className="specimen-body">
       <div className="flex flex-wrap gap-2">
         <Menu open={menuOpen} onOpenChange={setMenuOpen}>
-          <MenuTrigger render={<Button className={flexibleButton} variant="outline" />}><IconDots aria-hidden="true" /> Options</MenuTrigger>
+          <MenuTrigger render={<Button className={flexibleButton} variant="outline" />}><IconDots aria-hidden="true" /> Valg</MenuTrigger>
           <MenuContent>
-            <MenuItem onClick={() => setSaved((value) => !value)}>{saved ? 'Unpin proof' : 'Pin proof'}</MenuItem>
-            <MenuItem href="#material-card" render={<a />}>View the full material description and production notes</MenuItem>
-            <MenuItem disabled>Send to printer</MenuItem>
+            <MenuItem onClick={() => setSaved((value) => !value)}>{saved ? 'Løsne prøvetrykk' : 'Fest prøvetrykk'}</MenuItem>
+            <MenuItem href="#material-card" render={<a />}>Vis hele materialbeskrivelsen og produksjonsnotatene</MenuItem>
+            <MenuItem disabled>Send til skriver</MenuItem>
           </MenuContent>
         </Menu>
         <AlertDialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <AlertDialogTrigger render={<Button className={flexibleButton} variant="outline" />}>Discard proof</AlertDialogTrigger>
+          <AlertDialogTrigger render={<Button className={flexibleButton} variant="outline" />}>Forkast nå</AlertDialogTrigger>
           <AlertDialogContent>
-            <AlertDialogTitle>Discard the workshop proof?</AlertDialogTitle>
-            <AlertDialogDescription>The proof will be removed from this sample. This does not change a file.</AlertDialogDescription>
+            <AlertDialogTitle>Forkaste prøvetrykket?</AlertDialogTitle>
+            <AlertDialogDescription>Prøvetrykket fjernes fra eksemplet. Filen forblir uendret.</AlertDialogDescription>
             <div className="flex flex-wrap gap-2">
-              <AlertDialogAction render={<Button className={flexibleButton} variant="destructive" />} onClick={() => setDiscarded(true)}>Discard</AlertDialogAction>
-              <AlertDialogCancel render={<Button className={flexibleButton} variant="outline" />}>Keep proof</AlertDialogCancel>
+              <AlertDialogAction render={<Button className={flexibleButton} variant="destructive" />} onClick={() => setDiscarded(true)}>Forkast</AlertDialogAction>
+              <AlertDialogCancel render={<Button className={flexibleButton} variant="outline" />}>Behold</AlertDialogCancel>
             </div>
           </AlertDialogContent>
         </AlertDialog>
       </div>
-      <p role="status" className="text-sm">{discarded ? 'Proof discarded.' : saved ? 'Proof pinned.' : 'Proof in progress.'}</p>
-      {discarded && <div><Button className={flexibleButton} variant="ghost" onClick={() => setDiscarded(false)}>Restore proof</Button></div>}
+      <p role="status" className="text-sm">{discarded ? 'Prøvetrykket er forkastet.' : saved ? 'Prøvetrykket er festet.' : 'Prøvetrykk pågår.'}</p>
+      {discarded && <div><Button className={flexibleButton} variant="ghost" onClick={() => setDiscarded(false)}>Gjenopprett</Button></div>}
     </div>
   )
 }
 
 const printSteps = [
-  ['01', 'Choose the sheet', 'Compare the sample weights in daylight.'],
-  ['02', 'Set the margins', 'Mark the trim line on an offcut first.'],
-  ['03', 'Mix the ink', 'Pull a thin proof before adding more ink.'],
-  ['04', 'Check registration', 'Compare the impression against the guide.'],
-  ['05', 'Leave to dry', 'Lay the proof flat before checking the final edge.'],
-  ['06', 'Record the result', 'Save the chosen weight and ink for the next print pass.'],
+  ['01', 'Velg ark', 'Sammenlign papirvektene i dagslys.'],
+  ['02', 'Sett marger', 'Merk skjærelinjen på en papirrest først.'],
+  ['03', 'Bland farge', 'Ta et tynt prøvetrykk før du tilsetter mer farge.'],
+  ['04', 'Sjekk passmerkene', 'Sammenlign avtrykket med malen.'],
+  ['05', 'La tørke', 'Legg prøvetrykket flatt før du sjekker kanten.'],
+  ['06', 'Noter resultatet', 'Lagre papirvekt og farge til neste trykkrunde.'],
 ] as const
 
 export function SheetSample() {
@@ -134,12 +134,12 @@ export function SheetSample() {
   return (
     <div className="specimen-body justify-items-start">
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetTrigger render={<Button className={flexibleButton} variant="outline" />}>Checklist</SheetTrigger>
+        <SheetTrigger render={<Button className={flexibleButton} variant="outline" />}>Sjekkliste</SheetTrigger>
         <SheetContent side="top">
           <div className="mx-auto grid w-full max-w-3xl gap-4">
             <SheetHeader>
-              <SheetTitle>Checklist for the next workshop proof</SheetTitle>
-              <SheetClose render={<Button variant="outline" size="icon" />} aria-label="Close checklist"><IconX aria-hidden="true" /></SheetClose>
+              <SheetTitle>Sjekkliste til neste prøvetrykk</SheetTitle>
+              <SheetClose render={<Button variant="outline" size="icon" />} aria-label="Lukk sjekklisten"><IconX aria-hidden="true" /></SheetClose>
             </SheetHeader>
             <ol className="divide-y border-y">
               {printSteps.map(([step, title, description]) => (
@@ -149,7 +149,7 @@ export function SheetSample() {
                 </li>
               ))}
             </ol>
-            <div><SheetClose render={<Button className={flexibleButton} variant="outline" />}>Done reading</SheetClose></div>
+            <div><SheetClose render={<Button className={flexibleButton} variant="outline" />}>Ferdig</SheetClose></div>
           </div>
         </SheetContent>
       </Sheet>
