@@ -9,8 +9,8 @@ test('sorts every proof before revealing more and keeps native header semantics'
   const scroll = specimen.getByRole('region', { name: 'Prøvetrykk i verkstedet' })
   const table = scroll.getByRole('table', { name: 'Prøvetrykk i verkstedet' })
   const rows = table.locator('tbody tr')
-  const printed = table.getByRole('button', { name: 'Trykkdato' })
-  const heading = table.getByRole('columnheader', { name: 'Trykkdato' })
+  const printed = table.getByRole('button', { name: 'Dato' })
+  const heading = table.getByRole('columnheader', { name: 'Dato' })
   const count = specimen.getByRole('status')
 
   await expect(rows).toHaveCount(40)
@@ -23,7 +23,7 @@ test('sorts every proof before revealing more and keeps native header semantics'
   else {
     await scroll.focus()
     await page.keyboard.press('Tab')
-    await expect(table.getByRole('button', { name: 'Prøvetrykk' })).toBeFocused()
+    await expect(table.getByRole('button', { name: 'Prøve' })).toBeFocused()
     await page.keyboard.press('Tab')
     await expect(printed).toBeFocused()
     await page.keyboard.press('Enter')
@@ -94,10 +94,10 @@ for (const [theme, name] of themes) {
         await page.keyboard.press('Enter')
         await expect(table.getByRole('columnheader', { name: 'Antall' })).toHaveAttribute('aria-sort', 'descending')
       } else {
-        const printed = table.getByRole('button', { name: 'Trykkdato' })
+        const printed = table.getByRole('button', { name: 'Dato' })
         await printed.focus()
         await page.keyboard.press('Enter')
-        await expect(table.getByRole('columnheader', { name: 'Trykkdato' })).toHaveAttribute('aria-sort', 'ascending')
+        await expect(table.getByRole('columnheader', { name: 'Dato' })).toHaveAttribute('aria-sort', 'ascending')
       }
       await page.screenshot({ path: info.outputPath(`${theme}-${width}.png`), animations: 'disabled' })
     }

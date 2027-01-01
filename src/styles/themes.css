@@ -193,26 +193,6 @@
   --display-accent: var(--primary);
 }
 
-:root[data-theme='food'] {
-  --background: #f6f5ef;
-  --foreground: #202720;
-  --muted: #ecebe3;
-  --muted-foreground: #586159;
-  --primary: #174c38;
-  --primary-foreground: #fff;
-  --secondary: #dfeadf;
-  --border: #d4d7cc;
-  --input: #848b80;
-  --popover: #fffef9;
-  --ring: #af3725;
-  --radius: 8px;
-  --card: var(--popover);
-  --body-font: system-ui, sans-serif;
-  --display-font: Newsreader, Georgia, serif;
-  --display-weight: 400;
-  --display-accent: var(--primary);
-}
-
 :root[data-theme='field'] {
   --muted: var(--secondary);
   --accent: var(--secondary);
@@ -307,7 +287,10 @@
   --border: #c4ccc3;
   --card: #fffef9;
   --signal: #bc4219;
-  --ring: #6745a5;
+  --ring: var(--primary);
+  --accent: #dfefe5;
+  --radius: 10px;
+  --font-mono: ui-monospace, Menlo, monospace;
   --muted-foreground: #52655e;
   --body-font: system-ui, sans-serif;
   --display-font: Georgia, serif;
@@ -331,7 +314,7 @@
   --input: var(--muted-foreground);
   --signal: var(--primary);
   --destructive: #ffaca0;
-  --body-font: system-ui, sans-serif;
+  --body-font: Figtree, system-ui, sans-serif;
   --display-font: Newsreader, Georgia, serif;
   --display-weight: 400;
   --display-accent: var(--primary);

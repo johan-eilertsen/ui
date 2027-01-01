@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { buttonLabelProblems } from '../scripts/check-button-labels.mjs'
 
-const longLabel = 'Ubleket, kraftig bomullspapir med håndrevet kant'
+const longLabel = 'Kraftig, ubleket bomullsark med håndrevet kant'
 
 async function workshop(page: Page) {
   await page.goto('./#filter-combobox')

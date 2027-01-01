@@ -27,15 +27,14 @@ const themes = [
   { id: 'nordoy', label: 'Nordøy' },
   { id: 'hysvaer', label: 'Hysvær' },
   { id: 'training', label: 'Trening' },
-  { id: 'coast', label: 'Trening · kyst' },
+  { id: 'coast', label: 'Solkysten' },
   { id: 'film', label: 'Film' },
-  { id: 'food', label: 'Mat og drikke' },
   { id: 'field', label: 'Feltbok' },
   { id: 'lab-paper', label: 'Laboratorium' },
   { id: 'night', label: 'Nattfelt' },
   { id: 'room', label: 'Mitt rom' },
   { id: 'room-dark', label: 'Mitt rom · mørk' },
-  { id: 'map', label: 'Kart' },
+  { id: 'map', label: 'Lyngøya' },
   { id: 'consulting', label: 'Konsulent' },
 ] as const
 

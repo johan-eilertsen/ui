@@ -6,7 +6,7 @@ const tabs = ['Materiale', 'Overflate', 'Format', 'Lager'].map(label => ({ id: l
 const choices: readonly FilterComboboxItem[] = [
   { id: 'cotton', category: 'Materiale', label: 'Bomullspapir' },
   { id: 'linen', category: 'Materiale', label: 'Linpapp' },
-  { id: 'long', category: 'Materiale', label: 'Ubleket, kraftig bomullspapir med håndrevet kant' },
+  { id: 'long', category: 'Materiale', label: 'Kraftig, ubleket bomullsark med håndrevet kant' },
   { id: 'matte', category: 'Overflate', label: 'Matt' },
   { id: 'satin', category: 'Overflate', label: 'Silkematt' },
   { id: 'small', category: 'Format', label: 'A5-ark' },

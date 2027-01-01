@@ -118,15 +118,14 @@ const productThemes = [
   ['Nordøy', 'nordoy', '#f4efe4'],
   ['Hysvær', 'hysvaer', 'oklch(0.965 0.012 89)'],
   ['Trening', 'training', '#000020'],
-  ['Trening · kyst', 'coast', '#f5fbff'],
+  ['Solkysten', 'coast', '#f5fbff'],
   ['Film', 'film', '#f5f4ed'],
-  ['Mat og drikke', 'food', '#f6f5ef'],
   ['Feltbok', 'field', '#f8f7f0'],
   ['Laboratorium', 'lab-paper', '#edf2f2'],
   ['Nattfelt', 'night', '#101814'],
   ['Mitt rom', 'room', '#fdfcf9'],
   ['Mitt rom · mørk', 'room-dark', '#1c1d1a'],
-  ['Kart', 'map', '#f6f6ef'],
+  ['Lyngøya', 'map', '#f6f6ef'],
   ['Konsulent', 'consulting', '#0c0c0b'],
 ] as const
 
@@ -144,22 +143,27 @@ for (const width of [320, 390, 1260]) {
       await expect(root).toHaveAttribute('data-theme', id)
       await expect(choices.locator('[aria-pressed=true]')).toHaveText(label)
       await page.evaluate(() => document.fonts.ready)
-      const layout = await choices.evaluate(node => {
+      const layout = await choices.evaluate((node, expected) => {
         const center = (child: Element) => {
           const box = child.getBoundingClientRect()
           return Math.round(box.top + box.height / 2)
         }
         const row = Array.from(node.closest('header')!.querySelectorAll('.wordmark, .repo-link, button'), center)
-        const style = getComputedStyle(document.documentElement)
+        const swatch = document.createElement('span')
+        swatch.style.backgroundColor = expected
+        document.body.append(swatch)
+        const color = getComputedStyle(swatch).backgroundColor
+        swatch.remove()
         return {
           heightDelta: Math.max(...row) - Math.min(...row),
           overflow: document.documentElement.scrollWidth - window.innerWidth,
-          background: style.getPropertyValue('--background').trim(),
+          background: getComputedStyle(document.body).backgroundColor,
+          expected: color,
         }
-      })
+      }, background)
       expect(layout.heightDelta, label).toBeLessThanOrEqual(1)
       expect(layout.overflow, label).toBeLessThanOrEqual(0)
-      expect(layout.background, label).toBe(background)
+      expect(layout.background, label).toBe(layout.expected)
     }
   })
 }

@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url'
 export const fontNoticePath = 'FONT-LICENSES.txt'
 
 const packages = [
+  ['@fontsource-variable/figtree', 'figtree-latin-wght-normal'],
+  ['@fontsource-variable/archivo', 'archivo-latin-wght-normal'],
   ['@fontsource-variable/newsreader', 'newsreader-latin-wght-normal'],
   ['@fontsource/ibm-plex-mono', 'ibm-plex-mono-latin-400-normal', 'ibm-plex-mono-latin-500-normal'],
   ['@fontsource/fraunces', 'fraunces-latin-500-normal'],

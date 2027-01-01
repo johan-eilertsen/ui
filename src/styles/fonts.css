@@ -45,3 +45,19 @@
   font-display: block;
   src: url('@fontsource-variable/public-sans/files/public-sans-latin-wght-normal.woff2?inline') format('woff2');
 }
+
+@font-face {
+  font-family: Archivo;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: block;
+  src: url('@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2?inline') format('woff2');
+}
+
+@font-face {
+  font-family: Figtree;
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: block;
+  src: url('@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?inline') format('woff2');
+}

@@ -17,8 +17,8 @@ const proofs: readonly Proof[] = [
 
 const dateFormat = new Intl.DateTimeFormat('nb-NO', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 const columns: readonly SelectionColumn<Proof>[] = [
-  { key: 'proof', label: 'Prøvetrykk', value: (proof) => proof.name, cell: (proof) => proof.name },
-  { key: 'printed', label: 'Trykkdato', value: (proof) => proof.printed, cell: (proof) => proof.printed === null ? 'Ikke trykt' : dateFormat.format(proof.printed) },
+  { key: 'proof', label: 'Prøve', value: (proof) => proof.name, cell: (proof) => proof.name },
+  { key: 'printed', label: 'Dato', value: (proof) => proof.printed, cell: (proof) => proof.printed === null ? 'Ikke trykt' : dateFormat.format(proof.printed) },
   { key: 'copies', label: 'Antall', direction: 'desc', value: (proof) => proof.copies, cell: (proof) => proof.copies ?? '—' },
 ]
 

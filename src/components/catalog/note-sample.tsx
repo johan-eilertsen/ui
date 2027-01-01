@@ -5,7 +5,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, Dia
 import { Input } from '@/components/ui/input'
 
 const notes = [
-  { title: 'Papirets fiberretning', text: 'Brett langs fibrene for å få en ren brett.' },
+  { title: 'Papirets fiberretning', text: 'Brett langs fibrene for å få en jevn kant.' },
   { title: 'Fargeprøver', text: 'La prøvene tørke før du sammenligner nyansene.' },
   { title: 'Skriftprøve', text: 'Kontroller de små etikettene på et prøvetrykk i full størrelse.' },
 ]

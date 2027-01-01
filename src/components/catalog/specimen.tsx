@@ -115,7 +115,7 @@ const rules = {
 } as const
 
 const levels = [
-  { kind: 'Grunnlag', label: 'Grunnlag', description: 'Temaet bestemmer skrift og farger for blant annet tekst, bakgrunn og fokus. Flere produkter bruker samme tema. Prøv å bytte øverst på siden.', example: 'interface-standard' },
+  { kind: 'Grunnlag', label: 'Grunnlag', description: 'Temaet bestemmer skrift og farger for blant annet tekst, bakgrunn og fokus. Portefølje viser standardtemaet Tusj. Bytt tema øverst på siden for å se det samme eksemplet med andre farger og skrifter.', example: 'interface-standard' },
   { kind: 'Komponent', label: 'Komponenter', description: 'En komponent løser én oppgave. En valgliste lar deg for eksempel velge overflate på papiret.', example: 'select' },
   { kind: 'Molekyl', label: 'Molekyler', description: 'Et molekyl setter flere komponenter sammen til én kontroll. Tabellfilteret kombinerer søk, visningsvalg, antall treff og nullstilling.', example: 'selection-filters' },
   { kind: 'Mønster', label: 'Mønstre', description: 'Et mønster beskriver en handlingsrekke. Åpne et notat, les det og gå tilbake til trefflisten uten å miste plassen.', example: 'note-review' },

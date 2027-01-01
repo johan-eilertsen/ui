@@ -23,7 +23,7 @@ export function PopoverSample() {
         </Popover>
         <Popover>
           <PopoverTrigger render={<Button variant="outline" className={actionClass} />}>Fiberretning</PopoverTrigger>
-          <PopoverContent aria-label="Fiberretning">Brett langs fibrene for å få en penere brett.</PopoverContent>
+          <PopoverContent aria-label="Fiberretning">Brett langs fibrene for å få en jevn kant.</PopoverContent>
         </Popover>
         <Button variant="ghost" className={actionClass} aria-pressed={marked} onClick={() => setMarked(!marked)}>Merk prøve</Button>
       </div>
