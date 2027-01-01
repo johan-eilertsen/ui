@@ -22,7 +22,7 @@ test('switches the whole sheet directly without fetching or resetting specimens'
   const portfolio = themes.getByRole('button', { name: 'Portefølje' })
   await expect(portfolio).toHaveAttribute('aria-pressed', 'true')
   await expect(themes).toBeInViewport({ ratio: 1 })
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(235, 233, 223)')
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(238, 238, 232)')
 
   await choose(page, 'Format', 'Print')
   await choose(page, 'Sort by', 'Name A–Z')
@@ -42,7 +42,7 @@ test('switches the whole sheet directly without fetching or resetting specimens'
     ['nordoy', 'Nordøy', 'Fraunces', 500, 'Source Sans 3', 350, '3px', 'rgb(244, 239, 228)', 'rgb(251, 247, 239)'],
     ['hysvaer', 'Hysvær', 'Newsreader', 500, 'Public Sans', 400, '6px', 'oklch(0.965 0.012 89)', 'lab(98.2947 0.0286698 2.67313)'],
     ['ink', 'Ink', 'Georgia', 400, 'system-ui', 400, '8px', 'rgb(23, 29, 39)', 'rgb(32, 41, 54)'],
-    ['portfolio', 'Portefølje', 'Newsreader', 300, 'IBM Plex Mono', 400, '8px', 'rgb(235, 233, 223)', 'rgb(245, 243, 235)'],
+    ['portfolio', 'Portefølje', 'Newsreader', 300, 'IBM Plex Mono', 400, '8px', 'rgb(238, 238, 232)', 'rgb(255, 254, 251)'],
   ] as const) {
     const choice = themes.getByRole('button', { name: label })
     await choice.focus()
@@ -398,7 +398,7 @@ test('ports the note dialog over the catalog, restores focus and supports both t
   const search = section.getByRole('searchbox', { name: 'Search notes' })
   const theme = page.getByRole('button', { name: 'Ink', exact: true })
 
-  for (const [name, query, color] of [['Paper grain', 'paper', 'rgb(245, 243, 235)'], ['Type proof', 'type', 'rgb(32, 41, 54)']] as const) {
+  for (const [name, query, color] of [['Paper grain', 'paper', 'rgb(255, 254, 251)'], ['Type proof', 'type', 'rgb(32, 41, 54)']] as const) {
     if (query === 'type') await theme.click()
     await search.fill(query)
     if (query === 'paper') {

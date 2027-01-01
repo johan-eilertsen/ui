@@ -1,32 +1,11 @@
 :root {
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   color-scheme: light;
-  --background: #ebe9df;
-  --foreground: #151715;
-  --card: #f5f3eb;
-  --card-foreground: var(--foreground);
-  --popover: var(--card);
-  --popover-foreground: var(--foreground);
-  --primary: var(--foreground);
-  --primary-foreground: var(--background);
-  --secondary: #dddbd1;
-  --secondary-foreground: var(--foreground);
-  --muted: #e3e1d7;
-  --muted-foreground: #595c55;
-  --accent: #edd7ca;
-  --accent-foreground: var(--foreground);
-  --destructive: #9f3226;
-  --destructive-foreground: #fff;
-  --border: #c3c1b6;
-  --input: #827f72;
-  --ring: #ad3018;
   --success: #346345;
   --success-foreground: #fff;
   --warning: #8a540b;
   --warning-foreground: #fff;
   --info: #35557c;
   --info-foreground: #fff;
-  --signal: #e64020;
   --header-surface: var(--background);
   --diagram: var(--secondary);
   --diagram-grid: #b9b6a9;
@@ -36,20 +15,21 @@
   --sample-clay-ink: #872c1d;
   --sample-sky-ink: #324a51;
   --sample-moss-ink: #475238;
-  --radius: 8px;
   --system-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
-  --mono-font: 'IBM Plex Mono', var(--system-mono);
+  --mono-font: var(--font-mono);
   --body-font: var(--mono-font);
   --body-weight: 400;
-  --display-font: Newsreader, Georgia, serif;
+  --display-font: var(--font-display);
   --display-weight: 300;
   --display-leading: .96;
   --display-tracking: -.045em;
-  --display-accent: var(--ring);
+  --display-accent: var(--signal);
   --display-emphasis: normal;
 }
 
 :root[data-theme='nordoy'] {
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --destructive-foreground: #fff;
   --background: #f4efe4;
   --foreground: #172635;
   --card: #fbf7ef;
@@ -85,6 +65,8 @@
 }
 
 :root[data-theme='hysvaer'] {
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --destructive-foreground: #fff;
   --background: oklch(0.965 0.012 89);
   --foreground: oklch(0.235 0.021 194);
   --card: lab(98.2947% .0286698 2.67313);
@@ -125,6 +107,7 @@
 }
 
 :root[data-theme='ink'] {
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   color-scheme: dark;
   --background: #171d27;
   --foreground: #f4f0e7;
@@ -139,6 +122,7 @@
   --accent-foreground: #ffd9c8;
   --destructive: #f29a96;
   --destructive-foreground: #321412;
+  --radius: 8px;
   --border: #3f4a5a;
   --input: #6f7d90;
   --ring: #f1a183;
