@@ -1,3 +1,4 @@
+import { inspect } from './check-public.mjs'
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
@@ -44,6 +45,7 @@ const itemGroups = new Map([
 const itemsFor = (item) => itemGroups.get(item) ?? [item]
 const usesTable = (item) => itemsFor(item).includes('table-controls')
 const cli = resolve('node_modules/shadcn/dist/index.js')
+await inspect()
 const root = await mkdtemp(join(tmpdir(), 'assembly-install-'))
 const { server, url } = await servePages()
 const selectPath = 'app/widgets/primitives/select.tsx'

@@ -109,7 +109,7 @@ npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.16.0/selection.json --dr
 npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.16.0/selection.json
 ```
 
-`selection` installs `Selection`, `compare`, and the types `SelectionColumn`, `SelectionProps` and `SelectionSort` at `components/assembly/selection.tsx` under your shadcn components alias. It includes the existing `table-controls` and `button` sources and pins `@tanstack/react-table@9.3.1`. Use `--diff` on affected files before replacing existing controls. If your build uses the Assembly checker, update the namespace, reinstall the v0.16.0 `build-check`, keep the trusted `selection.json` payload alongside the other v0.16.0 payloads and list `selection` in the check command. The selection payload already covers both bundled controls.
+`selection` installs `Selection`, `compare`, and the types `SelectionColumn`, `SelectionProps` and `SelectionSort` at `components/assembly/selection.tsx` under your shadcn components alias. It includes the existing `table-controls` and `button` sources and pins `@tanstack/react-table@9.3.8`. Use `--diff` on affected files before replacing existing controls. If your build uses the Assembly checker, update the namespace, reinstall the v0.16.0 `build-check`, keep the trusted `selection.json` payload alongside the other v0.16.0 payloads and list `selection` in the check command. The selection payload already covers both bundled controls.
 
 ```tsx
 <Selection
@@ -375,6 +375,8 @@ On a mismatch, inspect `catalog-visual-differences` in GitHub Actions (retained 
 ### Upgrading to v0.16.0
 
 Start from a clean v0.15.1 consumer. Save the exact revision and record each installed item, payload and local customization. Run the pinned CLI with --dry-run and --diff for the items in use. Update the namespace, build-check, original payloads, sources, lockfiles and interface-standard together. Preserve explicit themes. The default catalog now inherits the shipped palette. Test the real document root and portals after updating.
+
+Run `node scripts/plan-upgrade.mjs v0.15.1 selection-filters interface-standard` with the consumer's current version and installed item names. The report lists touched upstream files and dependency changes, and emits a pinned dry run and rollback URL per item. It refuses unknown releases, missing items and ambiguous source files. It never writes to the consumer. Verify the trusted payloads and consumer build separately.
 
 Install the new items only where needed. Rebuild with both clean installs, check translations, run the interaction suites and verify the published revision with a round trip from its entry point. An unknown revision, mismatched payload or failed journey blocks confirmation. For rollback restore the saved revision including both lockfiles, remove files introduced by the upgrade and repeat those checks against v0.15.1.
 

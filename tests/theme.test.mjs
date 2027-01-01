@@ -18,3 +18,15 @@ test('rejects independent filter dialogs and a filterable table without a contai
     assert.ok(uiViolations('src/app.tsx', source).length)
   }
 })
+
+test('reviews actual pinned source changes and fails closed on unknown inputs', async () => {
+  const { planUpgrade } = await import('../scripts/plan-upgrade.mjs')
+  const { changes } = await planUpgrade('v0.15.1', ['interface-standard', 'selection-filters', 'button'])
+  assert.ok(changes[0].files.includes('standard/portfolio.css'))
+  assert.ok(changes[1].files.includes('src/components/assembly/selection-filters.tsx'))
+  assert.equal(changes[2].changed, false)
+  assert.ok(changes[1].rollback.endsWith('v0.15.1/selection-filters.json'))
+  await assert.rejects(planUpgrade('latest', ['button']), /Unknown source/)
+  await assert.rejects(planUpgrade('v0.15.1', ['unregistered']), /Unknown registry item/)
+  await assert.rejects(planUpgrade('v0.15.1', []), /Specify/)
+})
