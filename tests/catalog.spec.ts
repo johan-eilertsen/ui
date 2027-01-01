@@ -277,7 +277,12 @@ test('resolves registry, license and home links from both catalog paths', async 
     const fontLicense = await page.getByRole('link', { name: 'Skriftlisenser' }).evaluate((element: HTMLAnchorElement) => element.href)
     const fontResponse = await request.get(fontLicense)
     expect.soft(fontResponse.status(), `${path} font licenses`).toBe(200)
-    if (fontResponse.ok()) expect.soft((await fontResponse.text()).match(/SIL OPEN FONT LICENSE Version 1\.1/g)).toHaveLength(5)
+    if (fontResponse.ok()) {
+      const licenses = await fontResponse.text()
+      expect.soft(licenses.match(/SIL OPEN FONT LICENSE Version 1\.1/g)).toHaveLength(7)
+      expect.soft(licenses).toContain('The Figtree Project Authors')
+      expect.soft(licenses).toContain('The Archivo Project Authors')
+    }
     const home = await page.getByRole('link', { name: 'Assembly UI, forsiden' }).evaluate((element: HTMLAnchorElement) => element.pathname)
     expect.soft(home, `${path} home`).toBe('/')
   }
