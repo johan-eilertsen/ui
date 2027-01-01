@@ -44,22 +44,22 @@ function SourceLink({ item, label }: { item: InstallItem; label?: string }) {
 }
 
 type SpecimenProps = {
-  index: string
-  title: string
   summary: string
   usage: string
   children: ReactNode
 } & ({ item: InstallItem & keyof typeof rules; installItems?: never } | {
-  item: 'data-table' | 'fields' | 'interface-standard' | 'note-review' | 'material-card' | 'writing-fields' | 'proof-actions'
+  item: 'print-order' | 'data-table' | 'fields' | 'interface-standard' | 'note-review' | 'material-card' | 'writing-fields' | 'proof-actions'
   installItems: readonly { item: InstallItem; label: string }[]
 })
 
-export function Specimen({ index, item, installItems, title, summary, usage, children }: SpecimenProps) {
+export function Specimen({ item, installItems, summary, usage, children }: SpecimenProps) {
+  const { name: title, number } = entries.find(entry => entry.id === item)!
   return (
     <section id={item} className="specimen" aria-labelledby={`${item}-title`}>
       <header className="specimen-title">
-        <span className="specimen-index" aria-hidden="true">{index} /</span>
+        <span className="specimen-index" aria-hidden="true">{number} /</span>
         <div>
+          <div className="eyebrow">{rules[item][0]}</div>
           <h2 id={`${item}-title`}>{title}</h2>
           <p>{summary}</p>
         </div>
@@ -111,7 +111,51 @@ const rules = {
   'page-states': ['Pattern', 'Show a local status, recovery or a transient result.', 'Do not hide a critical error in a toast.', 'Check pending, empty, failure, retry and confirmed data.'],
   explorer: ['Pattern', 'Share a stable ID between several views.', 'Do not use the map as the only way to select.', 'Navigate in both directions and verify the same selected place.'],
   'data-table': ['Template', 'Filter, sort and compare a collection.', 'Avoid additional filter controls beside the search.', 'Try a long label, an empty result and a hidden selection.'],
+  'print-order': ['Page', 'Give a print job its own format, quantity and review step.', 'Keep job data in the page.', 'Change a choice, review the ticket and return to the same values.'],
 } as const
+
+const levels = [
+  { kind: 'Foundation', label: 'Foundations', description: 'A theme assigns values to shared roles such as text, surface and focus. Switch themes to see the same controls in different type and color.', example: 'interface-standard' },
+  { kind: 'Primitive', label: 'Components', description: 'A primitive handles one interaction. Select lets you pick a paper finish from a short list.', example: 'select' },
+  { kind: 'Molecule', label: 'Molecules', description: 'A molecule combines components into one control. A table filter pairs a search field with view actions, a count and a reset.', example: 'selection-filters' },
+  { kind: 'Pattern', label: 'Patterns', description: 'A pattern describes a sequence. In note review, open a note, read it and return to the search results without losing your place.', example: 'note-review' },
+  { kind: 'Template', label: 'Templates', description: 'A template arranges controls and patterns for a recurring task. A form can collect print options and check a date range for any job.', example: 'fields' },
+  { kind: 'Page', label: 'Pages', description: 'A page fills a template with a specific task and data. Set up a poster run and review the resulting job ticket.', example: 'print-order' },
+] as const
+
+const names = {
+  'interface-standard': 'Theme & navigation',
+  'select': 'Select',
+  'table-controls': 'Table controls',
+  'combobox': 'Combobox',
+  'alert': 'Alert',
+  'sheet': 'Sheet',
+  'popover': 'Popover',
+  'slider': 'Slider',
+  'tabs': 'Tabs',
+  'list-controls': 'List controls',
+  'material-card': 'Card, Badge & Skeleton',
+  'writing-fields': 'Label & Textarea',
+  'filter-combobox': 'Filter combobox',
+  'selection': 'Selection',
+  'selection-filters': 'Selection filters',
+  'note-review': 'Note review',
+  'proof-actions': 'Menu & Alert dialog',
+  'selection-comparison': 'Selection comparison',
+  'page-states': 'Page states',
+  'explorer': 'Map and gallery',
+  'fields': 'Form template',
+  'data-table': 'Collection template',
+  'print-order': 'Print order',
+} satisfies Record<keyof typeof rules, string>
+
+const entries = (Object.keys(names) as (keyof typeof names)[]).map((id, index) => ({
+  id, name: names[id], number: String(index + 1).padStart(2, '0'),
+}))
+
+export const groups = levels.map(level => ({
+  ...level, items: entries.filter(({ id }) => rules[id][0] === level.kind),
+}))
 
 function Guidance({ item }: { item: keyof typeof rules }) {
   const [kind, use, avoid, test] = rules[item]
