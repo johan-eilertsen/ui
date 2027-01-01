@@ -28,7 +28,7 @@
 }
 
 :root[data-theme='nordoy'] {
-  --font-mono: var(--system-mono);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   --destructive-foreground: #fff;
   --background: #f4efe4;
   --foreground: #172635;
@@ -65,7 +65,7 @@
 }
 
 :root[data-theme='hysvaer'] {
-  --font-mono: var(--system-mono);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   --destructive-foreground: #fff;
   --background: oklch(0.965 0.012 89);
   --foreground: oklch(0.235 0.021 194);
@@ -107,7 +107,7 @@
 }
 
 :root[data-theme='ink'] {
-  --font-mono: var(--system-mono);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   color-scheme: dark;
   --background: #171d27;
   --foreground: #f4f0e7;
