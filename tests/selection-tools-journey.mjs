@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { writeFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
-import { chromium, expect } from '@playwright/test'
+import { expect } from '@playwright/test'
+import { withInstallBrowser } from './install-browser.mjs'
 import { buttonLabelProblems } from '../scripts/check-button-labels.mjs'
 import { servePages } from '../scripts/serve-pages.mjs'
 
@@ -177,20 +178,20 @@ export async function selectionToolsJourney(page, scope, evidence) {
 
 export async function installedSelectionToolsJourney(cwd) {
   const { server, url } = await servePages(0, join(cwd, 'dist'))
-  let browser
   try {
-    browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROME === '1' ? 'chrome' : undefined })
-    const page = await browser.newPage({ viewport: { width: 1280, height: 950 } })
-    const errors = []
-    page.on('pageerror', (error) => errors.push(error.message))
-    await page.goto(url)
-    const root = page.locator('#root')
-    const evidence = process.env.ASSEMBLY_SELECTION_TOOLS_EVIDENCE
-    await expect(page.locator('body')).toHaveCSS('padding-inline-start', '12px')
-    await expect(page.locator('body')).toHaveCSS('padding-inline-end', '12px')
-    await selectionToolsJourney(page, root, evidence && join(evidence, basename(cwd)))
-    assert.deepEqual(errors, [])
+    await withInstallBrowser({ channel: process.env.PLAYWRIGHT_CHROME === '1' ? 'chrome' : undefined }, async (browser) => {
+      const page = await browser.newPage({ viewport: { width: 1280, height: 950 } })
+      const errors = []
+      page.on('pageerror', (error) => errors.push(error.message))
+      await page.goto(url)
+      const root = page.locator('#root')
+      const evidence = process.env.ASSEMBLY_SELECTION_TOOLS_EVIDENCE
+      await expect(page.locator('body')).toHaveCSS('padding-inline-start', '12px')
+      await expect(page.locator('body')).toHaveCSS('padding-inline-end', '12px')
+      await selectionToolsJourney(page, root, evidence && join(evidence, basename(cwd)))
+      assert.deepEqual(errors, [])
+    })
   } finally {
-    try { await browser?.close() } finally { await new Promise((done) => server.close(done)) }
+    await new Promise((done) => server.close(done))
   }
 }

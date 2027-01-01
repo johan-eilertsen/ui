@@ -5,7 +5,8 @@ import { tmpdir } from 'node:os'
 import { pathToFileURL } from 'node:url'
 import { dirname, join, resolve } from 'node:path'
 import { promisify } from 'node:util'
-import { chromium, expect } from '@playwright/test'
+import { expect } from '@playwright/test'
+import { withInstallBrowser } from '../tests/install-browser.mjs'
 import { servePages } from './serve-pages.mjs'
 import { selectionJourney } from '../tests/selection-install-journey.mjs'
 import { installedSelectionToolsJourney } from '../tests/selection-tools-journey.mjs'
@@ -413,8 +414,7 @@ async function upgradeStandardAndRollback(cwd) {
 async function exerciseStandard(cwd) {
   const { server: preview, url: local } = await servePages(0, join(cwd, 'dist'))
   try {
-    const browser = await chromium.launch({ channel: 'chrome' })
-    try {
+    await withInstallBrowser({ channel: 'chrome' }, async (browser) => {
       const page = await browser.newPage({ viewport: { width: 320, height: 430 }, reducedMotion: 'reduce' })
       const errors = []
       page.on('pageerror', (error) => errors.push(error.message))
@@ -437,9 +437,7 @@ async function exerciseStandard(cwd) {
       await page.keyboard.press('Escape')
       await expect(trigger).toBeFocused()
       assert.deepEqual(errors, [])
-    } finally {
-      await browser.close()
-    }
+    })
   } finally {
     await new Promise((done) => preview.close(done))
   }
@@ -505,8 +503,7 @@ async function upgradeInteractiveAndRollback(cwd) {
 async function exerciseInteractive(cwd) {
   const { server: preview, url: local } = await servePages(0, join(cwd, 'dist'))
   try {
-    const browser = await chromium.launch({ channel: 'chrome' })
-    try {
+    await withInstallBrowser({ channel: 'chrome' }, async (browser) => {
       const page = await browser.newPage({ reducedMotion: 'no-preference' })
       const errors = []
       page.on('pageerror', (error) => errors.push(error.message))
@@ -552,9 +549,7 @@ async function exerciseInteractive(cwd) {
       await expect(page.getByRole('tabpanel', { name: 'Satin finish' })).toBeVisible()
       await expect(pin).toHaveAttribute('aria-pressed', 'false')
       assert.deepEqual(errors, [])
-    } finally {
-      await browser.close()
-    }
+    })
   } finally {
     await new Promise((done) => preview.close(done))
   }
@@ -589,8 +584,7 @@ async function checkInteractiveItems() {
 async function exerciseChoices(cwd) {
   const { server: preview, url: local } = await servePages(0, join(cwd, 'dist'))
   try {
-    const browser = await chromium.launch({ channel: 'chrome' })
-    try {
+    await withInstallBrowser({ channel: 'chrome' }, async (browser) => {
       const page = await browser.newPage()
       const errors = []
       page.on('pageerror', (error) => errors.push(error.message))
@@ -638,9 +632,7 @@ async function exerciseChoices(cwd) {
       await page.getByRole('combobox', { name: 'Default batch' }).click()
       await expect(page.locator('[data-slot=select-content]').filter({ has: page.getByRole('option', { name: 'Default' }) })).toHaveAttribute('data-align-trigger', 'true')
       assert.deepEqual(errors, [])
-    } finally {
-      await browser.close()
-    }
+    })
   } finally {
     await new Promise((done) => preview.close(done))
   }
@@ -650,8 +642,7 @@ async function exerciseChoices(cwd) {
 async function exerciseHeights(cwd, themed) {
   const { server: preview, url: local } = await servePages(0, join(cwd, 'dist'))
   try {
-    const browser = await chromium.launch({ channel: 'chrome' })
-    try {
+    await withInstallBrowser({ channel: 'chrome' }, async (browser) => {
       const ids = ['select-default', 'select-small', 'field-default', 'field-small', 'file',
         'button-default', 'button-small', 'button-large', 'button-xs', 'icon-default', 'icon-small', 'icon-large', 'icon-xs',
         'note', 'note-compact']
@@ -733,9 +724,7 @@ async function exerciseHeights(cwd, themed) {
         assert.deepEqual(errors, [])
         await page.close()
       }
-    } finally {
-      await browser.close()
-    }
+    })
   } finally {
     await new Promise((done) => preview.close(done))
   }
@@ -955,8 +944,7 @@ async function upgradeGuidanceAndRollback(cwd, old) {
 async function exerciseFilterCombobox(cwd) {
   const { server: preview, url: local } = await servePages(0, join(cwd, 'dist'))
   try {
-    const browser = await chromium.launch({ channel: 'chrome' })
-    try {
+    await withInstallBrowser({ channel: 'chrome' }, async (browser) => {
       const page = await browser.newPage({ viewport: { width: 390, height: 600 } })
       const errors = []
       page.on('pageerror', (error) => errors.push(error.message))
@@ -993,9 +981,7 @@ async function exerciseFilterCombobox(cwd) {
       await expect(status).toHaveText('Ingen filtre')
       await expect(list).toBeHidden()
       assert.deepEqual(errors, [])
-    } finally {
-      await browser.close()
-    }
+    })
   } finally {
     await new Promise((done) => preview.close(done))
   }
@@ -1087,8 +1073,7 @@ createRoot(document.getElementById('root')!).render(<Proof />)
   assert.match(advice, /Tailwind-unknown occurrences.*match local CSS/)
   const { server: preview, url: pageUrl } = await servePages(0, join(cwd, 'dist'))
   try {
-    const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROME === '1' ? 'chrome' : undefined })
-    try {
+    await withInstallBrowser({ channel: process.env.PLAYWRIGHT_CHROME === '1' ? 'chrome' : undefined }, async (browser) => {
       const page = await browser.newPage({ viewport: { width: 390, height: 640 } })
       const { textLayoutProblems, responseProblems, contrastResults } = await import(pathToFileURL(join(cwd, 'scripts/check-ui-journey.mjs')).href)
       await page.goto(pageUrl)
@@ -1107,7 +1092,7 @@ createRoot(document.getElementById('root')!).render(<Proof />)
       const region = page.getByRole('main')
       assert.deepEqual(await textLayoutProblems(region), [])
       assert.deepEqual((await contrastResults(region)).violations, [])
-    } finally { await browser.close() }
+    })
   } finally { await new Promise((done) => preview.close(done)) }
   for (const path of [...extraCheckerPaths, payloadPath(current, 'button'), localStyle, picker, 'assembly.routes.json', payloadPath(current, 'picker-theme')]) await rm(join(cwd, path))
   for (const [path, content] of saved) await put(cwd, path, content)

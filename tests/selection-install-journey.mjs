@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { chromium, expect } from '@playwright/test'
+import { expect } from '@playwright/test'
+import { withInstallBrowser } from './install-browser.mjs'
 import { servePages } from '../scripts/serve-pages.mjs'
 
 export async function selectionJourney(cwd) {
   const { server: preview, url: pageUrl } = await servePages(0, join(cwd, 'dist'))
   try {
-    const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHROME === '1' ? 'chrome' : undefined })
-    try {
+    await withInstallBrowser({ channel: process.env.PLAYWRIGHT_CHROME === '1' ? 'chrome' : undefined }, async (browser) => {
       const page = await browser.newPage({ viewport: { width: 1440, height: 950 } })
       const errors = []
       page.on('pageerror', (error) => errors.push(error.message))
@@ -124,6 +124,6 @@ export async function selectionJourney(cwd) {
       await expect(table.locator('td[colspan="3"]')).toHaveCount(1)
       await expect(count).toHaveText('0 av 0 rader')
       assert.deepEqual(errors, [])
-    } finally { await browser.close() }
+    })
   } finally { await new Promise((done) => preview.close(done)) }
 }

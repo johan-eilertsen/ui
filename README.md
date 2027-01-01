@@ -326,6 +326,13 @@ npm run test:browser
 
 The catalog is a client-rendered single page with anchor navigation, local state, and synthetic data. Its [themes](DESIGN.md) apply only to the catalog. Vite builds root-relative asset URLs for deployment at the domain root. The registry index is available at `/r/`. `npm run build` runs TypeScript, UI quality checks, snapshot comparison, and an allowlist of publishable files and URL origins. It writes only the app, license notices and versioned registry files to `dist/`. The catalog embeds its Latin WOFF2 fonts in the stylesheet and publishes the pinned packages' OFL 1.1 notices at `/FONT-LICENSES.txt`; neither is included in the registry. `test:install` serves the build over loopback HTTP and exercises real shadcn installs, alias rewriting, both RSC modes, consumer builds that reject violations before bundling, and rollback. Browser tests cover button label geometry and naming plus pointer, keyboard and touch interactions, including anchored popover focus, reduced motion, quarter-step slider values and manual tab selection. Set `PLAYWRIGHT_CHROME=1` to use locally installed Chrome for `test:browser` and to also exercise the installed esbuild consumer in `test:install`.
 
+On macOS outside GitHub Actions, local suites using the same setup share two
+browser worker slots, including runs with `CI=1`. The catalog requests two by
+default. Use `npm run test:browser -- --workers=1` to leave one slot available.
+Visual comparisons and each browser launched by the installation tests use one
+slot. A busy run waits up to ten minutes for capacity. Playwright rejects
+worker counts above the local limit.
+
 ### Review visual changes
 
 The pull request workflow builds the recorded base commit and the proposed merge commit, then compares their catalog renders in the same pinned Playwright Chromium on one runner. It uses the catalog's embedded fonts and synthetic sample data; the test pages cannot fetch external resources. The five comparisons cover a filtered table, an open combobox, an invalid field, a keyboard-focused dialog and a narrow table at 200% text size. The invalid state uses an empty required field and supplies a synthetic inline error to the rendered textarea; this does not test the browser's validation tooltip. Before comparing pixels, the test verifies the candidate release number against package.json and gives both version badges identical sample text. The comparison freezes motion and uses desktop Chromium at CSS viewport widths of 390 and 1440 px, plus a 320 px stress case. It does not replace touch, interaction or accessibility checks.
