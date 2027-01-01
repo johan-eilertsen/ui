@@ -18,7 +18,9 @@ export function TryExample({ name, children }: { name: string; children: ReactNo
   )
 }
 
-const papers = ['Cotton', 'Linen', 'Vellum'].map(label => ({ id: label, label, category: 'Paper' }))
+const papers = ['Cotton', 'Linen', 'Vellum'].map(label => ({
+  id: label, label, category: 'Paper', tab: label === 'Vellum' ? 'smooth' : 'textured',
+}))
 const stock = Array.from({ length: 200 }, (_, i) => ({
   id: String(i + 1).padStart(3, '0'), paper: papers[i % papers.length]!.id, weight: 90 + 10 * (i % 12),
 }))
@@ -38,12 +40,14 @@ export function CollectionDemo() {
           (!filters.length || filters.some(item => item.id === row.paper))}
         resultLabel={(shown, total) => long ? shown + ' av ' + total + ' tilgjengelige papirprøver' : shown + ' of ' + total}
         empty={<EmptyState message="No paper matches. Clear a filter or change the search." />}
-        filter={{ query, onQueryChange: setQuery, items: papers, value: choices, onValueChange: setChoices,
+        filter={{ query, onQueryChange: setQuery, items: papers,
+          tabs: [{ id: 'textured', label: long ? 'Struktur' : 'Textured' }, { id: 'smooth', label: long ? 'Glatt' : 'Smooth' }], value: choices, onValueChange: setChoices,
           onReset: () => { setQuery(''); setChoices([]) },
           actions: [{id: 'weight', label: weight ? 'Hide weight' : 'Show weight', run: () => setWeight(!weight)}],
           texts: { searchLabel: 'Search paper samples', searchPlaceholder: long ? 'Søk etter papirtype eller prøvenummer' : 'Paper or number',
             more: 'Sample actions', reset: long ? 'Nullstill' : 'Reset', clearText: 'Clear search', clearChoices: 'Clear papers',
-            filter: { label: 'Sample filters', emptyText: 'No other papers', triggerLabel: 'Choose paper',
+            filter: { tabsLabel: long ? 'Papirflate' : 'Paper finish', allLabel: long ? 'Alle' : 'All',
+              label: 'Sample filters', emptyText: 'No other papers', triggerLabel: 'Choose paper',
               editLabel: item => 'Edit ' + item.label, removeLabel: item => 'Remove ' + item.label,
               markedLabel: item => item.label + ' selected. Press Backspace again to remove.' } } }}
         texts={{ showMore: 'Show more', rowCount: (n,total) => n + ' of ' + total + ' rows shown' }}

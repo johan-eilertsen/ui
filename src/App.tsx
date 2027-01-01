@@ -280,12 +280,12 @@ export function App() {
                 <WritingSample />
               </Specimen>
               <Specimen item="filter-combobox" summary="Choose a material, then select its name to change it or × to remove it." usage={`<FilterCombobox
-  items={matchingChoices} value={filters} inputValue={query}
+  tabs={groups} items={matchingChoices} value={filters} inputValue={query}
   open={open} editingId={editingId}
   onValueChange={setFilters} onInputValueChange={setQuery}
   onOpenChange={setOpen} onEditingIdChange={setEditingId}
   texts={{
-    label: 'Workshop filters', placeholder: 'Search',
+    label: 'Workshop filters', placeholder: 'Search', allLabel: 'All', tabsLabel: 'Choice groups',
     triggerLabel: 'Show workshop choices', emptyText: 'No matching choices.',
     editLabel: (item) => \`Edit \${item.category}: \${item.label}\`,
     removeLabel: (item) => \`Remove \${item.category}: \${item.label}\`,

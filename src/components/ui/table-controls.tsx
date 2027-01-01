@@ -75,7 +75,9 @@ export function SortButton({ label, direction, onClick }: SortButtonProps) {
       type="button"
       onClick={onClick}
       data-direction={direction || 'none'}
-      className={cn(button, 'px-2 text-start hover:bg-muted', direction && 'bg-accent text-accent-foreground')}
+      className={cn(button, 'px-2 text-start', direction
+        ? 'bg-primary font-semibold text-primary-foreground hover:underline'
+        : 'hover:bg-muted')}
     >
       {label}<Icon className="size-4 shrink-0" aria-hidden="true" />
     </Button>

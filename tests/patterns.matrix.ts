@@ -31,6 +31,13 @@ for (const width of [320,390,768,1024,1260]) {
       await section.getByRole('switch').click()
       const roles = {background:'#eeeee8', foreground:'#212421', signal:'#be321d'}
       await checkInterface(page, {filters:3, tables:1, roles})
+      await input.click()
+      const tabs = page.getByRole('tablist', {name:'Papirflate'})
+      await tabs.getByRole('tab',{name:'Glatt'}).click()
+      await expect(page.getByRole('option')).toHaveText(['Vellum'])
+      await expect(section.locator('[data-slot=table-filter-count]')).toContainText('200 av 200')
+      await tabs.getByRole('tab',{name:'Alle'}).click()
+      await expect(page.getByRole('option')).toHaveCount(3)
       await input.fill('Cotton')
       await page.getByRole('option',{name:'Cotton',exact:true}).click()
       const count = section.locator('[data-slot=table-filter-count]')

@@ -967,6 +967,14 @@ async function exerciseFilterCombobox(cwd) {
       const list = page.getByRole('listbox')
       const status = page.locator('p[role=status]')
       const preset = page.getByRole('button', { name: 'Bruk lagret filter' })
+      await input.click()
+      const tabs = page.getByRole('tablist', { name: 'Grupper' })
+      await tabs.getByRole('tab', { name: 'Overflate' }).click()
+      await expect(list.getByRole('option')).toHaveText(['Silkematt'])
+      await expect(status).toHaveText('Ingen filtre')
+      await tabs.getByRole('tab', { name: 'Alle' }).click()
+      await expect(list.getByRole('option')).toHaveCount(4)
+      await input.press('Escape')
       await preset.click()
       await expect(input).toBeFocused()
       await expect(input).toHaveValue('a')
@@ -1006,13 +1014,13 @@ async function checkFilterCombobox(cwd, rsc) {
   const installed = await read(cwd, path)
   const snapshotPath = payloadPath(current, 'filter-combobox')
   const snapshot = JSON.parse(await read(cwd, snapshotPath))
-  for (const dependency of ['button', 'combobox']) {
+  for (const dependency of ['button', 'combobox', 'tabs']) {
     assert.match(installed, new RegExp(`from ['"]~/widgets/primitives/${dependency}['"]`))
     assert.match(await read(cwd, primitivePath(dependency)), /from ["']~\/shared\/cn["']/)
   }
   assert.equal(/^['"]use client['"]/.test(installed), rsc)
   if (process.env.PLAYWRIGHT_CHROME === '1') await exerciseFilterCombobox(cwd)
-  for (const name of ['filter-combobox', 'combobox', 'button']) {
+  for (const name of ['filter-combobox', 'combobox', 'button', 'tabs']) {
     const source = primitivePath(name)
     await rejectBuild(cwd, source, `${await read(cwd, source)}\nexport const changed = true\n`, /Assembly source drift/)
   }
@@ -1020,7 +1028,7 @@ async function checkFilterCombobox(cwd, rsc) {
   await rejectBuild(cwd, 'app/features/stock/local.tsx', 'export const field = <input />\n', /native form field/)
   await rejectBuild(cwd, 'app/features/stock/local.tsx', 'export const layout = <div className="px-[13px]" />\n', /local spacing overrides/)
   await build(cwd, current)
-  console.log(`FilterCombobox, RSC ${rsc}: verified aliases, all three pinned sources, and six invalid builds stopped before bundling.`)
+  console.log(`FilterCombobox, RSC ${rsc}: verified aliases, all four pinned sources, and seven invalid builds stopped before bundling.`)
 }
 
 async function upgradeFilterComboboxAndRollback(cwd, old) {
@@ -1042,7 +1050,7 @@ async function upgradeFilterComboboxAndRollback(cwd, old) {
   assert.equal(withoutClientDirective(await read(cwd, primitivePath('combobox'))), upgradedCombobox)
   await build(cwd, current)
   await checkFilterCombobox(cwd, false)
-  const added = [...extraCheckerPaths, filterPath, primitivePath('filter-combobox'), primitivePath('button'), payloadPath(current, 'filter-combobox')]
+  const added = [...extraCheckerPaths, filterPath, primitivePath('filter-combobox'), primitivePath('tabs'), primitivePath('button'), payloadPath(current, 'filter-combobox')]
   for (const path of added) await rm(join(cwd, path))
   for (const [path, contents] of saved) await put(cwd, path, contents)
   await npm(cwd, 'ci', '--prefix', 'scripts/assembly-check', '--strict-peer-deps', '--no-fund')
@@ -1242,7 +1250,12 @@ async function checkSelectionTools() {
     for (const item of selectionTools) {
       const path = checkerItemPath(item)
       const source = await read(cwd, path)
-      assert.equal(/^['"]use client['"]/.test(source), rsc)
+      const snapshot = JSON.parse(await read(cwd, payloadPath(current, item)))
+      const original = snapshot.files.find(file => file.path === `src/components/assembly/${item}.tsx`).content
+      assert.match(original, /^['"]use client['"]/)
+      const aliased = original.replaceAll('@/lib/utils', '~/shared/cn').replaceAll('@/components/ui/', '~/widgets/primitives/')
+      const expected = rsc || source === aliased ? aliased : aliased.replace(/^['"]use client['"];?\n\n?/, '')
+      assert.equal(source, expected, item)
       assert.match(source, /from ['"]~\/shared\/cn['"]/)
       if (item === 'selection-filters') {
         assert.match(await read(cwd, primitivePath('filter-combobox')), /from ['"]~\/widgets\/primitives\/combobox['"]/)

@@ -102,7 +102,7 @@ const rules = {
   popover: ['Primitive', 'Show context next to its source.', 'Avoid hiding essential information behind hover.', 'Click outside and check anchor and focus recovery.'],
   slider: ['Primitive', 'Adjust a numeric value within bounds.', 'Use a field for a precise unbounded value.', 'Test both limits, step size and the disabled state.'],
   tabs: ['Primitive', 'Switch related panels in place.', 'Use links for separate destinations.', 'Arrow keys move focus. Enter opens a panel.'],
-  'filter-combobox': ['Molecule', 'Search and edit several chips in one field.', 'Keep every criterion in the field.', 'Backspace marks, then removes. Escape cancels editing.'],
+  'filter-combobox': ['Molecule', 'Search and edit several chips in one field.', 'Optional tabs narrow the choices. Only selecting an option adds a filter.', 'Backspace marks, then removes. Escape cancels editing.'],
   selection: ['Molecule', 'Sort or reveal an existing list of rows.', 'Keep business rules outside the table.', 'Try an empty list, then reveal more rows and check focus.'],
   'selection-filters': ['Molecule', 'Combine text and editable choices.', 'Keep view actions separate from criteria.', 'Edit a chip, cancel and check that text and count survive.'],
   'selection-comparison': ['Pattern', 'Compare selected rows side by side.', 'Do not discard choices hidden by a search.', 'Remove a column and keep the order of remaining choices.'],
