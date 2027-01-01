@@ -80,7 +80,9 @@ test('keeps the earlier index links clear of the header at the bottom of the pag
 
 test('connects each catalog level to a working example and preserves the order on review', async ({ page }, info) => {
   if (info.project.name === 'mobile') await page.setViewportSize({ width: 320, height: 740 })
-  await page.goto('./#catalog')
+  await page.goto('./')
+  await page.getByRole('link', { name: 'From parts to pages', exact: true }).click()
+  await expect(page.locator('#levels-title')).toBeInViewport()
   const nav = page.getByRole('navigation', { name: 'Catalog index' })
   const labels = ['Foundations', 'Components', 'Molecules', 'Patterns', 'Templates', 'Pages']
   await expect(nav.getByRole('heading', { level: 3 })).toHaveText(labels)
@@ -105,5 +107,9 @@ test('connects each catalog level to a working example and preserves the order o
   await order.getByRole('button', { name: 'Revise order' }).click()
   await expect(order.getByRole('radio', { name: 'Both sides' })).toBeChecked()
   await page.addStyleTag({ content: 'html { font-size: 200% !important }' })
+  if (info.project.name === 'mobile') {
+    const title = page.locator('#table-controls-title')
+    expect(await title.evaluate(el => el.clientWidth === el.closest('header')!.clientWidth)).toBe(true)
+  }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width)
 })

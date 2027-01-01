@@ -243,6 +243,10 @@
 }
 
 @container catalog (width < 18rem) {
+  .specimen-title { display: grid; grid-template-columns: auto minmax(0, 1fr); row-gap: var(--spacing); overflow-wrap: anywhere; }
+  .specimen-title > div { display: contents; }
+  .specimen-title h2, .specimen-title p { grid-column: 1 / -1; }
+  .specimen-index { margin-block-start: 0; }
   #combobox .specimen-body, #selection-comparison .specimen-body { padding-inline: calc(var(--spacing) / 2); }
 }
 
