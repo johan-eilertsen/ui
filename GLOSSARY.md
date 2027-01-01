@@ -21,3 +21,12 @@
 - **Popover** — a non-modal information surface anchored to its trigger.
 - **Slider** — a bounded number field with one thumb per value and support for keyboard, pointer and touch input.
 - **Tabs** — a named group of choices and their associated panels. Selection and focus are separate by default.
+
+## Compositions
+
+- **TableFilter** is the public name for SelectionFilters when used with a collection. Both names reference the same implementation.
+- **DataTable** combines TableFilter and Selection. The caller owns the query, choices, filter predicate and stable row IDs.
+- **ControlGroup** keeps related controls of the same height on one axis.
+- **FormField** connects a label, control and description. An error takes the place of the hint.
+- **MapList** and **Gallery** display one selection in complementary views.
+- **Resource key** identifies one response scope. Refreshes retain data within that scope. Changing scope discards it.

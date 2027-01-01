@@ -1,3 +1,4 @@
+import { inspect } from './check-public.mjs'
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises'
@@ -39,10 +40,12 @@ const itemGroups = new Map([
   ['control-heights', heightItems],
   ['picker-actions', ['button', 'picker-theme']],
   ['selection-tools', ['selection', ...selectionTools]],
+  ['patterns', ['choice-fields','data-table','page-states','fields','explorer','interface-standard']],
 ])
 const itemsFor = (item) => itemGroups.get(item) ?? [item]
 const usesTable = (item) => itemsFor(item).includes('table-controls')
 const cli = resolve('node_modules/shadcn/dist/index.js')
+await inspect()
 const root = await mkdtemp(join(tmpdir(), 'assembly-install-'))
 const { server, url } = await servePages()
 const selectPath = 'app/widgets/primitives/select.tsx'
@@ -141,7 +144,18 @@ async function rejectBuild(cwd, path, contents, error) {
 
 async function app(cwd, item, version = current) {
   let source
-  if (item === 'interface-standard') {
+  if (item === 'patterns') {
+    source = `import { Checkbox } from '~/widgets/primitives/choice-fields'
+import { PageHeader } from '~/widgets/assembly/page-states'
+import { ControlGroup } from '~/widgets/assembly/data-table'
+import { DatePicker } from '~/widgets/assembly/fields'
+import { Gallery } from '~/widgets/assembly/explorer'
+import '~/widgets/primitives/portfolio.css'
+import '~/widgets/primitives/table-filter.css'
+const view = <main><PageHeader title="Workshop" /><ControlGroup label="Proof"><Checkbox label="Ready" checked onChange={() => {}} /></ControlGroup>
+<DatePicker label="Due" value="" onChange={() => {}} />
+<Gallery items={[{id:'a',label:'Paper'}]} value="a" label="Prints" empty="No prints" previous="Previous" next="Next" onChange={() => {}} render={item => item.label} /></main>`
+  } else if (item === 'interface-standard') {
     source = `import '~/widgets/primitives/portfolio.css'\nimport '~/widgets/primitives/table-filter.css'\nconst view = <main>Sample</main>`
   } else if (item === 'selection-tools') {
     const path = 'app/features/selection/tools.tsx'
@@ -1202,6 +1216,12 @@ async function checkSelection() {
 }
 
 async function checkSelectionTools() {
+  for (const rsc of [false, true]) {
+    const sample = await fixture('patterns-' + rsc, current, 'patterns', rsc, typescript7, false, true)
+    await build(sample, current)
+    const path = 'app/widgets/assembly/data-table.tsx'
+    await rejectBuild(sample, path, await read(sample, path) + '\nexport const changed = true\n', /Assembly source drift/)
+  }
   const standard = await fixture('interface-standard', current, 'interface-standard', false, typescript7, false, true)
   await build(standard, current)
   for (const file of ['portfolio.css','table-filter.css','navbar.mjs','check-interface.mjs']) {
