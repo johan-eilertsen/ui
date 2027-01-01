@@ -984,6 +984,13 @@ async function exerciseFilterCombobox(cwd) {
       await page.getByRole('button', { name: 'Fjern Kartong' }).click()
       await expect(input).toBeFocused()
       await expect(status).toHaveText('21')
+      await expect(input).toHaveCSS('font-size', '16px')
+      await input.press('Backspace')
+      await expect(page.locator('[data-marked]')).toHaveText('Silkematt')
+      await expect(status).toHaveText('21')
+      await input.press('Backspace')
+      await expect(input).toBeFocused()
+      await expect(status).toHaveText('Ingen filtre')
       await expect(list).toBeHidden()
       assert.deepEqual(errors, [])
     } finally {

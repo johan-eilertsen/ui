@@ -8,6 +8,12 @@ export async function checkInterface(page, { filters, theme = true } = {}) {
     const groups = slot('')
     if (groups.length !== filters) errors.push('filter-count')
     if (document.documentElement.scrollWidth > innerWidth + 1) errors.push('page-overflow')
+    if (matchMedia('(width < 48rem), (any-pointer: coarse)').matches) {
+      const fields = all('input, textarea, select, [contenteditable="true"]').filter(node =>
+        !node.matches(':disabled, [readonly], [aria-hidden="true"]') &&
+        (node.tagName !== 'INPUT' || /^(text|search|email|password|url|tel|number|date|time|datetime-local|month|week)$/.test(node.type)))
+      if (fields.some(node => parseFloat(getComputedStyle(node).fontSize) < 16)) errors.push('mobile-input-size')
+    }
     if (theme) {
       const root = getComputedStyle(document.documentElement)
       for (const token of ['background', 'foreground', 'primary', 'primary-foreground', 'border', 'ring', 'font-mono', 'control-height']) {
