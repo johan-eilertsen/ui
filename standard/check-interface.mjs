@@ -1,6 +1,6 @@
-export async function checkInterface(page, { filters, theme = true } = {}) {
+export async function checkInterface(page, { filters, theme = true, roles = {}, tables } = {}) {
   if (!Number.isSafeInteger(filters) || filters < 0) throw new Error('Specify the expected filter count')
-  const failures = await page.evaluate(({ filters, theme }) => {
+  const failures = await page.evaluate(({ filters, theme, roles, tables }) => {
     const errors = []
     const visible = node => node.getClientRects().length && getComputedStyle(node).visibility === 'visible'
     const all = (selector, parent = document) => Array.from(parent.querySelectorAll(selector)).filter(visible)
@@ -14,8 +14,24 @@ export async function checkInterface(page, { filters, theme = true } = {}) {
         (node.tagName !== 'INPUT' || /^(text|search|email|password|url|tel|number|date|time|datetime-local|month|week)$/.test(node.type)))
       if (fields.some(node => parseFloat(getComputedStyle(node).fontSize) < 16)) errors.push('mobile-input-size')
     }
+    if (tables !== undefined) {
+      const collections = all('[data-slot="data-table"],[data-filterable="true"]')
+      if (collections.length !== tables || collections.some(node => slot('', node).length !== 1)) errors.push('table-coverage')
+    }
+    for (const group of all('[data-slot="control-group"]')) {
+      const row = Array.from(group.children).filter(visible).map(e => e.getBoundingClientRect())
+      if (row.some(rect => Math.abs(rect.height - row[0].height) > 1 || Math.abs(rect.top - row[0].top) > 1)) errors.push('control-row')
+    }
+    for (const box of all('[role="listbox"]')) {
+      const rect = box.getBoundingClientRect()
+      if (rect.left < -1 || rect.right > innerWidth + 1 || rect.top < -1 || rect.bottom > innerHeight + 1) errors.push('popup-bounds')
+    }
     if (theme) {
       const root = getComputedStyle(document.documentElement)
+      for (const [name, expected] of Object.entries(roles)) {
+        const actual = root.getPropertyValue('--' + name).trim()
+        if (!actual || actual !== expected) errors.push('unexpected-' + name)
+      }
       for (const token of ['background', 'foreground', 'primary', 'primary-foreground', 'border', 'ring', 'font-mono', 'control-height']) {
         const value = root.getPropertyValue('--' + token).trim()
         if (!value || (token !== 'font-mono' && !CSS.supports(token === 'control-height' ? 'height' : 'color', value))) {
@@ -29,7 +45,8 @@ export async function checkInterface(page, { filters, theme = true } = {}) {
     for (const trigger of slot('-overflow')) {
       if (trigger.getAttribute('aria-expanded') !== 'true') continue
       const popover = document.getElementById(trigger.getAttribute('aria-controls'))
-      if (popover?.querySelector('[role="combobox"],[role="listbox"],[data-slot="table-filter"]')) errors.push('competing-filter')
+      if (!popover || !visible(popover)) errors.push('missing-overflow')
+      if (popover?.querySelector('[role="combobox"],[role="listbox"],[data-slot="table-filter"],input[type="search"]')) errors.push('competing-filter')
     }
     for (const group of groups) {
       const fields = slot('-combobox', group)
@@ -39,7 +56,9 @@ export async function checkInterface(page, { filters, theme = true } = {}) {
         errors.push('single-combobox')
         continue
       }
-      const rect = fields[0].getBoundingClientRect()
+      const painted = all('[data-slot="filter-combobox"]', fields[0])
+      if (painted.length > 1) errors.push('single-combobox')
+      const rect = (painted[0] ?? fields[0]).getBoundingClientRect()
       if (rect.width < 44 || rect.left < -1 || rect.right > innerWidth + 1 || group.scrollWidth > group.clientWidth + 1) errors.push('field-bounds')
       if (triggers.length !== 1 || !triggers[0].matches('button, [role="button"]')) {
         errors.push('overflow-button')
@@ -59,6 +78,6 @@ export async function checkInterface(page, { filters, theme = true } = {}) {
       }
     }
     return errors
-  }, { filters, theme })
+  }, { filters, theme, roles, tables })
   if (failures.length) throw new Error('Interface check failed (' + failures.join(', ') + ')')
 }

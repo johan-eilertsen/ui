@@ -2,7 +2,7 @@ import { lstat, readFile, readdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { assertCatalogFonts, catalogFontNotices, fontNoticePath } from './catalog-fonts.mjs'
-import { releaseInventories } from './registry.mjs'
+import { assertSnapshot, releaseInventories } from './registry.mjs'
 
 const asset = /^assets\/index-[A-Za-z0-9_-]+\.(js|css)$/
 const buildCheck = /^r\/v\d+\.\d+\.\d+\/build-check\.json$/
@@ -57,7 +57,7 @@ export function assertPublicText(name, text) {
   }
 }
 
-async function inspect() {
+export async function inspect() {
   const required = new Set(['index.html', 'r/index.html', 'LICENSE.txt', fontNoticePath])
   for (const [release, names] of await releaseInventories()) {
     for (const name of names) required.add(`r/${release}/${name}`)
@@ -93,6 +93,13 @@ async function inspect() {
   await walk()
   if ([...required].some((file) => !seen.has(file))) throw new Error('Missing required static output')
   const html = await readFile('dist/index.html', 'utf8')
+  assertSnapshot(await readFile('dist/index.html'), await readFile('dist/r/index.html'), 'catalog entry')
+  for (const [version, names] of await releaseInventories()) {
+    for (const name of names) {
+      const path = version + '/' + name
+      assertSnapshot(await readFile('releases/' + path), await readFile('dist/r/' + path), path)
+    }
+  }
   const urls = [...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(([, path]) => path)
   if (assets.size !== 2 || ![...assets].every((name) => urls.includes(`/${name}`)) || urls.some((url) => !assets.has(url.slice(1)))) {
     throw new Error('Expected only root-relative, fingerprinted CSS and JS in index.html')

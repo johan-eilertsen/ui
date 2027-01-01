@@ -47,9 +47,6 @@
   --layer-sticky: 20;
   --layer-skip: 21;
   --theme-target: 44px;
-  --motion-fast: 120ms;
-  --motion-standard: 180ms;
-  --motion-panel: 220ms;
   --ease-out: cubic-bezier(.16, 1, .3, 1);
   --ease-in-out: cubic-bezier(.65, 0, .35, 1);
   --header-height-estimate: 68px;

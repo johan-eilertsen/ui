@@ -15,6 +15,7 @@ export type SelectionFiltersProps<Item extends FilterComboboxItem = FilterCombob
   onValueChange: (value: Item[]) => void
   onReset: () => void
   count?: string
+  actions?: readonly { id: string; label: string; run: () => void; disabled?: boolean }[]
   singlePerCategory?: boolean
   texts: {
     searchLabel: string
@@ -29,7 +30,7 @@ export type SelectionFiltersProps<Item extends FilterComboboxItem = FilterCombob
 }
 
 export function SelectionFilters<Item extends FilterComboboxItem>({
-  query, onQueryChange, items, value, onValueChange, onReset, singlePerCategory = false, texts, className, count,
+  query, onQueryChange, items, value, onValueChange, onReset, singlePerCategory = false, texts, className, count, actions,
 }: SelectionFiltersProps<Item>) {
   const search = useRef<HTMLInputElement>(null)
   const [open, setOpen] = useState(false)
@@ -68,6 +69,9 @@ export function SelectionFilters<Item extends FilterComboboxItem>({
           <IconDots aria-hidden="true" />
         </MenuTrigger>
         <MenuContent positionerProps={{ align: 'end' }}>
+          {actions?.map(action => (
+            <MenuItem key={action.id} disabled={action.disabled} onClick={action.run}>{action.label}</MenuItem>
+          ))}
           <MenuItem disabled={!query} onClick={() => onQueryChange('')}>{texts.clearText ?? 'Clear search text'}</MenuItem>
           <MenuItem disabled={!value.length} onClick={() => onValueChange([])}>{texts.clearChoices ?? 'Clear selected filters'}</MenuItem>
         </MenuContent>
@@ -78,3 +82,5 @@ export function SelectionFilters<Item extends FilterComboboxItem>({
     </div>
   )
 }
+
+export { SelectionFilters as TableFilter }
