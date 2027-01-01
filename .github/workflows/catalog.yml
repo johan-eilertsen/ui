@@ -9,7 +9,7 @@ jobs:
   comments:
     runs-on: ubuntu-latest
     steps:
-      - uses: johan-eilertsen/source-comment-check@0d52e007a14f2f6541dc737e665d8c7d944e61ba
+      - uses: johan-eilertsen/source-comment-check@5ab4da83276e30ce9c96744a5bb55ad6c23fe904
   build:
     runs-on: ubuntu-latest
     steps:
