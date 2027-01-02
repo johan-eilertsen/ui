@@ -40,7 +40,7 @@ const itemGroups = new Map([
   ['control-heights', heightItems],
   ['picker-actions', ['button', 'picker-theme']],
   ['selection-tools', ['selection', ...selectionTools]],
-  ['patterns', ['choice-fields','data-table','page-states','fields','explorer','interface-standard']],
+  ['patterns', ['pages','choice-fields','data-table','page-states','fields','explorer','interface-standard']],
 ])
 const itemsFor = (item) => itemGroups.get(item) ?? [item]
 const usesTable = (item) => itemsFor(item).includes('table-controls')
@@ -147,14 +147,17 @@ async function app(cwd, item, version = current) {
   if (item === 'patterns') {
     source = `import { Checkbox } from '~/widgets/primitives/choice-fields'
 import { PageHeader } from '~/widgets/assembly/page-states'
+import { ActionBar, AppShell, ExplorerPage, FormPage } from '~/widgets/assembly/pages'
 import { ControlGroup } from '~/widgets/assembly/data-table'
 import { DatePicker } from '~/widgets/assembly/fields'
 import { Gallery } from '~/widgets/assembly/explorer'
 import '~/widgets/primitives/portfolio.css'
 import '~/widgets/primitives/table-filter.css'
-const view = <main><PageHeader title="Workshop" /><ControlGroup label="Proof"><Checkbox label="Ready" checked onChange={() => {}} /></ControlGroup>
+const view = <main><AppShell navigation={<PageHeader title="Workshop" />}>
+<ExplorerPage title="Stock" actions={<ActionBar label="Stock actions" more="More" primary={{id:'a',label:'Add',run:()=>{}}} actions={[]} />}>
+<FormPage title="Paper" submit="Save" onSubmit={() => {}}><ControlGroup label="Proof"><Checkbox label="Ready" checked onChange={() => {}} /></ControlGroup>
 <DatePicker label="Due" value="" onChange={() => {}} />
-<Gallery items={[{id:'a',label:'Paper'}]} value="a" label="Prints" empty="No prints" previous="Previous" next="Next" onChange={() => {}} render={item => item.label} /></main>`
+<Gallery items={[{id:'a',label:'Paper'}]} value="a" label="Prints" empty="No prints" previous="Previous" next="Next" onChange={() => {}} render={item => item.label} /></FormPage></ExplorerPage></AppShell></main>`
   } else if (item === 'interface-standard') {
     source = `import '~/widgets/primitives/portfolio.css'\nimport '~/widgets/primitives/table-filter.css'\nconst view = <main>Sample</main>`
   } else if (item === 'selection-tools') {
@@ -1227,6 +1230,8 @@ async function checkSelectionTools() {
   for (const rsc of [false, true]) {
     const sample = await fixture('patterns-' + rsc, current, 'patterns', rsc, typescript7, false, true)
     await build(sample, current)
+    const layout = 'app/widgets/assembly/pages.tsx'
+    await rejectBuild(sample, layout, await read(sample, layout) + '\nexport const changed = true\n', /Assembly source drift/)
     const path = 'app/widgets/assembly/data-table.tsx'
     await rejectBuild(sample, path, await read(sample, path) + '\nexport const changed = true\n', /Assembly source drift/)
   }

@@ -280,24 +280,6 @@
   --sample-moss-ink: var(--foreground);
 }
 
-:root[data-theme='map'] {
-  --background: #f6f6ef;
-  --foreground: #16352f;
-  --primary: #08634c;
-  --border: #c4ccc3;
-  --card: #fffef9;
-  --signal: #bc4219;
-  --ring: var(--primary);
-  --accent: #dfefe5;
-  --radius: 10px;
-  --font-mono: ui-monospace, Menlo, monospace;
-  --muted-foreground: #52655e;
-  --body-font: system-ui, sans-serif;
-  --display-font: Georgia, serif;
-  --display-weight: 400;
-  --display-accent: var(--primary);
-}
-
 :root[data-theme='consulting'] {
   color-scheme: dark;
   --background: #0c0c0b;

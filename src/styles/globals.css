@@ -82,6 +82,7 @@
   --text-link-weight: 580;
   --specimen-title-size: clamp(2rem, 3vw, 2.75rem);
   --specimen-title-leading: 1.06;
+  --preview-mobile-frame: 322px;
   --specimen-caption-size: .9375rem;
   --live-marker-size: .4375rem;
   --source-toggle-weight: 610;
@@ -301,3 +302,5 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+[data-preview-width='320'] { max-inline-size: var(--preview-mobile-frame); }

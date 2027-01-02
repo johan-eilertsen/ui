@@ -125,7 +125,6 @@ const productThemes = [
   ['Nattfelt', 'night', '#101814'],
   ['Mitt rom', 'room', '#fdfcf9'],
   ['Mitt rom · mørk', 'room-dark', '#1c1d1a'],
-  ['Lyngøya', 'map', '#f6f6ef'],
   ['Konsulent', 'consulting', '#0c0c0b'],
 ] as const
 
@@ -280,3 +279,68 @@ for (const [width, size] of [[320, 200], [390, 100], [390, 200]] as const) {
     await expect(page).toHaveURL(/#select$/)
   })
 }
+
+test('compares two product pages, preserves focus and adapts actions to the frame', async ({page}) => {
+  await page.setViewportSize({ width: 390, height: 880 })
+  await page.goto('./')
+  await page.getByRole('button',{name:'Åpne meny'}).click()
+  await page.getByRole('link',{name:'Sammenlign temaer'}).click()
+  await expect(page.locator('#verksted')).toBeFocused()
+  await page.getByText('Prøv to temaer og tre skjermbredder', {exact:true}).click()
+  const first = page.frameLocator('iframe[title="Eksempel 1"]')
+  const second = page.frameLocator('iframe[title="Eksempel 2"]')
+  await expect(first.locator('html')).toHaveAttribute('data-theme', 'portfolio')
+  await expect(second.locator('html')).toHaveAttribute('data-theme', 'training')
+  await page.getByRole('combobox', {name:'Tema 2',exact:true}).click()
+  await page.getByRole('option', {name:'Hysvær'}).click()
+  await expect(second.locator('html')).toHaveAttribute('data-theme', 'hysvaer')
+  const menu = first.getByRole('button', {name:'Flere handlinger'})
+  await menu.click()
+  await first.getByRole('menuitem', {name:'Merk som gjennomgått'}).click()
+  await expect(first.getByRole('status')).toHaveText('Gjennomgått')
+  const details = first.getByRole('button', {name:'Detaljer'})
+  await details.click()
+  await expect(first.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(details).toBeFocused()
+  await first.getByRole('button', {name:'Rediger'}).click()
+  const input = first.getByRole('textbox', {name:'Tittel'})
+  await input.fill(' ')
+  await input.press('Enter')
+  await expect(first.getByRole('alert')).toBeFocused()
+  await input.fill('Høstutstilling')
+  await first.getByRole('button', {name:'Lagre'}).click()
+  await expect(first.getByRole('heading', {name:'Høstutstilling'})).toBeVisible()
+  await expect(second.getByRole('heading', {name:'Vårutstilling'})).toBeVisible()
+  for (const width of [768,1260,320]) {
+    await page.getByRole('group', {name:'Skjermbredde i piksler'}).getByRole('button', {name:String(width)}).click()
+    await expect.poll(() => first.locator('html').evaluate(node => node.clientWidth)).toBe(width)
+    await expect(menu).toHaveCount(width === 320 ? 1 : 0)
+    const row = first.getByRole('group', {name:'Plakathandlinger'})
+    const positions = await row.getByRole('button').evaluateAll(items => items.map(item => {
+      const {top,height} = item.getBoundingClientRect()
+      return [top,height].join('/')
+    }))
+    expect(new Set(positions).size).toBe(1)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
+  await page.locator('#data-table .specimen-source summary').click()
+  await expect(page.locator('#data-table .source-content')).toContainText('filter-combobox')
+})
+
+test('rejects undeclared collections, untranslated labels and incorrect rendering', async ({ page }) => {
+  await page.setContent('<html lang="nb"><body><button id="save">Lagre</button><table id="list"><tr><td>Demo</td></tr></table><ul hidden data-collection-view><li>Demo</li></ul></body></html>')
+  const expected = { filters:0, theme:false, language:'nb', labels:{'#save':'Lagre'},
+    inventory:[{selector:'#list', filter:false}] }
+  await checkInterface(page, expected)
+  await expect(checkInterface(page, {...expected, language:'en'})).rejects.toThrow('language')
+  await expect(checkInterface(page, {...expected, labels:{'#save':'Save'}})).rejects.toThrow('translation')
+  await expect(checkInterface(page, {...expected, typography:{'#save':{fontSize:'1px'}}})).rejects.toThrow('typography')
+  await expect(checkInterface(page, {...expected, inventory:[{selector:'#list',filter:'#missing'}]})).rejects.toThrow('collection-filter')
+  await page.locator('body').evaluate(node => node.insertAdjacentHTML('beforeend','<table><tr><td>Extra</td></tr></table>'))
+  await expect(checkInterface(page, expected)).rejects.toThrow('unregistered-collection')
+  await page.locator('table').evaluateAll(nodes => nodes.forEach(node => node.remove()))
+  await page.locator('ul').evaluate(node => {node.hidden = false})
+  await expect(checkInterface(page, {...expected,inventory:[]})).rejects.toThrow('unregistered-collection')
+  await checkInterface(page, {...expected,inventory:[{selector:'ul',filter:false}]})
+})

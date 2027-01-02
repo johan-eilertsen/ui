@@ -482,6 +482,49 @@
         { "path": "scripts/assembly-check/package.json", "target": "~/scripts/assembly-check/package.json", "type": "registry:file" },
         { "path": "scripts/assembly-check/package-lock.json", "target": "~/scripts/assembly-check/package-lock.json", "type": "registry:file" }
       ]
+    },
+    {
+      "name": "pages",
+      "type": "registry:component",
+      "title": "Page layouts",
+      "description": "Compose a navigation shell, responsive actions, explorer and form with page states.",
+      "dependencies": [
+        "@base-ui/react@1.10.0",
+        "class-variance-authority@0.7.1"
+      ],
+      "files": [
+        {
+          "type": "registry:component",
+          "path": "src/components/assembly/pages.tsx",
+          "target": "@components/assembly/pages.tsx"
+        },
+        {
+          "type": "registry:ui",
+          "path": "src/components/ui/menu.tsx"
+        },
+        {
+          "path": "src/components/assembly/page-states.tsx",
+          "type": "registry:component",
+          "target": "@components/assembly/page-states.tsx"
+        },
+        {
+          "path": "src/components/ui/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/dialog.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/skeleton.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "docs/registry-license.md",
+          "target": "@ui/assembly-license.md",
+          "type": "registry:file"
+        }
+      ]
     }
   ]
 }

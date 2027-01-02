@@ -1,6 +1,6 @@
 # Assembly UI
 
-An interactive component catalog for React. Try [the catalog](https://ui.johaneilertsen.no/) or inspect the [registry index for v0.17.2](https://ui.johaneilertsen.no/r/v0.17.2/registry.json).
+An interactive component catalog for React. Try [the catalog](https://ui.johaneilertsen.no/) or inspect the [registry index for v0.18.0](https://ui.johaneilertsen.no/r/v0.18.0/registry.json).
 
 ## Interface standard
 
@@ -9,6 +9,21 @@ Install `@assembly/interface-standard` with your pinned registry. Import `portfo
 Call `navbar({page, revision, mark, name, role, label, lang, home})` from `navbar.mjs` at build time. Embed the returned HTML and CSS once, outside any isolated frame. The home page omits the return link. The role disappears before the name as space narrows. Use a short label and test its longest translation.
 
 Use one `TableFilter` (also exported as `SelectionFilters`) for a filterable table. Include all available criteria in the same field. Use the adjacent actions menu for partial clearing and view changes such as column visibility. Put result count and reset on the following line. For custom implementations, keep the five data slots defined in `table-filter.css`. Run `await checkInterface(page, { filters: 1 })` from `check-interface.mjs` for a page with one visible filter group. Set the actual expected count in each test. Exercise the options and menu at 320, 390 and 1260 CSS pixels. Check keyboard selection, combined search, clearing, results and the absence of another filter dialog. Repeat after dependency updates.
+
+For an audited view, pass an explicit inventory. Each visible table, ARIA table, grid or mobile `data-collection-view` must match exactly one entry. Declare a read-only table with `filter: false`. Give a filterable view a unique filter selector. Unmarked tables and grids are still counted. Mark mobile card lists with `data-collection-view`. Check narrow and wide presentations separately. Use expected labels and computed values for each supported locale and theme. These assertions cover declared controls, not arbitrary translations or unmarked card layouts.
+
+```js
+await checkInterface(page, {
+  filters: 1,
+  language: 'nb',
+  labels: { '#clear': 'Nullstill' },
+  typography: { '#brand': { fontSize: '16px', fontWeight: '500' } },
+  inventory: [
+    { selector: '#papers', filter: '#paper-filter' },
+    { selector: '#summary', filter: false }
+  ]
+})
+```
 
 ## Choose a starting point
 
@@ -27,20 +42,35 @@ Use `useResource(key, load)` from page-states with a stable loader, for example 
 
 For SwiftUI, run `node scripts/export-theme.mjs > AssemblyTheme.swift` in a checkout of the same release and check the generated file with `swiftc -typecheck AssemblyTheme.swift` on macOS. Colors are sRGB, durations are seconds and one rem uses a baseline of 16 points. Scale typography with Dynamic Type in the client and supply the fonts there. Regenerate from the pinned CSS on upgrades.
 
+### Page layouts
+
+Install `@assembly/pages` for AppShell, ActionBar, ExplorerPage, FormPage and the existing page states. Keep the main landmark and navigation with the application. Place a list, table or MapList inside ExplorerPage. ActionBar measures the available width and keeps the primary action visible when secondary actions move into the keyboard-accessible menu. Supply short translated labels and unique IDs. FormPage sends FormData to the caller, disables submission while pending and focuses a new error. Keep submission, persistence and cancellation in the consumer.
+
+```tsx
+<AppShell navigation={navigation}>
+  <ExplorerPage title="Prints" actions={
+    <ActionBar label="Print actions" more="More actions" primary={edit} actions={[preview, reset]} />
+  }>
+    {collection}
+  </ExplorerPage>
+</AppShell>
+```
+
 ## Install
 
 Use a React and TypeScript project initialized for shadcn **Base UI** (`base-nova`), Tabler icons and Tailwind 4. Keep the project's `cn` helper and semantic shadcn theme tokens. Set `save-exact=true` in the project's `.npmrc` before installing. Run the commands for the items you need:
 
 ```sh
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.17.2/combobox.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.17.2/filter-combobox.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.17.2/select.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.17.2/list-controls.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.17.2/table-controls.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.17.2/button.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.17.2/input.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.17.2/dialog.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.17.2/csp-provider.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.18.0/pages.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.18.0/combobox.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.18.0/filter-combobox.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.18.0/select.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.18.0/list-controls.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.18.0/table-controls.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.18.0/button.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.18.0/input.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.18.0/dialog.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.18.0/csp-provider.json
 ```
 
 `combobox` exports the Base UI root as `Combobox` and the styled parts below. Control the choice with `value`/`onValueChange` (`null` means no single selection), and control the text separately with `inputValue`/`onInputValueChange`. The second argument to `onInputValueChange` carries Base UI's `reason`; use it to distinguish typing (`input-change`) from selection (`item-press`) or pressing `ComboboxClear` (`clear-press`). For objects, use `itemToStringLabel` for the visible label and `itemToStringValue` for form submission. Pass `isItemEqualToValue` if equal items may have different object references. Strings can be used directly.
@@ -123,11 +153,11 @@ With the popup open, press Tab to focus the active tab. Move with Left, Right, H
 ### Selection
 
 ```sh
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.17.2/selection.json --dry-run
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.17.2/selection.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.18.0/selection.json --dry-run
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.18.0/selection.json
 ```
 
-`selection` installs `Selection`, `compare`, and the types `SelectionColumn`, `SelectionProps` and `SelectionSort` at `components/assembly/selection.tsx` under your shadcn components alias. It includes the existing `table-controls` and `button` sources and pins `@tanstack/react-table@9.3.8`. Use `--diff` on affected files before replacing existing controls. If your build uses the Assembly checker, update the namespace, reinstall the v0.17.2 `build-check`, keep the trusted `selection.json` payload alongside the other v0.17.2 payloads and list `selection` in the check command. The selection payload already covers both bundled controls.
+`selection` installs `Selection`, `compare`, and the types `SelectionColumn`, `SelectionProps` and `SelectionSort` at `components/assembly/selection.tsx` under your shadcn components alias. It includes the existing `table-controls` and `button` sources and pins `@tanstack/react-table@9.3.8`. Use `--diff` on affected files before replacing existing controls. If your build uses the Assembly checker, update the namespace, reinstall the v0.18.0 `build-check`, keep the trusted `selection.json` payload alongside the other v0.18.0 payloads and list `selection` in the check command. The selection payload already covers both bundled controls.
 
 ```tsx
 <Selection
@@ -160,8 +190,8 @@ npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.17.2/selection.json
 Install either composition on its own, or use them together with `Selection`:
 
 ```sh
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.17.2/selection-filters.json
-npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.17.2/selection-comparison.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.18.0/selection-filters.json
+npx shadcn@4.24.1 add https://ui.johaneilertsen.no/r/v0.18.0/selection-comparison.json
 ```
 
 Import `SelectionFilters` / `SelectionFiltersProps` and `SelectionComparison` / `SelectionComparisonProps` / `SelectionComparisonProperty` from `assembly/selection-filters` and `assembly/selection-comparison` under your shadcn components alias. In a React Server Components app, supply the callbacks from a client component.
@@ -170,7 +200,7 @@ Import `SelectionFilters` / `SelectionFiltersProps` and `SelectionComparison` / 
 - **Comparison:** Pass `rows` in the desired selection order, a unique stable `rowKey`, `rowLabel`, and `properties: readonly { key, label, cell(row) }[]` with unique property keys. `caption` names the table and its keyboard-scrollable region. `empty` is shown when there is no selected row or no property. Plain `null`, `undefined` or whitespace-only strings from `cell` display `unknown` (default `—`); `0` is not missing. The caller formats everything else, including any custom cell or column-header content. Use `className` for outer layout and let custom labels and controls fit their column. With two selections in a narrow container, each property heading sits above two equal-width values. The values stay associated with their property and selection headers. With more selections, the table can scroll within its region.
 - **Keep selection separate from results:** Store selected IDs separately from query, active filters and result sort. Resolve those IDs against the full eligible collection, in selection order, not the visible result list. Use `caption` to report hidden selected rows if helpful. If a removal button is in `rowLabel`, name the object unambiguously and move focus somewhere useful when its column disappears. Reset only query and filters; reset or scope the selection separately when the collection changes.
 
-With the Assembly build check, install the matching `build-check`, save each installed item's v0.17.2 payload under `.assembly/v0.17.2/`, and include its name in `check-assembly.mjs` arguments. For the three items together the arguments are `selection selection-filters selection-comparison`. Review `--dry-run` and `--diff <file>` on shared sources, then run a clean install of the app and checker and build the app. Existing calls to `Selection`, `FilterCombobox` and `ListControls` remain valid.
+With the Assembly build check, install the matching `build-check`, save each installed item's v0.18.0 payload under `.assembly/v0.18.0/`, and include its name in `check-assembly.mjs` arguments. For the three items together the arguments are `selection selection-filters selection-comparison`. Review `--dry-run` and `--diff <file>` on shared sources, then run a clean install of the app and checker and build the app. Existing calls to `Selection`, `FilterCombobox` and `ListControls` remain valid.
 
 ### Standard components
 
@@ -244,7 +274,7 @@ You can add a versioned namespace to your existing `components.json`:
 ```json
 {
   "registries": {
-    "@assembly": "https://ui.johaneilertsen.no/r/v0.17.2/{name}.json"
+    "@assembly": "https://ui.johaneilertsen.no/r/v0.18.0/{name}.json"
   }
 }
 ```
@@ -258,10 +288,10 @@ With the pinned namespace above, install the check and download the original pay
 ```sh
 npx shadcn@4.24.1 add @assembly/filter-combobox @assembly/list-controls @assembly/build-check
 npm ci --prefix scripts/assembly-check --strict-peer-deps
-mkdir -p .assembly/v0.17.2
+mkdir -p .assembly/v0.18.0
 for item in filter-combobox list-controls; do
-  curl -fLsS "https://ui.johaneilertsen.no/r/v0.17.2/$item.json" \
-    -o ".assembly/v0.17.2/$item.json"
+  curl -fLsS "https://ui.johaneilertsen.no/r/v0.18.0/$item.json" \
+    -o ".assembly/v0.18.0/$item.json"
 done
 node scripts/check-assembly.mjs filter-combobox list-controls
 ```
@@ -389,6 +419,27 @@ Use the second command before a release, against the last accepted revision. It 
 On a mismatch, inspect `catalog-visual-differences` in GitHub Actions (retained for seven days) or `test-results/catalog-visual` locally. Playwright uses a 0.01 color threshold for subpixel raster noise and allows no differing pixels above it. A visual mismatch gives a base image, a candidate image and a marked diff; a state that cannot be reached fails with a test diagnostic instead. Nothing writes to the catalog or takes a reference from the candidate. For an intended change, isolate it in its own pull request and review every reported difference. For example, accept a deliberate heading shift only after confirming the diff is limited to that heading; correct any lost focus or unrelated color changes before merging. Once the isolated change is merged through normal review, rerun the remaining changes against that accepted base. This does not disable the comparison or waive other checks. If the visual check itself needs to be rolled back, revert its test and workflow change together; the functional checks and published catalog are independent of it.
 
 ## Releases and rollback
+
+### Upgrading to v0.18.0
+
+The optional pages item adds responsive page layouts. The interface standard adds opt-in checks for inventory, language, labels and typography. Update build-check to recognize the new pages item. Existing component sources and theme roles are unchanged from v0.17.2. To undo the upgrade, restore the previous pin, checker, snapshots, lockfile and mapped files together, remove newly installed items and run the consumer build again.
+
+For a standard shadcn install, use `node scripts/plan-upgrade.mjs v0.17.2 interface-standard build-check` from this checkout with the full installed list. Review dependency and alias changes in the consumer.
+
+For consumers that copy unmodified source files directly, track an explicit `assembly.sources.json` in the consumer root. Map only files that can be upgraded together without changes to aliases, dependencies or other pins. Preserve the license.
+
+```json
+{
+  "version": "v0.17.2",
+  "files": {
+    "standard/portfolio.css": "src/portfolio.css",
+    "standard/check-interface.mjs": "tests/check-interface.mjs"
+  }
+}
+```
+
+Run `node scripts/propose-upgrade.mjs ../consumer` in this checkout to inspect a clean, tracked copy. The command compares installed bytes with the declared source and target. A local override blocks the entire proposal. Identical files produce no request. An authorized consumer job can add `--draft owner/repository` to verify the published release and propose a draft from the inspected main commit using GitHub CLI. Configure this per repository and allow only trusted main checkouts. Existing open requests are reused. The command never merges or deploys. Review the diff, test the product and the restored previous set, then confirm the deployed revision independently.
+
 
 ### Upgrading to v0.17.2
 
