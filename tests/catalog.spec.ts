@@ -1,3 +1,4 @@
+import { openIndex, closeIndex } from './catalog-navigation'
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 
@@ -106,11 +107,13 @@ test('filters, sorts and recovers to a populated list', async ({ page }) => {
 
 test('navigates, selects by keyboard and escapes without changing the value', async ({ page }) => {
   await page.goto('./')
-  const link = page.getByRole('navigation').getByRole('link', { name: 'Valgliste', exact: true })
+  const link = (await openIndex(page)).getByRole('link', { name: 'Valgliste', exact: true })
   await link.focus()
   await page.keyboard.press('Enter')
   await expect(page).toHaveURL(/#select$/)
+  await openIndex(page)
   await expect(link).toHaveAttribute('aria-current', 'location')
+  await closeIndex(page)
   const finish = page.getByRole('combobox', { name: 'Papirfinish' })
   await expect(page.getByRole('combobox', { name: 'Arkstørrelse' })).toBeDisabled()
   await finish.focus()
@@ -225,7 +228,7 @@ test('reflows the header, hero and stock table at 200% text', async ({ page }, i
       expect.soft(geometry.scrollWidth, `${context} page width`).toBeLessThanOrEqual(width)
       expect.soft(geometry.cells, `${context} readable column labels`).toEqual([{ lines: 1, fits: true }, { lines: 1, fits: true }])
     }
-    await page.getByRole('navigation').getByRole('link', { name: 'Tabellkontroller' }).evaluate((el: HTMLAnchorElement) => el.click())
+    await (await openIndex(page)).getByRole('link', { name: 'Tabellkontroller' }).click()
     const heading = page.getByRole('heading', { name: 'Tabellkontroller' })
     await expect(heading).toBeInViewport()
     const banner = (await header.boundingBox())!
@@ -337,7 +340,7 @@ test('keeps table controls usable in the dark training theme and exposes the pin
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('./')
   await page.getByRole('button', { name: 'Trening', exact: true }).click()
-  await page.getByRole('navigation').getByRole('link', { name: 'Tabellkontroller' }).click()
+  await (await openIndex(page)).getByRole('link', { name: 'Tabellkontroller' }).click()
   const section = page.getByRole('region', { name: 'Tabellkontroller' })
   await section.getByRole('combobox', { name: 'Søk i materialer: Alle varer' }).click()
   const popup = page.getByRole('listbox').locator('..')

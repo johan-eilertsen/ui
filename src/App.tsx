@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { IconArrowDown, IconArrowUpRight, IconBrandGithub, IconChevronRight } from '@tabler/icons-react'
+import { IconArrowDown, IconBrandGithub, IconChevronRight } from '@tabler/icons-react'
+import { CatalogLinks, CatalogMenu } from '@/components/catalog/catalog-navigation'
 import { ComboboxSample } from '@/components/catalog/combobox-sample'
 import { PopoverSample, SliderSample, TabsSample } from '@/components/catalog/control-samples'
 import { FilterComboboxSample } from '@/components/catalog/filter-combobox-sample'
@@ -79,6 +80,11 @@ export function App() {
     root.dataset.theme = next
     setTheme(next)
     themeFrame.current = requestAnimationFrame(() => {
+      void document.fonts.ready.then(() => {
+        if (root.dataset.theme === next) {
+          themeChoices.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+        }
+      })
       themeFrame.current = requestAnimationFrame(() => { delete root.dataset.themeChanging })
     })
   }
@@ -110,12 +116,15 @@ export function App() {
       <a className="skip-link" href="#catalog">Gå til katalogen</a>
       <header className="site-header" ref={headerRef}>
         <div className="page-axis site-header-inner">
-          <a className="wordmark" href="/" aria-label="Assembly UI, forsiden">
-            <svg className="wordmark-icon" viewBox="0 0 30 30" width="30" height="30" fill="none" aria-hidden="true">
-              <path d="m7 12 8-4 8 4-8 4-8-4Zm0 4 8 4 8-4m-16 4 8 4 8-4" stroke="var(--primary-foreground)" strokeWidth="1.3" strokeLinejoin="round" />
-            </svg>
-            <span>Assembly<span className="wordmark-ui"> / UI</span></span>
-          </a>
+          <div className="catalog-brand">
+            <CatalogMenu section={section} />
+            <a className="wordmark" href="/" aria-label="Assembly UI, forsiden">
+              <svg className="wordmark-icon" viewBox="0 0 30 30" width="30" height="30" fill="none" aria-hidden="true">
+                <path d="m7 12 8-4 8 4-8 4-8-4Zm0 4 8 4 8-4m-16 4 8 4 8-4" stroke="var(--primary-foreground)" strokeWidth="1.3" strokeLinejoin="round" />
+              </svg>
+              <span>Assembly<span className="wordmark-ui"> / UI</span></span>
+            </a>
+          </div>
           <div className="theme-strip">
             <div className="theme-choices" ref={themeChoices} role="group" aria-label="Velg tema">
               {themes.map(({ id, label }) => (
@@ -153,26 +162,8 @@ export function App() {
           </section>
           <div id="catalog" tabIndex={-1} className="catalog-layout">
             <aside className="catalog-index">
-              <nav aria-labelledby="catalog-index-title">
-                <h2 id="catalog-index-title" className="eyebrow">KATALOG</h2>
-                {groups.map(({ label, items }) => (
-                  <div key={label} className="index-group">
-                    <h3 className="eyebrow" id={`index-${label}`}>{label}</h3>
-                    <ul aria-labelledby={`index-${label}`}>
-                      {items.map(({ id, name, number }) => (
-                        <li key={id}>
-                          <a href={`#${id}`} aria-current={section === id ? 'location' : undefined}>
-                            <span className="index-number" aria-hidden="true">{number}</span>{name}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </nav>
-              <div className="external-index">
-                <a className="text-link" href="https://ui.shadcn.com/docs/components">Komponenter fra shadcn/ui <IconArrowUpRight size={14} stroke={1.7} aria-hidden="true" /></a>
-              </div>
+              <h2 className="eyebrow">KATALOG</h2>
+              <CatalogLinks section={section} />
             </aside>
             <div className="catalog-items">
               <section id="levels" aria-labelledby="levels-title" className="levels">

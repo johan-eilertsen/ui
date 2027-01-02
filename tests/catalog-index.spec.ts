@@ -1,7 +1,8 @@
+import { openIndex, closeIndex } from './catalog-navigation'
 import { expect, test } from '@playwright/test'
 
 test('scrolls the sticky catalog index independently and reaches the last links by keyboard', async ({ page }, info) => {
-  test.skip(info.project.name !== 'desktop', 'The index scrolls with the page on mobile')
+  test.skip(info.project.name !== 'desktop', 'Mobile uses a modal index')
   await page.setViewportSize({ width: 1280, height: 650 })
   await page.goto('./#list-controls')
   await page.evaluate(() => document.fonts.ready)
@@ -43,7 +44,7 @@ test('scrolls the sticky catalog index independently and reaches the last links 
 })
 
 test('keeps the earlier index links clear of the header at the bottom of the page', async ({ page }, info) => {
-  test.skip(info.project.name !== 'desktop', 'The index scrolls with the page on mobile')
+  test.skip(info.project.name !== 'desktop', 'Mobile uses a modal index')
   await page.setViewportSize({ width: 1280, height: 650 })
   await page.goto('./#selection')
   await page.evaluate(() => document.fonts.ready)
@@ -83,22 +84,27 @@ test('connects each catalog level to a working example and preserves the order o
   await page.goto('./')
   await page.getByRole('link', { name: 'Fra komponent til side', exact: true }).click()
   await expect(page.locator('#levels-title')).toBeInViewport()
-  const nav = page.getByRole('navigation', { name: 'KATALOG' })
+  const nav = await openIndex(page)
   const labels = ['Grunnlag', 'Komponenter', 'Molekyler', 'Mønstre', 'Maler', 'Sider']
   await expect(nav.getByRole('heading', { level: 3 })).toHaveText(labels)
   const numbers = nav.locator('.index-number')
   await expect(numbers).toHaveCount(23)
   expect(await numbers.evaluateAll(items => items.every(item => item.clientHeight <= Math.ceil(parseFloat(getComputedStyle(item).lineHeight))))).toBe(true)
+  await closeIndex(page)
   const guide = page.getByRole('region', { name: 'Fra komponent til side' })
   await expect(guide.locator('dd')).toHaveCount(labels.length)
   const sections = await page.locator('.specimen').evaluateAll(nodes => nodes.map(node => '#' + node.id))
   expect(new Set(sections).size).toBe(23)
+  await openIndex(page)
   expect(await nav.getByRole('link').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')))).toEqual(sections)
+  await closeIndex(page)
   for (const label of labels) {
     const sample = guide.getByRole('link', { name: label, exact: true })
     const target = await sample.getAttribute('href')
     await sample.click()
+    await openIndex(page)
     await expect(nav.getByRole('list', { name: label, exact: true }).locator('[aria-current]')).toHaveAttribute('href', target!)
+    await closeIndex(page)
     await expect(page.locator(target! + '-title')).toBeInViewport()
   }
   const order = page.locator('#print-order')

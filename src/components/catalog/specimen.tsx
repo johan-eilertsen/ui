@@ -55,7 +55,7 @@ type SpecimenProps = {
 export function Specimen({ item, installItems, summary, usage, children }: SpecimenProps) {
   const { name: title, number } = entries.find(entry => entry.id === item)!
   return (
-    <section id={item} className="specimen" aria-labelledby={`${item}-title`}>
+    <section id={item} tabIndex={-1} className="specimen" aria-labelledby={`${item}-title`}>
       <header className="specimen-title">
         <span className="specimen-index" aria-hidden="true">{number} /</span>
         <div>
