@@ -1,6 +1,6 @@
-export async function checkInterface(page, { filters, theme = true, roles = {}, tables } = {}) {
+export async function checkInterface(page, { filters, theme = true, roles = {}, tables, inventory, language, labels = {}, typography = {} } = {}) {
   if (!Number.isSafeInteger(filters) || filters < 0) throw new Error('Specify the expected filter count')
-  const failures = await page.evaluate(({ filters, theme, roles, tables }) => {
+  const failures = await page.evaluate(({ filters, theme, roles, tables, inventory, language, labels, typography }) => {
     const errors = []
     const visible = node => node.getClientRects().length && getComputedStyle(node).visibility === 'visible'
     const all = (selector, parent = document) => Array.from(parent.querySelectorAll(selector)).filter(visible)
@@ -17,6 +17,31 @@ export async function checkInterface(page, { filters, theme = true, roles = {}, 
     if (tables !== undefined) {
       const collections = all('[data-slot="data-table"],[data-filterable="true"]')
       if (collections.length !== tables || collections.some(node => slot('', node).length !== 1)) errors.push('table-coverage')
+    }
+    if (inventory !== undefined) {
+      const views = all('table,[role="table"],[role="grid"],[data-collection-view]')
+      const matched = new Set()
+      for (const { selector, count = 1, filter } of inventory) {
+        const found = views.filter(node => node.matches(selector))
+        if (!Number.isSafeInteger(count) || count < 0 || found.length !== count) errors.push('collection-count')
+        for (const view of found) {
+          if (matched.has(view)) errors.push('ambiguous-collection')
+          matched.add(view)
+          if (filter === false) continue
+          const owners = groups.filter(node => node.matches(filter))
+          if (owners.length !== 1) errors.push('collection-filter')
+        }
+      }
+      if (views.length !== matched.size) errors.push('unregistered-collection')
+    }
+    if (language && document.documentElement.lang !== language) errors.push('language')
+    for (const [selector, expected] of Object.entries(labels)) {
+      const nodes = all(selector)
+      if (nodes.length !== 1 || !expected || (nodes[0].getAttribute('aria-label') ?? nodes[0].innerText).trim() !== expected) errors.push('translation')
+    }
+    for (const [selector, metrics] of Object.entries(typography)) {
+      const nodes = all(selector)
+      if (nodes.length !== 1 || Object.entries(metrics).some(([key, value]) => getComputedStyle(nodes[0])[key] !== value)) errors.push('typography')
     }
     for (const group of all('[data-slot="control-group"]')) {
       const row = Array.from(group.children).filter(visible).map(e => e.getBoundingClientRect())
@@ -78,6 +103,6 @@ export async function checkInterface(page, { filters, theme = true, roles = {}, 
       }
     }
     return errors
-  }, { filters, theme, roles, tables })
+  }, { filters, theme, roles, tables, inventory, language, labels, typography })
   if (failures.length) throw new Error('Interface check failed (' + failures.join(', ') + ')')
 }

@@ -4,6 +4,7 @@ import { CatalogLinks, CatalogMenu } from '@/components/catalog/catalog-navigati
 import { ComboboxSample } from '@/components/catalog/combobox-sample'
 import { PopoverSample, SliderSample, TabsSample } from '@/components/catalog/control-samples'
 import { FilterComboboxSample } from '@/components/catalog/filter-combobox-sample'
+import { PageExample, Preview } from '@/components/catalog/preview'
 import { Library } from '@/components/catalog/library'
 import { NoteSample } from '@/components/catalog/note-sample'
 import { SelectSample } from '@/components/catalog/select-sample'
@@ -35,7 +36,6 @@ const themes = [
   { id: 'night', label: 'Nattfelt' },
   { id: 'room', label: 'Mitt rom' },
   { id: 'room-dark', label: 'Mitt rom · mørk' },
-  { id: 'map', label: 'Lyngøya' },
   { id: 'consulting', label: 'Konsulent' },
 ] as const
 
@@ -58,6 +58,18 @@ function Diagram() {
 }
 
 export function App() {
+  const preview = new URLSearchParams(window.location.search).get('preview')
+  const match = themes.find(theme => theme.id === preview)
+  if (match) return <ThemedPage theme={match.id} />
+  return <Catalog />
+}
+
+function ThemedPage({ theme }: { theme: Theme }) {
+  useLayoutEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
+  return <PageExample />
+}
+
+function Catalog() {
   const [theme, setTheme] = useState<Theme>('portfolio')
   const [section, setSection] = useState(() => window.location.hash.slice(1) || 'interface-standard')
   const headerRef = useRef<HTMLElement>(null)
@@ -155,7 +167,7 @@ export function App() {
             <div className="hero-copy">
               <p className="eyebrow">Johan Eilertsen</p>
               <h1 id="workshop-title">Fra del <em>til helhet.</em></h1>
-              <p className="hero-description">Her kan du prøve komponentene jeg bruker i prosjektene mine. Bytt tema og se hvordan den samme knappen ser ut i ulike produkter.</p>
+              <p className="hero-description">Her kan du prøve komponentene jeg bruker i prosjektene mine. <a className="underline underline-offset-4" href="#verksted">Bytt tema</a> og se hvordan den samme knappen ser ut i ulike produkter.</p>
               <a className="hero-link" href="#levels">Fra komponent til side <IconArrowDown size={16} stroke={1.8} aria-hidden="true" /></a>
             </div>
             <Diagram />
@@ -389,11 +401,25 @@ export function App() {
               <Specimen item="data-table" summary="Søk i 200 prøver, velg kolonner, åpne detaljer og sammenlign tre papirtyper." installItems={[{ item: 'data-table', label: 'Datatabell' }, { item: 'selection-comparison', label: 'Sammenligning' }, { item: 'choice-fields', label: 'Valgfelt' }, { item: 'page-states', label: 'Tilstander' }, { item: 'interface-standard', label: 'Tema og navigasjon' }]} usage={`<DataTable {...table} filter={filters} matches={matches} resultLabel={count} />`}>
                 <TryExample name="tabellmalen"><CollectionDemo /></TryExample>
               </Specimen>
-              <Specimen item="print-order" summary="Bestill 50 utstillingsplakater med skjemamalen. Se gjennom ordren og endre bestillingen." installItems={[{ item: 'fields', label: 'Skjemafelt' }, { item: 'choice-fields', label: 'Valgfelt' }, { item: 'page-states', label: 'Tilstander' }, { item: 'button', label: 'Knapp' }]} usage={`<PageHeader title="Exhibition posters" metadata="50 copies · A3" />
+              <Specimen item="print-order" summary="Bestill 50 utstillingsplakater med skjemamalen. Se gjennom ordren og endre bestillingen." installItems={[{ item: 'pages', label: 'Sidemaler' }, { item: 'fields', label: 'Skjemafelt' }, { item: 'choice-fields', label: 'Valgfelt' }, { item: 'page-states', label: 'Tilstander' }, { item: 'button', label: 'Knapp' }]} usage={`<PageHeader title="Exhibition posters" metadata="50 copies · A3" />
 <RadioGroup label="Print sides" options={sides} value={side} onChange={setSide} />
 <Button onClick={review}>Review ticket</Button>`}>
                 <TryExample name="trykkbestillingen"><FormDemo order /></TryExample>
               </Specimen>
+              <section className="levels" id="verksted" tabIndex={-1} aria-labelledby="verksted-title">
+                <h2 id="verksted-title">Sammenlign temaer</h2>
+                <TryExample name="to temaer og tre skjermbredder"><Preview themes={themes} /></TryExample>
+                <details className="specimen-body min-w-0">
+                  <summary className="cursor-pointer font-medium">Hva er nytt i {registry.version}?</summary>
+                  <div className="grid gap-3 pt-4">
+                    <p><strong>0.18.0</strong> · Bruk AppShell til navigasjon, ExplorerPage til oversikten og FormPage til redigering. ActionBar flytter ekstra handlinger til en meny når de ikke får plass.</p>
+                    <p><strong>0.17.2</strong> · Escape og flytting av fokus avbryter ventende trykk i filteret.</p>
+                    <p><strong>0.17.0</strong> · Faner deler inn valgene i filteret. Aktiv sortering er synlig i tabellhodet.</p>
+                    <p>Før oppgradering må du sjekke hvilke filer du bruker. Ta vare på den gamle utgaven, oppdater de berørte delene sammen og prøv tastatur, zoom og mobilvisning. Gjenopprett hele settet ved feil.</p>
+                    <a className="text-link" href={`/r/v${registry.version}/pages.json`}>Hent sidemalene</a>
+                  </div>
+                </details>
+              </section>
             </div>
           </div>
         </div>

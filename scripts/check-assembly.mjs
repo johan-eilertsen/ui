@@ -111,6 +111,7 @@ known.set('data-table', [assemblyFile('data-table'), ...known.get('selection'), 
 known.set('choice-fields', [uiFile('choice-fields'), ...known.get('label')])
 known.set('fields', [assemblyFile('fields'), ...known.get('input'), ...known.get('label')])
 known.set('page-states', [assemblyFile('page-states'), ...known.get('button'), ...known.get('dialog'), ...known.get('skeleton')])
+known.set('pages', [assemblyFile('pages'), uiFile('menu'), ...known.get('page-states')])
 known.set('explorer', [assemblyFile('explorer'), ...known.get('button')])
 const license = ['docs/registry-license.md', { type: 'registry:file', target: '@ui/assembly-license.md' }]
 if (!items.length || items.some((item) => !known.has(item))) {

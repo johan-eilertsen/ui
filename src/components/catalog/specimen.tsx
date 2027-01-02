@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from 'react'
 import { IconArrowUpRight, IconCheck, IconChevronDown, IconCode, IconCopy } from '@tabler/icons-react'
 import { Button } from '@/components/ui/button'
+import manifest from '../../../registry.json'
 import { registry } from '@/lib/registry'
 
-type InstallItem = 'interface-standard' | 'explorer' | 'page-states' | 'data-table' | 'choice-fields' | 'fields' | 'list-controls' | 'select' | 'combobox' | 'filter-combobox' | 'table-controls' | 'selection' | 'selection-filters' | 'selection-comparison' | 'button' | 'input' | 'dialog' | 'csp-provider' | 'alert' | 'card' | 'badge' | 'skeleton' | 'label' | 'textarea' | 'menu' | 'alert-dialog' | 'sheet' | 'popover' | 'slider' | 'tabs'
+type InstallItem = 'pages' | 'interface-standard' | 'explorer' | 'page-states' | 'data-table' | 'choice-fields' | 'fields' | 'list-controls' | 'select' | 'combobox' | 'filter-combobox' | 'table-controls' | 'selection' | 'selection-filters' | 'selection-comparison' | 'button' | 'input' | 'dialog' | 'csp-provider' | 'alert' | 'card' | 'badge' | 'skeleton' | 'label' | 'textarea' | 'menu' | 'alert-dialog' | 'sheet' | 'popover' | 'slider' | 'tabs'
 
 function InstallCommand({ item, label, grouped }: { item: InstallItem; label: string; grouped: boolean }) {
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle')
@@ -76,6 +77,7 @@ export function Specimen({ item, installItems, summary, usage, children }: Speci
           <div className="source-content">
             <p>Assembly {registry.version} · Base UI og Tailwind 4</p>
             <Guidance item={item} />
+            <Parts items={installItems?.map(entry => entry.item) ?? [item as InstallItem]} />
             {installItems ? installItems.map(({ item: entry, label }) => (
               <InstallCommand key={entry} item={entry} label={label} grouped />
             )) : <InstallCommand item={item} label={title} grouped={false} />}
@@ -156,6 +158,23 @@ const entries = (Object.keys(names) as (keyof typeof names)[]).map((id, index) =
 export const groups = levels.map(level => ({
   ...level, items: entries.filter(({ id }) => rules[id][0] === level.kind),
 }))
+
+function Parts({ items }: { items: readonly InstallItem[] }) {
+  return (
+    <div className="grid gap-2">
+      <h3 className="font-semibold">Dette følger med</h3>
+      {items.map(name => {
+        const entry = manifest.items.find(row => row.name === name)!
+        const parts = entry.files.filter(file => file.path.endsWith('.tsx') || file.path.startsWith('standard/'))
+        return (
+          <p key={name} className="wrap-anywhere">
+            <strong>{name}</strong> · {parts.map(file => file.path.split('/').pop()!.replace('.tsx', '')).join(' · ')}
+          </p>
+        )
+      })}
+    </div>
+  )
+}
 
 function Guidance({ item }: { item: keyof typeof rules }) {
   const [kind, use, avoid, test] = rules[item]

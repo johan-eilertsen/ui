@@ -30,6 +30,9 @@ export function CatalogLinks({ section, onSelect }: IndexProps) {
         ))}
       </nav>
       <div className="external-index">
+        <a className="text-link" href="#verksted" onClick={event => {
+          if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) onSelect?.('verksted')
+        }}>Sammenlign temaer</a>
         {onSelect && (
           <>
             <a className="text-link" href="/">Assembly UI, forsiden</a>
