@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { IconArrowDown, IconArrowUpRight, IconBrandGithub } from '@tabler/icons-react'
+import { IconArrowDown, IconArrowUpRight, IconBrandGithub, IconChevronRight } from '@tabler/icons-react'
 import { ComboboxSample } from '@/components/catalog/combobox-sample'
 import { PopoverSample, SliderSample, TabsSample } from '@/components/catalog/control-samples'
 import { FilterComboboxSample } from '@/components/catalog/filter-combobox-sample'
@@ -16,17 +16,26 @@ import { Button } from '@/components/ui/button'
 import { registry } from '@/lib/registry'
 
 const noteItems = [
-  { item: 'button', label: 'Button' },
-  { item: 'input', label: 'Input' },
+  { item: 'button', label: 'Knapp' },
+  { item: 'input', label: 'Inndatafelt' },
   { item: 'dialog', label: 'Dialog' },
-  { item: 'csp-provider', label: 'CSP provider' },
+  { item: 'csp-provider', label: 'CSP-leverandør' },
 ] as const
 
 const themes = [
   { id: 'portfolio', label: 'Portefølje' },
   { id: 'nordoy', label: 'Nordøy' },
   { id: 'hysvaer', label: 'Hysvær' },
-  { id: 'ink', label: 'Ink' },
+  { id: 'training', label: 'Trening' },
+  { id: 'coast', label: 'Solkysten' },
+  { id: 'film', label: 'Film' },
+  { id: 'field', label: 'Feltbok' },
+  { id: 'lab-paper', label: 'Laboratorium' },
+  { id: 'night', label: 'Nattfelt' },
+  { id: 'room', label: 'Mitt rom' },
+  { id: 'room-dark', label: 'Mitt rom · mørk' },
+  { id: 'map', label: 'Lyngøya' },
+  { id: 'consulting', label: 'Konsulent' },
 ] as const
 
 type Theme = typeof themes[number]['id']
@@ -42,7 +51,7 @@ function Diagram() {
         <circle className="diagram-point" cx="125" cy="52" r="3" />
         <path className="diagram-outline" d="M24 19v12m-6-6h12m196 83v12m-6-6h12" />
       </svg>
-      <div className="diagram-bottom"><span>PRIMITIVE</span><span>COMPOSITION</span></div>
+      <div className="diagram-bottom"><span>KOMPONENT</span><span>SAMMENSETNING</span></div>
     </div>
   )
 }
@@ -52,6 +61,15 @@ export function App() {
   const [section, setSection] = useState(() => window.location.hash.slice(1) || 'interface-standard')
   const headerRef = useRef<HTMLElement>(null)
   const themeFrame = useRef(0)
+  const themeChoices = useRef<HTMLDivElement>(null)
+
+  function nextThemes() {
+    const group = themeChoices.current!
+    const right = group.getBoundingClientRect().right
+    const next = Array.from(group.children).find(item => item.getBoundingClientRect().right > right + 1)
+    const target = next ?? group.firstElementChild
+    target?.scrollIntoView({ block: 'nearest', inline: 'start' })
+  }
 
   function chooseTheme(next: Theme) {
     const root = document.documentElement
@@ -89,25 +107,34 @@ export function App() {
 
   return (
     <>
-      <a className="skip-link" href="#catalog">Skip to catalog</a>
+      <a className="skip-link" href="#catalog">Gå til katalogen</a>
       <header className="site-header" ref={headerRef}>
         <div className="page-axis site-header-inner">
-          <a className="wordmark" href="/" aria-label="Assembly UI home">
+          <a className="wordmark" href="/" aria-label="Assembly UI, forsiden">
             <svg className="wordmark-icon" viewBox="0 0 30 30" width="30" height="30" fill="none" aria-hidden="true">
               <path d="m7 12 8-4 8 4-8 4-8-4Zm0 4 8 4 8-4m-16 4 8 4 8-4" stroke="var(--primary-foreground)" strokeWidth="1.3" strokeLinejoin="round" />
             </svg>
             <span>Assembly<span className="wordmark-ui"> / UI</span></span>
           </a>
-          <div className="theme-choices" role="group" aria-label="Catalog theme">
-            {themes.map(({ id, label }) => (
-              <Button key={id} variant={theme === id ? 'default' : 'ghost'} aria-pressed={theme === id} onClick={() => chooseTheme(id)}>
-                {label}
-              </Button>
-            ))}
+          <div className="theme-strip">
+            <div className="theme-choices" ref={themeChoices} role="group" aria-label="Velg tema">
+              {themes.map(({ id, label }) => (
+                <Button key={id} variant={theme === id ? 'default' : 'ghost'} aria-pressed={theme === id}
+                  onClick={event => {
+                    chooseTheme(id)
+                    event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+                  }}>
+                  {label}
+                </Button>
+              ))}
+            </div>
+            <Button variant="ghost" size="icon" aria-label="Vis flere temaer" onClick={nextThemes}>
+              <IconChevronRight aria-hidden="true" />
+            </Button>
           </div>
           <div className="header-actions">
             <span className="release-tag">v{registry.version}</span>
-            <a className="repo-link" href="https://github.com/johan-eilertsen/ui" aria-label="Assembly UI on GitHub">
+            <a className="repo-link" href="https://github.com/johan-eilertsen/ui" aria-label="Assembly UI på GitHub">
               <IconBrandGithub size={18} stroke={1.7} aria-hidden="true" /><span>GitHub</span>
             </a>
           </div>
@@ -118,16 +145,16 @@ export function App() {
           <section className="hero" aria-labelledby="workshop-title">
             <div className="hero-copy">
               <p className="eyebrow">Johan Eilertsen</p>
-              <h1 id="workshop-title">The component <em>workshop.</em></h1>
-              <p className="hero-description">I use these React components in my own projects. Switch themes to see how the same button looks in Nordøy and Hysvær.</p>
-              <a className="hero-link" href="#levels">From parts to pages <IconArrowDown size={16} stroke={1.8} aria-hidden="true" /></a>
+              <h1 id="workshop-title">Fra del <em>til helhet.</em></h1>
+              <p className="hero-description">Her kan du prøve komponentene jeg bruker i prosjektene mine. Bytt tema og se hvordan den samme knappen ser ut i ulike produkter.</p>
+              <a className="hero-link" href="#levels">Fra komponent til side <IconArrowDown size={16} stroke={1.8} aria-hidden="true" /></a>
             </div>
             <Diagram />
           </section>
           <div id="catalog" tabIndex={-1} className="catalog-layout">
             <aside className="catalog-index">
               <nav aria-labelledby="catalog-index-title">
-                <h2 id="catalog-index-title" className="eyebrow">CATALOG INDEX</h2>
+                <h2 id="catalog-index-title" className="eyebrow">KATALOG</h2>
                 {groups.map(({ label, items }) => (
                   <div key={label} className="index-group">
                     <h3 className="eyebrow" id={`index-${label}`}>{label}</h3>
@@ -144,12 +171,12 @@ export function App() {
                 ))}
               </nav>
               <div className="external-index">
-                <a className="text-link" href="https://ui.shadcn.com/docs/components">shadcn/ui components <IconArrowUpRight size={14} stroke={1.7} aria-hidden="true" /></a>
+                <a className="text-link" href="https://ui.shadcn.com/docs/components">Komponenter fra shadcn/ui <IconArrowUpRight size={14} stroke={1.7} aria-hidden="true" /></a>
               </div>
             </aside>
             <div className="catalog-items">
               <section id="levels" aria-labelledby="levels-title" className="levels">
-                <h2 id="levels-title">From parts to pages</h2>
+                <h2 id="levels-title">Fra komponent til side</h2>
                 <dl>
                   {groups.map(({ label, description, example }) => (
                     <div key={label}>
@@ -159,10 +186,10 @@ export function App() {
                   ))}
                 </dl>
               </section>
-              <Specimen item="interface-standard" summary="The navigation molecule combines a mark, identity and return link. Its type depends on the theme, loaded fonts and root text size. Try a narrow width to see which labels stay." installItems={[{ item: 'interface-standard', label: 'Theme and navigation' }, { item: 'data-table', label: 'Data table' }, { item: 'choice-fields', label: 'Choice controls' }]} usage={`navbar({ page, mark, name, role, label, lang, home })`}>
-                <TryExample name="foundations"><NavigationDemo /></TryExample>
+              <Specimen item="interface-standard" summary="Menylinjen kombinerer merke, navn, rolle og returlenke. Prøv en smal bredde og se hva som blir stående." installItems={[{ item: 'interface-standard', label: 'Tema og navigasjon' }, { item: 'data-table', label: 'Datatabell' }, { item: 'choice-fields', label: 'Valgfelt' }]} usage={`navbar({ page, mark, name, role, label, lang, home })`}>
+                <TryExample name="menylinjen"><NavigationDemo /></TryExample>
               </Specimen>
-              <Specimen item="select" summary="Choose a paper finish. The sheet size is fixed." usage={`<Select items={finishes} value={finish} onValueChange={setFinish}>
+              <Specimen item="select" summary="Velg papirfinish. Arkstørrelsen er fast." usage={`<Select items={finishes} value={finish} onValueChange={setFinish}>
   <SelectTrigger aria-label="Paper finish" icon={<IconTexture />}>
     <SelectValue />
   </SelectTrigger>
@@ -177,7 +204,7 @@ export function App() {
 </Select>`}>
                 <SelectSample />
               </Specimen>
-              <Specimen item="table-controls" summary="Sort by sheet count to see which material is running low." usage={`<SearchFilter items={materials} value={material}
+              <Specimen item="table-controls" summary="Sorter etter antall ark for å se hva du snart går tom for." usage={`<SearchFilter items={materials} value={material}
   onValueChange={setMaterial} label="Search materials"
   emptyText="No matching materials." triggerLabel="All stock"
   clearLabel="Clear material filter" />
@@ -189,7 +216,7 @@ export function App() {
 </th>`}>
                 <TableSample />
               </Specimen>
-              <Specimen item="combobox" summary="Search for BP and select Birch plywood to see how many sheets are left." usage={`<Combobox items={materials} value={material} onValueChange={setMaterial}
+              <Specimen item="combobox" summary="Søk etter BP og velg bjørkefiner for å se hvor mange plater som er igjen." usage={`<Combobox items={materials} value={material} onValueChange={setMaterial}
   itemToStringLabel={(item) => item.name}
   itemToStringValue={(item) => item.code} autoHighlight>
   <ComboboxInputGroup>
@@ -208,7 +235,7 @@ export function App() {
 </Combobox>`}>
                 <ComboboxSample />
               </Specimen>
-              <Specimen item="alert" summary="Check the stock or retry a failed print job." usage={`<Alert role="status" size="compact">
+              <Specimen item="alert" summary="Sjekk lageret eller prøv utskriften på nytt." usage={`<Alert role="status" size="compact">
   <AlertDescription>{stockMessage}</AlertDescription>
 </Alert>
 <Alert variant="destructive">
@@ -217,7 +244,7 @@ export function App() {
 </Alert>`}>
                 <AlertSample />
               </Specimen>
-              <Specimen item="sheet" summary="Open the checklist and scroll to the last step." usage={`<Sheet open={open} onOpenChange={setOpen}>
+              <Specimen item="sheet" summary="Åpne sjekklisten og rull til siste punkt." usage={`<Sheet open={open} onOpenChange={setOpen}>
   <SheetTrigger render={<Button />}>Open print checklist</SheetTrigger>
   <SheetContent side="top">
     <SheetHeader>
@@ -229,7 +256,7 @@ export function App() {
 </Sheet>`}>
                 <SheetSample />
               </Specimen>
-              <Specimen item="popover" summary="Open Paper details, then press Escape to return to the button." usage={`<Popover open={open} onOpenChange={setOpen}>
+              <Specimen item="popover" summary="Åpne papirdetaljene. Trykk Escape for å gå tilbake til knappen." usage={`<Popover open={open} onOpenChange={setOpen}>
   <PopoverTrigger render={<Button />}>Paper details</PopoverTrigger>
   <PopoverContent aria-label="Cotton proof stock"
     positionerProps={{ side: 'bottom', align: 'start' }}>
@@ -238,13 +265,13 @@ export function App() {
 </Popover>`}>
                 <PopoverSample />
               </Specimen>
-              <Specimen item="slider" summary="Change the proof scale in steps of 0.25×." usage={`<span id="proof-scale">Proof scale</span>
+              <Specimen item="slider" summary="Juster størrelsen på prøvetrykket i trinn på 0,25×." usage={`<span id="proof-scale">Proof scale</span>
 <Slider min={1} max={3} step={0.25}
   value={scale} onValueChange={setScale}
   aria-labelledby="proof-scale" getAriaLabel={() => 'Proof scale'} />`}>
                 <SliderSample />
               </Specimen>
-              <Specimen item="tabs" summary="Arrow keys move focus; Enter or Space selects a panel." usage={`<Tabs defaultValue="matte">
+              <Specimen item="tabs" summary="Flytt fokus med piltastene. Velg fane med Enter eller mellomrom." usage={`<Tabs defaultValue="matte">
   <TabsList variant="line" aria-label="Proof finish">
     <TabsTrigger value="matte">Matte finish</TabsTrigger>
     <TabsTrigger value="satin">Satin finish</TabsTrigger>
@@ -254,7 +281,7 @@ export function App() {
 </Tabs>`}>
                 <TabsSample />
               </Specimen>
-              <Specimen item="list-controls" summary="Choose Print, then sort the results by name." usage={`<ListControls
+              <Specimen item="list-controls" summary="Velg Trykk og sorter etter navn." usage={`<ListControls
   filter={{ label: 'Format', options: formats, value: format,
             onValueChange: setFormat }}
   sort={{ label: 'Sort by', options: orders, value: order,
@@ -262,7 +289,7 @@ export function App() {
 />`}>
                 <Library />
               </Specimen>
-              <Specimen item="material-card" summary="Turn on the loading state to see which details stay visible." installItems={[{ item: 'card', label: 'Card' }, { item: 'badge', label: 'Badge' }, { item: 'skeleton', label: 'Skeleton' }]} usage={`<Card aria-busy={loading}>
+              <Specimen item="material-card" summary="Slå på lasting for å se hvilke opplysninger som blir stående." installItems={[{ item: 'card', label: 'Kort' }, { item: 'badge', label: 'Merke' }, { item: 'skeleton', label: 'Plassholder' }]} usage={`<Card aria-busy={loading}>
   <CardHeader>
     <CardTitle as="h3">Cotton paper</CardTitle>
     <CardDescription>Untrimmed, warm white stock</CardDescription>
@@ -275,11 +302,11 @@ export function App() {
 </Card>`}>
                 <CardSample />
               </Specimen>
-              <Specimen item="writing-fields" summary="Save a note to see it below the field." installItems={[{ item: 'label', label: 'Label' }, { item: 'textarea', label: 'Textarea' }]} usage={`<Label htmlFor="proof-note">Proofing note</Label>
+              <Specimen item="writing-fields" summary="Lagre en merknad for å se den under feltet." installItems={[{ item: 'label', label: 'Etikett' }, { item: 'textarea', label: 'Tekstområde' }]} usage={`<Label htmlFor="proof-note">Proofing note</Label>
 <Textarea id="proof-note" name="note" rows={3} required />`}>
                 <WritingSample />
               </Specimen>
-              <Specimen item="filter-combobox" summary="Choose a material, then select its name to change it or × to remove it." usage={`<FilterCombobox
+              <Specimen item="filter-combobox" summary="Velg et materiale. Trykk på navnet for å endre valget eller på × for å fjerne det." usage={`<FilterCombobox
   tabs={groups} items={matchingChoices} value={filters} inputValue={query}
   open={open} editingId={editingId}
   onValueChange={setFilters} onInputValueChange={setQuery}
@@ -293,7 +320,7 @@ export function App() {
 />`}>
                 <FilterComboboxSample />
               </Specimen>
-              <Specimen item="selection" summary="Sort by Printed to find the earliest run, then show the remaining proofs." usage={`<Selection
+              <Specimen item="selection" summary="Sorter etter trykkdato for å finne det tidligste opplaget. Vis deretter resten." usage={`<Selection
   rows={proofs} rowKey={(proof) => proof.id}
   caption="Workshop proof runs" empty="No proof runs."
   columns={[
@@ -305,7 +332,7 @@ export function App() {
 />`}>
                 <SelectionSample />
               </Specimen>
-              <Specimen item="selection-filters" summary="Find paper by name, add or remove a finish, or start the search again." usage={`<SelectionFilters
+              <Specimen item="selection-filters" summary="Søk etter papir, legg til en overflate eller nullstill søket." usage={`<SelectionFilters
   query={query} onQueryChange={setQuery}
   items={finishes} value={filters} onValueChange={setFilters}
   onReset={() => { setQuery(''); setFilters([]) }}
@@ -313,7 +340,7 @@ export function App() {
 />`}>
                 <SelectionFiltersSample />
               </Specimen>
-              <Specimen item="note-review" installItems={noteItems} summary="Choose a text file to see its name and size next to the note. The file stays on your device." usage={`<CSPProvider>
+              <Specimen item="note-review" installItems={noteItems} summary="Velg en tekstfil for å se navn og størrelse ved siden av notatet. Filen blir på enheten din." usage={`<CSPProvider>
   <Input type="search" aria-label="Search notes" value={query}
     onChange={(event) => setQuery(event.currentTarget.value)} />
   <Input type="file" aria-label="Attach a text file" accept=".txt"
@@ -331,7 +358,7 @@ export function App() {
 </CSPProvider>`}>
                 <NoteSample />
               </Specimen>
-              <Specimen item="proof-actions" summary="Group links and actions in a menu. Ask for confirmation before discarding work." installItems={[{ item: 'menu', label: 'Menu' }, { item: 'alert-dialog', label: 'Alert dialog' }]} usage={`<Menu>
+              <Specimen item="proof-actions" summary="Samle lenker og handlinger i en meny. Be om bekreftelse før arbeid forkastes." installItems={[{ item: 'menu', label: 'Meny' }, { item: 'alert-dialog', label: 'Bekreftelse' }]} usage={`<Menu>
   <MenuTrigger render={<Button />}>Options</MenuTrigger>
   <MenuContent>
     <MenuItem onClick={pin}>Pin proof</MenuItem>
@@ -349,7 +376,7 @@ export function App() {
 </AlertDialog>`}>
                 <ActionsSample />
               </Specimen>
-              <Specimen item="selection-comparison" summary="Choose which proofs to compare. Each selected proof gets its own column." usage={`<SelectionComparison
+              <Specimen item="selection-comparison" summary="Velg prøvetrykkene du vil sammenligne. Hvert trykk får en egen kolonne." usage={`<SelectionComparison
   rows={selectedProofs} rowKey={(proof) => proof.id} rowLabel={(proof) => proof.name}
   properties={[
     { key: 'stock', label: 'Paper stock', cell: (proof) => proof.stock },
@@ -359,22 +386,22 @@ export function App() {
 />`}>
                 <SelectionComparisonSample />
               </Specimen>
-              <Specimen item="page-states" summary="Keep a place for the next response. Try the error and retry." usage={`<ErrorState message="Offline." retryLabel="Retry" retry={refresh} />`}>
-                <TryExample name="page states"><StateDemo /></TryExample>
+              <Specimen item="page-states" summary="Se hvordan siden håndterer venting og feil. Prøv på nytt etter en feil." usage={`<ErrorState message="Offline." retryLabel="Retry" retry={refresh} />`}>
+                <TryExample name="sidetilstander"><StateDemo /></TryExample>
               </Specimen>
-              <Specimen item="explorer" summary="Choose a studio on the floor plan, in the list or by turning the page." usage={`<MapList {...places} map={renderMap} details={renderStudio} />`}>
-                <TryExample name="map and gallery"><ExplorerDemo /></TryExample>
+              <Specimen item="explorer" summary="Velg et rom på plantegningen, i listen eller ved å bla i galleriet." usage={`<MapList {...places} map={renderMap} details={renderStudio} />`}>
+                <TryExample name="kart og galleri"><ExplorerDemo /></TryExample>
               </Specimen>
-              <Specimen item="fields" summary="Choose a print run, set its options and check a date range." installItems={[{ item: 'fields', label: 'Form fields' }, { item: 'choice-fields', label: 'Choice controls' }, { item: 'page-states', label: 'States' }]} usage={`<DateRangePicker label="Schedule" start={from} end={to} orderError="Check dates" />`}>
-                <TryExample name="form template"><FormDemo /></TryExample>
+              <Specimen item="fields" summary="Velg trykk, angi innstillinger og kontroller datointervallet." installItems={[{ item: 'fields', label: 'Skjemafelt' }, { item: 'choice-fields', label: 'Valgfelt' }, { item: 'page-states', label: 'Tilstander' }]} usage={`<DateRangePicker label="Schedule" start={from} end={to} orderError="Check dates" />`}>
+                <TryExample name="skjemamalen"><FormDemo /></TryExample>
               </Specimen>
-              <Specimen item="data-table" summary="Search 200 proofs, change the columns, open a detail or compare three papers." installItems={[{ item: 'data-table', label: 'Data table' }, { item: 'selection-comparison', label: 'Comparison' }, { item: 'choice-fields', label: 'Choice controls' }, { item: 'page-states', label: 'States' }, { item: 'interface-standard', label: 'Theme and navigation' }]} usage={`<DataTable {...table} filter={filters} matches={matches} resultLabel={count} />`}>
-                <TryExample name="collection template"><CollectionDemo /></TryExample>
+              <Specimen item="data-table" summary="Søk i 200 prøver, velg kolonner, åpne detaljer og sammenlign tre papirtyper." installItems={[{ item: 'data-table', label: 'Datatabell' }, { item: 'selection-comparison', label: 'Sammenligning' }, { item: 'choice-fields', label: 'Valgfelt' }, { item: 'page-states', label: 'Tilstander' }, { item: 'interface-standard', label: 'Tema og navigasjon' }]} usage={`<DataTable {...table} filter={filters} matches={matches} resultLabel={count} />`}>
+                <TryExample name="tabellmalen"><CollectionDemo /></TryExample>
               </Specimen>
-              <Specimen item="print-order" summary="Use the form template to prepare a job ticket for 50 exhibition posters. Review the ticket and revise the order." installItems={[{ item: 'fields', label: 'Form fields' }, { item: 'choice-fields', label: 'Choice controls' }, { item: 'page-states', label: 'States' }, { item: 'button', label: 'Button' }]} usage={`<PageHeader title="Exhibition posters" metadata="50 copies · A3" />
+              <Specimen item="print-order" summary="Bestill 50 utstillingsplakater med skjemamalen. Se gjennom ordren og endre bestillingen." installItems={[{ item: 'fields', label: 'Skjemafelt' }, { item: 'choice-fields', label: 'Valgfelt' }, { item: 'page-states', label: 'Tilstander' }, { item: 'button', label: 'Knapp' }]} usage={`<PageHeader title="Exhibition posters" metadata="50 copies · A3" />
 <RadioGroup label="Print sides" options={sides} value={side} onChange={setSide} />
 <Button onClick={review}>Review ticket</Button>`}>
-                <TryExample name="print order"><FormDemo order /></TryExample>
+                <TryExample name="trykkbestillingen"><FormDemo order /></TryExample>
               </Specimen>
             </div>
           </div>
@@ -383,7 +410,7 @@ export function App() {
       <footer className="site-footer">
         <div className="page-axis site-footer-inner">
           <span>Assembly / UI</span>
-          <p>Built with <a href="https://ui.shadcn.com/">shadcn/ui</a> and <a href="https://base-ui.com/">Base UI</a>. <a href="/LICENSE.txt">MIT license</a> · <a href="/FONT-LICENSES.txt">Font licenses</a></p>
+          <p>Bygget med <a href="https://ui.shadcn.com/">shadcn/ui</a> og <a href="https://base-ui.com/">Base UI</a>. <a href="/LICENSE.txt">MIT-lisens</a> · <a href="/FONT-LICENSES.txt">Skriftlisenser</a></p>
         </div>
       </footer>
     </>

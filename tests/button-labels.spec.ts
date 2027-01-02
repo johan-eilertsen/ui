@@ -3,7 +3,7 @@ import { buttonLabelProblems } from '../scripts/check-button-labels.mjs'
 
 for (const width of [390, 1280]) {
   for (const size of ['100%', '200%']) {
-    for (const theme of ['Portefølje', 'Nordøy', 'Hysvær', 'Ink']) {
+    for (const theme of ['Portefølje', 'Nordøy', 'Hysvær', 'Trening']) {
       test(`catalog action labels in ${theme} at ${width}px and ${size} text`, async ({ page }) => {
         await page.setViewportSize({ width, height: 950 })
         await page.goto('/')

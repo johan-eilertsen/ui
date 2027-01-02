@@ -5,32 +5,32 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 
 const filters = [
-  { value: 'all', label: 'All formats' },
-  { value: 'print', label: 'Print' },
-  { value: 'digital', label: 'Digital' },
-  { value: 'object', label: 'Object' },
-  { value: 'textile', label: 'Textile' },
+  { value: 'all', label: 'Alle formater' },
+  { value: 'print', label: 'Trykk' },
+  { value: 'digital', label: 'Digitalt' },
+  { value: 'object', label: 'Gjenstand' },
+  { value: 'textile', label: 'Tekstil' },
 ] as const
 
 const sorts = [
-  { value: 'recent', label: 'Newest first' },
-  { value: 'oldest', label: 'Oldest first' },
-  { value: 'name', label: 'Name A–Z' },
+  { value: 'recent', label: 'Nyeste først' },
+  { value: 'oldest', label: 'Eldste først' },
+  { value: 'name', label: 'Navn A–Å' },
 ] as const
 
 type Filter = (typeof filters)[number]['value']
 type Sort = (typeof sorts)[number]['value']
 
 const samples = [
-  { id: '05', name: 'Index Cards', detail: 'Lined cards, 3 × 5 in', format: 'print', icon: IconLayersIntersect, tone: 'clay' },
-  { id: '04', name: 'Kinetic Type', detail: 'Animated letterforms', format: 'digital', icon: IconLetterT, tone: 'sky' },
-  { id: '03', name: 'Studio Tray', detail: 'Stackable desk storage', format: 'object', icon: IconBox, tone: 'moss' },
-  { id: '02', name: 'Atelier Journal', detail: 'An A5 field notebook', format: 'print', icon: IconFileText, tone: 'clay' },
-  { id: '01', name: 'Grid Studies', detail: 'Four layouts for A4 pages', format: 'digital', icon: IconSquareDashed, tone: 'sky' },
+  { id: '05', name: 'Kartotekkort', detail: 'Linjerte kort, 3 × 5 tommer', format: 'print', icon: IconLayersIntersect, tone: 'clay' },
+  { id: '04', name: 'Levende skrift', detail: 'Animerte bokstaver', format: 'digital', icon: IconLetterT, tone: 'sky' },
+  { id: '03', name: 'Skrivebordsbrett', detail: 'Brett som kan stables', format: 'object', icon: IconBox, tone: 'moss' },
+  { id: '02', name: 'Atelierbok', detail: 'En notatbok i A5', format: 'print', icon: IconFileText, tone: 'clay' },
+  { id: '01', name: 'Rutenett', detail: 'Fire oppsett for A4-ark', format: 'digital', icon: IconSquareDashed, tone: 'sky' },
 ] as const
 
-const formatLabels = { print: 'Print', digital: 'Digital', object: 'Object' } as const
-const byName = new Intl.Collator('en')
+const formatLabels = { print: 'Trykk', digital: 'Digitalt', object: 'Gjenstand' } as const
+const byName = new Intl.Collator('nb')
 
 export function Library() {
   const [filter, setFilter] = useState<Filter>('all')
@@ -43,15 +43,15 @@ export function Library() {
     <div className="specimen-body">
       <ListControls
         filter={{ label: 'Format', options: filters, value: filter, onValueChange: setFilter }}
-        sort={{ label: 'Sort by', options: sorts, value: sort, onValueChange: setSort }}
+        sort={{ label: 'Sorter etter', options: sorts, value: sort, onValueChange: setSort }}
       />
       <div className="library">
         <div className="library-head">
-          <span>STUDIO LIBRARY</span>
-          <span role="status">{visible.length} of {samples.length} items</span>
+          <span>VERKSTEDARKIV</span>
+          <span role="status">{visible.length} av {samples.length} treff</span>
         </div>
         {visible.length > 0 ? (
-          <ul aria-label="Studio library" className="library-list">
+          <ul aria-label="Verkstedarkiv" className="library-list">
             {visible.map(({ id, name, detail, format, icon: Icon, tone }) => (
               <li className="library-row" key={id}>
                 <span className="sample-icon" data-tone={tone} aria-hidden="true"><Icon size={20} stroke={1.5} /></span>
@@ -62,8 +62,8 @@ export function Library() {
           </ul>
         ) : (
           <div className="empty-state">
-            <p>No items in this format.</p>
-            <Button variant="outline" onClick={() => setFilter('all')}>Clear filter</Button>
+            <p>Ingen treff i dette formatet.</p>
+            <Button variant="outline" onClick={() => setFilter('all')}>Nullstill filter</Button>
           </div>
         )}
       </div>

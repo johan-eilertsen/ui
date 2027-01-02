@@ -5,10 +5,10 @@ import {
 } from '@/components/ui/combobox'
 
 const materials = [
-  { code: 'BP', name: 'Birch plywood', stock: '12 sheets', unavailable: false },
-  { code: 'CL', name: 'Cotton linen', stock: '8 rolls', unavailable: false },
-  { code: 'RP', name: 'Recycled paper', stock: '24 packs', unavailable: false },
-  { code: 'WB', name: 'Walnut board', stock: 'Out of stock', unavailable: true },
+  { code: 'BP', name: 'Bjørkefiner', stock: '12 plater', unavailable: false },
+  { code: 'CL', name: 'Bomullslerret', stock: '8 ruller', unavailable: false },
+  { code: 'RP', name: 'Resirkulert papir', stock: '24 pakker', unavailable: false },
+  { code: 'WB', name: 'Valnøttplate', stock: 'Utsolgt', unavailable: true },
 ]
 
 type Material = (typeof materials)[number]
@@ -23,7 +23,7 @@ export function ComboboxSample() {
   return (
     <div ref={container} className="specimen-body finish-sample">
       <div className="finish-field">
-        <label htmlFor={id}>Stock material</label>
+        <label htmlFor={id}>Lagervare</label>
         <Combobox
           items={materials}
           value={material}
@@ -36,12 +36,12 @@ export function ComboboxSample() {
           autoHighlight
         >
           <ComboboxInputGroup ref={anchor}>
-            <ComboboxInput id={id} placeholder="Search by name or code" />
-            <ComboboxClear aria-label="Clear material" />
-            <ComboboxTrigger aria-label="Show materials" />
+            <ComboboxInput id={id} placeholder="Søk på navn eller kode" />
+            <ComboboxClear aria-label="Fjern materiale" />
+            <ComboboxTrigger aria-label="Vis materialer" />
           </ComboboxInputGroup>
           <ComboboxContent container={container} positionerProps={{ anchor }}>
-            <ComboboxEmpty>No matching materials.</ComboboxEmpty>
+            <ComboboxEmpty>Ingen materialer funnet.</ComboboxEmpty>
             <ComboboxList<Material>>
               {(item) => (
                 <ComboboxItem className="flex-wrap" key={item.code} value={item} disabled={item.unavailable}>
@@ -53,7 +53,7 @@ export function ComboboxSample() {
             </ComboboxList>
           </ComboboxContent>
         </Combobox>
-        <p role="status">{material ? `${material.code} · ${material.stock}` : 'Choose a material to see what is in stock.'}</p>
+        <p role="status">{material ? `${material.code} · ${material.stock}` : 'Velg et materiale for å se lagerbeholdningen.'}</p>
       </div>
     </div>
   )

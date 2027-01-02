@@ -7,11 +7,11 @@ import { Button } from '@/components/ui/button'
 import type { FilterComboboxItem } from '@/components/ui/filter-combobox'
 
 const papers = [
-  { id: 'laid', name: 'Ivory Laid', finish: 'Textured' },
-  { id: 'cotton', name: 'Soft Cotton', finish: 'Textured' },
-  { id: 'vellum', name: 'Clear Vellum', finish: 'Smooth' },
+  { id: 'laid', name: 'Elfenbenshvitt', finish: 'Strukturert' },
+  { id: 'cotton', name: 'Myk bomull', finish: 'Strukturert' },
+  { id: 'vellum', name: 'Klart pergament', finish: 'Glatt' },
 ]
-const finishes = ['Textured', 'Smooth'].map((label) => ({ id: label, category: 'Finish', label }))
+const finishes = ['Strukturert', 'Glatt'].map((label) => ({ id: label, category: 'Overflate', label }))
 
 export function SelectionFiltersSample() {
   const [query, setQuery] = useState('')
@@ -21,17 +21,17 @@ export function SelectionFiltersSample() {
 
   return (
     <div className="specimen-body grid min-w-0 gap-4">
-      <SelectionFilters count={query || filters.length ? `${visible.length} of ${papers.length}` : undefined} items={finishes} value={filters} onValueChange={setFilters} query={query} onQueryChange={setQuery}
+      <SelectionFilters count={query || filters.length ? `${visible.length} av ${papers.length}` : undefined} items={finishes} value={filters} onValueChange={setFilters} query={query} onQueryChange={setQuery}
         onReset={() => { setQuery(''); setFilters([]) }} texts={{
-          searchLabel: 'Find paper', searchPlaceholder: 'Name', reset: 'Reset',
+          searchLabel: 'Finn papir', searchPlaceholder: 'Navn', reset: 'Nullstill', more: 'Filterhandlinger', clearText: 'Tøm søket', clearChoices: 'Fjern valgte filtre',
           filter: {
-            label: 'Finish filters', emptyText: 'No other finishes.',
-            triggerLabel: 'Filter', editLabel: (item) => `Edit ${item.label}`,
-            markedLabel: (item) => `${item.label} selected. Press Backspace again to remove.`, removeLabel: (item) => `Remove ${item.label}`,
+            label: 'Overflatefilter', emptyText: 'Ingen flere overflater.',
+            triggerLabel: 'Filtrer', editLabel: (item) => `Endre ${item.label}`,
+            markedLabel: (item) => `${item.label} er markert. Trykk på slettetasten igjen for å fjerne valget.`, removeLabel: (item) => `Fjern ${item.label}`,
           },
         }} />
-      <ul aria-label="Matching papers" className="grid min-w-0 gap-2 text-sm" aria-live="polite">
-        {visible.length ? visible.map(({ id, name, finish }) => <li key={id}>{name} · {finish}</li>) : <li>No matching papers.</li>}
+      <ul aria-label="Papirtreff" className="grid min-w-0 gap-2 text-sm" aria-live="polite">
+        {visible.length ? visible.map(({ id, name, finish }) => <li key={id}>{name} · {finish}</li>) : <li>Ingen papirtyper funnet.</li>}
       </ul>
     </div>
   )
@@ -42,29 +42,29 @@ type Collection = { label: string; group: string; entries: Entry[]; properties: 
 
 const collections: Collection[] = [
   {
-    label: 'Print proofs', group: 'Stock',
+    label: 'Prøvetrykk', group: 'Lager',
     entries: [
-      { id: 'A1', name: 'Ridge', group: 'Cotton', reading: 0, note: 'Letter edges hold at small sizes.' },
-      { id: 'A2', name: 'Ridge', group: 'Vellum', note: '  ' },
-      { id: 'A3', name: 'Shadow plate', group: 'Linen', reading: 2, note: 'Ultrafineletterpressregistration' },
+      { id: 'A1', name: 'Åsrygg', group: 'Bomull', reading: 0, note: 'Bokstavene er tydelige også i små størrelser.' },
+      { id: 'A2', name: 'Åsrygg', group: 'Pergament', note: '  ' },
+      { id: 'A3', name: 'Skyggeplate', group: 'Lin', reading: 2, note: 'Presisjonsjusteringavboktrykk' },
     ],
     properties: [
-      { key: 'stock', label: 'Paper stock', cell: (entry) => entry.group },
-      { key: 'defects', label: 'Print defects', cell: (entry) => entry.reading },
-      { key: 'notes', label: 'Notes', cell: (entry) => entry.note },
+      { key: 'stock', label: 'Papirtype', cell: (entry) => entry.group },
+      { key: 'defects', label: 'Trykkfeil', cell: (entry) => entry.reading },
+      { key: 'notes', label: 'Merknader', cell: (entry) => entry.note },
     ],
   },
   {
-    label: 'Stations', group: 'Terrain',
+    label: 'Stasjoner', group: 'Terreng',
     entries: [
-      { id: 'A1', name: 'North bank', group: 'Valley', reading: 0, note: 'Cove' },
-      { id: 'A2', name: 'North bank', group: 'Highland', reading: null, note: null },
-      { id: 'A3', name: 'South pier', group: 'Coast', reading: 2.5, note: 'Windbreak' },
+      { id: 'A1', name: 'Nordbredden', group: 'Dal', reading: 0, note: 'Vik' },
+      { id: 'A2', name: 'Nordbredden', group: 'Fjell', reading: null, note: null },
+      { id: 'A3', name: 'Sørbrygga', group: 'Kyst', reading: 2.5, note: 'Levegg' },
     ],
     properties: [
-      { key: 'terrain', label: 'Terrain', cell: (entry) => entry.group },
-      { key: 'rain', label: 'Rainfall', cell: (entry) => entry.reading == null || entry.reading === 0 ? entry.reading : `${entry.reading} mm` },
-      { key: 'site', label: 'Site', cell: (entry) => entry.note },
+      { key: 'terrain', label: 'Terreng', cell: (entry) => entry.group },
+      { key: 'rain', label: 'Nedbør', cell: (entry) => entry.reading == null || entry.reading === 0 ? entry.reading : `${entry.reading.toLocaleString('nb-NO')} mm` },
+      { key: 'site', label: 'Sted', cell: (entry) => entry.note },
     ],
   },
 ]
@@ -73,7 +73,7 @@ export function SelectionComparisonSample() {
   const [index, setIndex] = useState(0)
   return (
     <div className="specimen-body grid min-w-0 gap-4">
-      <div role="group" aria-label="Collection" className="flex flex-wrap gap-2">
+      <div role="group" aria-label="Samling" className="flex flex-wrap gap-2">
         {collections.map(({ label }, i) => (
           <Button key={label} variant={index === i ? 'secondary' : 'outline'} aria-pressed={index === i} onClick={() => setIndex(i)}>{label}</Button>
         ))}
@@ -99,31 +99,31 @@ function CollectionSample({ collection: { label, group, entries, properties } }:
 
   return (
     <>
-      <SelectionFilters count={`${visible.length} of ${entries.length}`} items={options} value={filters} onValueChange={setFilters} query={query} onQueryChange={setQuery}
+      <SelectionFilters count={`${visible.length} av ${entries.length}`} items={options} value={filters} onValueChange={setFilters} query={query} onQueryChange={setQuery}
         singlePerCategory onReset={() => { setQuery(''); setFilters([]) }} texts={{
-          searchLabel: `Find ${label.toLowerCase()}`, reset: 'Reset',
-          filter: { label: group, triggerLabel: 'Filter', emptyText: 'No other choices.', editLabel: (item) => `Edit ${item.label}`, markedLabel: (item) => `${item.label} selected. Press Backspace again to remove.`, removeLabel: (item) => `Remove ${item.label}` },
+          searchLabel: `Finn ${label.toLowerCase()}`, reset: 'Nullstill', more: 'Filterhandlinger', clearText: 'Tøm søket', clearChoices: 'Fjern valgte filtre',
+          filter: { label: group, triggerLabel: 'Filtrer', emptyText: 'Ingen flere valg.', editLabel: (item) => `Endre ${item.label}`, markedLabel: (item) => `${item.label} er markert. Trykk på slettetasten igjen for å fjerne valget.`, removeLabel: (item) => `Fjern ${item.label}` },
         }} />
-      <Selection rows={visible} rowKey={(entry) => entry.id} caption={label} empty="No matching entries."
+      <Selection rows={visible} rowKey={(entry) => entry.id} caption={label} empty="Ingen treff."
         columns={[
-          { key: 'name', label: 'Name', cell: (entry) => entry.name },
-          { key: 'reference', label: 'Reference', value: (entry) => entry.id, cell: (entry) => entry.id },
-          { key: 'compare', label: 'Compare', cell: (entry) => (
-            <Button size="sm" variant="outline" aria-label={`Compare ${entry.name} (${entry.id})`}
-              aria-pressed={selected.includes(entry.id)} onClick={() => toggle(entry.id)}>Compare</Button>
+          { key: 'name', label: 'Navn', cell: (entry) => entry.name },
+          { key: 'reference', label: 'Referanse', value: (entry) => entry.id, cell: (entry) => entry.id },
+          { key: 'compare', label: 'Sammenlign', cell: (entry) => (
+            <Button size="sm" variant="outline" aria-label={`Sammenlign ${entry.name} (${entry.id})`}
+              aria-pressed={selected.includes(entry.id)} onClick={() => toggle(entry.id)}>Sammenlign</Button>
           ) },
-        ]} texts={{ rowCount: (shown, total) => `${shown} of ${total} entries` }} />
+        ]} texts={{ rowCount: (shown, total) => `${shown} av ${total} oppføringer` }} />
       <SelectionComparison rows={rows} rowKey={(entry) => entry.id} rowLabel={(entry) => (
         <div className="grid min-w-0 justify-items-start gap-1">
           <span>{entry.name}</span><span className="text-muted-foreground">{entry.id}</span>
-          <Button size="icon-xs" variant="ghost" aria-label={`Remove ${entry.name} (${entry.id}) from comparison`}
+          <Button size="icon-xs" variant="ghost" aria-label={`Fjern ${entry.name} (${entry.id}) fra sammenligningen`}
             onClick={(event) => {
               event.currentTarget.closest<HTMLElement>('[data-slot="selection-comparison"]')?.focus({ preventScroll: true })
               toggle(entry.id)
             }}><IconX aria-hidden="true" /></Button>
         </div>
-      )} properties={properties} caption={<>Selected entries · <span>{hidden} hidden</span></>}
-        empty="Choose entries to compare." unknown="Unknown" />
+      )} properties={properties} caption={<>Valgte oppføringer · <span>{hidden} skjult</span></>}
+        empty="Velg oppføringer du vil sammenligne." unknown="Ukjent" />
     </>
   )
 }

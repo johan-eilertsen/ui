@@ -7,32 +7,32 @@ const themes = {
   portfolio: 'Portefølje',
   nordoy: 'Nordøy',
   hysvaer: 'Hysvær',
-  ink: 'Ink',
+  training: 'Trening',
 }
 type Theme = keyof typeof themes
 
 const widths = [390, 1440, 320] as const
 type Width = (typeof widths)[number]
-type Journey = (page: Page, region: Locator) => Promise<Locator | Page>
+type Journey = (page: Page, region: Locator, nb: boolean) => Promise<Locator | Page>
 
 const journeys = {
-  'table-controls': async (page, region) => {
-    await region.getByRole('combobox', { name: 'Search materials: All stock' }).click()
-    await page.getByRole('option', { name: 'Cotton', exact: true }).click()
-    await expect(region.getByRole('row', { name: 'Cotton 24' })).toBeVisible()
-    await expect(region.getByRole('status')).toHaveText('1 of 4 materials')
+  'table-controls': async (page, region, nb) => {
+    await region.getByRole('combobox', { name: nb ? 'Søk i materialer: Alle varer' : 'Search materials: All stock' }).click()
+    await page.getByRole('option', { name: nb ? 'Bomull' : 'Cotton', exact: true }).click()
+    await expect(region.getByRole('row', { name: nb ? 'Bomull 24' : 'Cotton 24' })).toBeVisible()
+    await expect(region.getByRole('status')).toHaveText(nb ? '1 av 4 materialer' : '1 of 4 materials')
     return region
   },
-  combobox: async (page, region) => {
-    await region.getByRole('button', { name: 'Show materials' }).click()
+  combobox: async (page, region, nb) => {
+    await region.getByRole('button', { name: nb ? 'Vis materialer' : 'Show materials' }).click()
     const list = page.getByRole('listbox')
     await expect(list).toBeInViewport()
-    await expect(list.getByRole('option', { name: /Walnut board/ })).toBeDisabled()
+    await expect(list.getByRole('option', { name: nb ? /Valnøttplate/ : /Walnut board/ })).toBeDisabled()
     return page
   },
-  'writing-fields': async (_page, region) => {
-    const field = region.getByRole('textbox', { name: 'Proofing note' })
-    const message = 'Enter a proofing note.'
+  'writing-fields': async (_page, region, nb) => {
+    const field = region.getByRole('textbox', { name: nb ? 'Merknad til prøvetrykk' : 'Proofing note' })
+    const message = nb ? 'Skriv en merknad til prøvetrykket.' : 'Enter a proofing note.'
     expect(await field.evaluate((element: HTMLTextAreaElement, message) => {
       const hint = document.getElementById(element.getAttribute('aria-describedby')!)!
       hint.setAttribute('role', 'alert')
@@ -44,14 +44,14 @@ const journeys = {
     await expect(region.getByRole('alert')).toHaveText(message)
     return region
   },
-  'note-review': async (page, region) => {
-    await region.getByRole('searchbox', { name: 'Search notes' }).fill('paper')
-    await region.getByRole('button', { name: 'Review note' }).press('Enter')
-    const dialog = page.getByRole('dialog', { name: 'Review: Paper grain' })
+  'note-review': async (page, region, nb) => {
+    await region.getByRole('searchbox', { name: nb ? 'Søk i notater' : 'Search notes' }).fill(nb ? 'papir' : 'paper')
+    await region.getByRole('button', { name: nb ? 'Les notat' : 'Review note' }).press('Enter')
+    const dialog = page.getByRole('dialog', { name: nb ? 'Notat · Papirets fiberretning' : 'Review: Paper grain' })
     await expect(dialog).toBeInViewport({ ratio: 1 })
-    const close = dialog.getByRole('button', { name: 'Back to notes' })
+    const close = dialog.getByRole('button', { name: nb ? 'Tilbake' : 'Back to notes' })
     await expect(close).toBeFocused()
-    await expect(dialog.locator(':focus-visible')).toHaveText('Back to notes')
+    await expect(dialog.locator(':focus-visible')).toHaveText(nb ? 'Tilbake' : 'Back to notes')
     return page
   },
 } satisfies Record<string, Journey>
@@ -63,8 +63,8 @@ const pullRequestCases: Case[] = [
   { specimen: 'table-controls', theme: 'portfolio', width: 1440 },
   { specimen: 'combobox', theme: 'hysvaer', width: 390 },
   { specimen: 'writing-fields', theme: 'nordoy', width: 390 },
-  { specimen: 'note-review', theme: 'ink', width: 1440 },
-  { specimen: 'table-controls', theme: 'ink', width: 320 },
+  { specimen: 'note-review', theme: 'training', width: 1440 },
+  { specimen: 'table-controls', theme: 'training', width: 320 },
 ]
 const releaseCases: Case[] = (Object.keys(journeys) as Specimen[]).flatMap((specimen) =>
   (Object.keys(themes) as Theme[]).flatMap((theme) => widths.map((width) => ({ specimen, theme, width }))),
@@ -98,13 +98,15 @@ async function prepare(page: Page, url: string, { specimen, theme, width }: Case
   }
   await badge.evaluate(node => { node.textContent = 'v0.00.0' })
   const root = page.locator('html')
-  await page.getByRole('button', { name: themes[theme], exact: true }).click()
-  await expect(root).toHaveAttribute('data-theme', theme)
+  const nb = (await root.getAttribute('lang')) === 'nb'
+  const legacy = !nb && theme === 'training'
+  await page.getByRole('button', { name: legacy ? 'Ink' : themes[theme], exact: true }).click()
+  await expect(root).toHaveAttribute('data-theme', legacy ? 'ink' : theme)
   if (width === 320) await expect(root).toHaveCSS('font-size', '32px')
   await page.evaluate(() => document.fonts.ready)
   const region = page.locator(`#${specimen}`)
   await region.evaluate((element) => element.scrollIntoView({ block: 'start' }))
-  const target = await journeys[specimen](page, region)
+  const target = await journeys[specimen](page, region, nb)
   await page.mouse.move(0, 0)
   await page.evaluate(() => document.fonts.ready)
   expect(issues).toEqual([])

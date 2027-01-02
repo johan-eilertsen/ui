@@ -14,18 +14,18 @@ export function PopoverSample() {
     <div className="specimen-body">
       <div className="flex flex-wrap gap-2">
         <Popover open={open} onOpenChange={setOpen}>
-          <PopoverTrigger render={<Button variant="outline" className={actionClass} />}>Paper details</PopoverTrigger>
+          <PopoverTrigger render={<Button variant="outline" className={actionClass} />}>Detaljer</PopoverTrigger>
           <PopoverContent aria-labelledby={title} positionerProps={{ side: 'bottom', align: 'start' }}>
-            <h3 id={title} className="font-semibold">Cotton proof stock</h3>
-            <p className="mt-1">A warm white sheet for checking ink density before a print run.</p>
-            <Button size="sm" variant="outline" className="mt-3" onClick={() => setOpen(false)}>Done</Button>
+            <h3 id={title} className="font-semibold">Prøvepapir av bomull</h3>
+            <p className="mt-1">Et varmhvitt ark for å kontrollere fargemetningen før trykking.</p>
+            <Button size="sm" variant="outline" className="mt-3" onClick={() => setOpen(false)}>Ferdig</Button>
           </PopoverContent>
         </Popover>
         <Popover>
-          <PopoverTrigger render={<Button variant="outline" className={actionClass} />}>Paper grain</PopoverTrigger>
-          <PopoverContent aria-label="Paper grain">Fold parallel to the grain for a cleaner crease.</PopoverContent>
+          <PopoverTrigger render={<Button variant="outline" className={actionClass} />}>Fiberretning</PopoverTrigger>
+          <PopoverContent aria-label="Fiberretning">Brett langs fibrene for å få en jevn kant.</PopoverContent>
         </Popover>
-        <Button variant="ghost" className={actionClass} aria-pressed={marked} onClick={() => setMarked(!marked)}>Mark proof</Button>
+        <Button variant="ghost" className={actionClass} aria-pressed={marked} onClick={() => setMarked(!marked)}>Merk prøve</Button>
       </div>
     </div>
   )
@@ -40,15 +40,15 @@ export function SliderSample() {
       <div className="grid max-w-sm gap-4">
         <div>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <span id={label} className="font-semibold">Proof scale</span>
-            <output aria-label="Current scale">{scale[0]}×</output>
+            <span id={label} className="font-semibold">Målestokk</span>
+            <output aria-label="Valgt målestokk">{scale[0]?.toLocaleString('nb-NO')}×</output>
           </div>
           <Slider min={1} max={3} step={0.25} value={scale} onValueChange={setScale}
-            aria-labelledby={label} getAriaLabel={() => 'Proof scale'} />
+            aria-labelledby={label} getAriaLabel={() => 'Målestokk'} />
         </div>
         <div>
-          <p className="text-sm text-muted-foreground">Press preset (locked)</p>
-          <Slider min={1} max={3} step={0.25} defaultValue={[2]} getAriaLabel={() => 'Press preset'} disabled />
+          <p className="text-sm text-muted-foreground">Trykkinnstilling (låst)</p>
+          <Slider min={1} max={3} step={0.25} defaultValue={[2]} getAriaLabel={() => 'Trykkinnstilling'} disabled />
         </div>
       </div>
     </div>
@@ -63,27 +63,27 @@ export function TabsSample() {
     <div className="specimen-body">
       <div className="grid grid-cols-1 gap-6">
         <Tabs defaultValue="front">
-          <TabsList aria-label="Proof side">
-            <TabsTrigger value="front">Front</TabsTrigger>
-            <TabsTrigger value="reverse">Reverse</TabsTrigger>
+          <TabsList aria-label="Trykkside">
+            <TabsTrigger value="front">Forside</TabsTrigger>
+            <TabsTrigger value="reverse">Bakside</TabsTrigger>
           </TabsList>
-          <TabsContent value="front">The front carries the title and the registration marks.</TabsContent>
-          <TabsContent value="reverse">The reverse stays blank for annotation.</TabsContent>
+          <TabsContent value="front">Tittelen og passmerkene står på forsiden.</TabsContent>
+          <TabsContent value="reverse">Baksiden er tom, slik at du kan skrive merknader.</TabsContent>
         </Tabs>
         <Tabs value={finish} onValueChange={(value) => {
           if (value !== 'matte' && value !== 'satin') return
           setFinish(value)
           setPinned(false)
         }}>
-          <TabsList variant="line" aria-label="Proof finish">
-            <TabsTrigger value="matte">Matte finish</TabsTrigger>
-            <TabsTrigger value="satin">Satin finish</TabsTrigger>
+          <TabsList variant="line" aria-label="Papirfinish">
+            <TabsTrigger value="matte">Matt</TabsTrigger>
+            <TabsTrigger value="satin">Silkematt</TabsTrigger>
           </TabsList>
-          <TabsContent value="matte">Matte reduces reflections under the inspection lamp.</TabsContent>
-          <TabsContent value="satin">Satin adds a slight sheen without a glossy reflection.</TabsContent>
+          <TabsContent value="matte">Matt papir gir færre refleksjoner i arbeidslyset.</TabsContent>
+          <TabsContent value="satin">Silkematt papir gir en svak glans uten skarpe reflekser.</TabsContent>
         </Tabs>
         <Button variant="outline" className="h-auto min-h-8 py-1 justify-self-start" aria-pressed={pinned} onClick={() => setPinned(!pinned)}>
-          Pin finish
+          Fest valget
         </Button>
       </div>
     </div>
