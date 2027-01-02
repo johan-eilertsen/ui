@@ -1,3 +1,4 @@
+import { openIndex, closeIndex } from './catalog-navigation'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 
@@ -33,7 +34,9 @@ async function expectPortal(page: Page, popup: Locator) {
 test('finds each versioned item from the catalog and its source payload', async ({ page, request }) => {
   await page.goto('./')
   for (const [id, items] of Object.entries(standard)) {
-    await expect(page.getByRole('navigation', { name: 'KATALOG' }).locator(`a[href="#${id}"]`)).toBeVisible()
+    const nav = await openIndex(page)
+    await expect(nav.locator(`a[href="#${id}"]`)).toBeVisible()
+    await closeIndex(page)
     const region = page.locator(`#${id}`)
     await region.getByText('Installasjon og kode').click()
     for (const item of items) {

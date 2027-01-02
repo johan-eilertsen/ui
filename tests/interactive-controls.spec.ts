@@ -1,3 +1,4 @@
+import { openIndex, closeIndex } from './catalog-navigation'
 import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 
@@ -10,7 +11,9 @@ test('lists each separately installable control with its pinned source', async (
   await page.goto('./')
   for (const item of items) {
     const path = `/r/${activeRelease}/${item}.json`
-    await expect(page.getByRole('navigation', { name: 'KATALOG' }).locator(`a[href="#${item}"]`)).toBeVisible()
+    const nav = await openIndex(page)
+    await expect(nav.locator(`a[href="#${item}"]`)).toBeVisible()
+    await closeIndex(page)
     const section = page.locator(`#${item}`)
     await section.getByText('Installasjon og kode').click()
     await expect(section.locator(`a[href="${path}"]`)).toBeVisible()
