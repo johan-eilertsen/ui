@@ -70,6 +70,7 @@ export function FilterCombobox<Item extends FilterComboboxItem>({
   const last = value.at(-1)
   const marked = !inputValue && editingId === null && last?.id === markedId ? last : null
   const skipDeletion = useRef(false)
+  const repeatPress = useRef<Event | null>(null)
   const lastChip = useRef<HTMLDivElement>(null)
   const editing = value.find((item) => item.id === editingId)
   const activeIds = new Set(value.map((item) => item.id))
@@ -157,7 +158,13 @@ export function FilterCombobox<Item extends FilterComboboxItem>({
       onInputValueChange={(query, details) => {
         if (details.reason === 'input-change' || (details.reason === 'escape-key' && inputValue)) onInputValueChange(query)
       }}
-      onOpenChange={(next, details) => changeOpen(next, details.reason === 'item-press')}
+      onOpenChange={(next, details) => {
+        if (next && details.reason === 'input-press' && details.event === repeatPress.current) {
+          details.cancel()
+          return
+        }
+        changeOpen(next, details.reason === 'item-press')
+      }}
       onValueChange={(item) => {
         if (!item || item.id === editingId) return
         onValueChange(editing ? value.map((entry) => entry.id === editingId ? item : entry) : [...value, item])
@@ -168,13 +175,14 @@ export function FilterCombobox<Item extends FilterComboboxItem>({
     >
       <ComboboxInputGroup
         ref={field}
+        onMouseDownCapture={event => { repeatPress.current = open ? event.nativeEvent : null }}
         data-slot={table ? 'table-filter-combobox' : 'filter-combobox'}
         className={table
           ? '@container h-[var(--control-height,calc(var(--spacing)*11))] gap-1 px-1 py-0.5'
           : '@container h-auto min-h-[var(--control-height-default,calc(var(--spacing)*8))] gap-1 px-1 py-0.5'}
       >
         {value.length > 0 && (
-          <div data-slot="filter-combobox-chips" className="flex min-w-0 items-center gap-1 overflow-x-auto overscroll-x-contain scrollbar-none">
+          <div data-slot="filter-combobox-chips" className="flex min-w-0 items-center gap-1 overflow-x-auto overscroll-x-contain scroll-pe-px pe-px scrollbar-none">
             {value.map((item) => (
               <div
                 key={item.id} ref={item === last ? lastChip : undefined} data-slot="filter-combobox-chip"
