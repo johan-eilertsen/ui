@@ -68,11 +68,11 @@ export function Preview({ themes }: { themes: readonly { id: string; label: stri
       <p>Prøv den samme siden med to temaer. Dra sidelengs hvis visningen er bredere enn skjermen. Endringer gjelder bare i eksemplet.</p>
       <ControlGroup label="Skjermbredde i piksler">
         {[320, 768, 1260].map(width =>
-          <Button type="button" key={width} variant="outline" aria-pressed={size === width} onClick={() => setSize(width)}>{width}</Button>)}
+          <Button type="button" key={width} variant={size === width ? 'default' : 'outline'} aria-pressed={size === width} onClick={() => setSize(width)}>{width}</Button>)}
       </ControlGroup>
-      <div className="grid min-w-0 gap-4 xl:grid-cols-2">
+      <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
         {pair.map((theme, index) => (
-          <div className="grid min-w-0 gap-3" key={index}>
+          <div className="grid min-w-0 grid-cols-1 gap-3" key={index} data-preview-width={size}>
             <Select items={options} value={theme} onValueChange={value => {
               if (value) setPair(old => old.map((id, i) => i === index ? value : id))
             }}>
