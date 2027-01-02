@@ -200,7 +200,6 @@
 .empty-state { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: calc(var(--spacing) * 3); padding-block-start: calc(var(--spacing) * 4); font-size: var(--control-copy-size); color: var(--muted-foreground); }
 .finish-sample { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 .finish-field { display: grid; gap: calc(var(--spacing) * 2); }
-.finish-field [data-slot='filter-combobox-chips'] { scroll-padding-inline: calc(var(--spacing) / 4); padding-inline-end: calc(var(--spacing) / 4); }
 .finish-field label, .finish-field p { color: var(--muted-foreground); font-size: var(--theme-label-size); }
 .finish-field label { font-weight: var(--theme-label-weight); }
 .specimen-source { min-inline-size: 0; border-block-start: 1px solid var(--border); }

@@ -167,3 +167,36 @@ for (const width of [320, 390, 1260]) {
     }
   })
 }
+
+test.describe('touch dismissal', () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 800 } })
+
+  test('a press in an open filter cannot reopen it after Escape', async ({ page }) => {
+    await page.goto('./#filter-combobox')
+    const field = page.locator('#filter-combobox').getByRole('combobox')
+    const list = page.getByRole('listbox')
+    await field.tap()
+    await expect(list).toBeVisible()
+    await page.clock.install()
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()) + 1000))
+    await field.tap()
+    await page.keyboard.press('Escape')
+    await page.clock.runFor(300)
+    await expect(list).toBeHidden()
+    await expect(field).toBeFocused()
+    await page.clock.resume()
+    await field.tap()
+    await expect(list).toBeVisible()
+    await page.getByRole('option', { name: 'Matt', exact: true }).tap()
+    await expect(field).toBeFocused()
+    await field.press('Backspace')
+    await expect(page.locator('#filter-combobox [data-marked]')).toHaveText('Matt')
+    await field.press('Backspace')
+    await expect(page.locator('#filter-combobox [data-slot=filter-combobox-chip]')).toHaveCount(0)
+    await field.press('a')
+    await field.press('Backspace')
+    await expect(list).toBeVisible()
+    await field.press('Tab')
+    await expect(page.getByRole('tab', { name: 'Alle', exact: true })).toBeFocused()
+  })
+})
