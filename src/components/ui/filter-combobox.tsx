@@ -70,7 +70,7 @@ export function FilterCombobox<Item extends FilterComboboxItem>({
   const last = value.at(-1)
   const marked = !inputValue && editingId === null && last?.id === markedId ? last : null
   const skipDeletion = useRef(false)
-  const repeatPress = useRef<Event | null>(null)
+  const inputPress = useRef<{ event: Event; canceled: boolean } | null>(null)
   const lastChip = useRef<HTMLDivElement>(null)
   const editing = value.find((item) => item.id === editingId)
   const activeIds = new Set(value.map((item) => item.id))
@@ -159,7 +159,7 @@ export function FilterCombobox<Item extends FilterComboboxItem>({
         if (details.reason === 'input-change' || (details.reason === 'escape-key' && inputValue)) onInputValueChange(query)
       }}
       onOpenChange={(next, details) => {
-        if (next && details.reason === 'input-press' && details.event === repeatPress.current) {
+        if (next && details.reason === 'input-press' && inputPress.current?.canceled && details.event === inputPress.current.event) {
           details.cancel()
           return
         }
@@ -175,7 +175,7 @@ export function FilterCombobox<Item extends FilterComboboxItem>({
     >
       <ComboboxInputGroup
         ref={field}
-        onMouseDownCapture={event => { repeatPress.current = open ? event.nativeEvent : null }}
+        onMouseDownCapture={event => { inputPress.current = { event: event.nativeEvent, canceled: open } }}
         data-slot={table ? 'table-filter-combobox' : 'filter-combobox'}
         className={table
           ? '@container h-[var(--control-height,calc(var(--spacing)*11))] gap-1 px-1 py-0.5'
@@ -212,6 +212,9 @@ export function FilterCombobox<Item extends FilterComboboxItem>({
           {marked && (texts.markedLabel ?? texts.removeLabel)(marked)}
         </span>
         <ComboboxInput
+          onKeyDownCapture={event => {
+            if (event.key === 'Escape' && !event.nativeEvent.isComposing && inputPress.current) inputPress.current.canceled = true
+          }}
           onKeyDown={event => {
             if (event.key === 'Tab' && !event.shiftKey && open && !event.nativeEvent.isComposing) {
               const selected = tabList.current?.querySelector<HTMLElement>('[aria-selected="true"]')
@@ -227,7 +230,11 @@ export function FilterCombobox<Item extends FilterComboboxItem>({
             else if (event.key !== 'Unidentified' || modified) unmark()
           }}
           onKeyUp={releaseKey}
-          onBlur={() => { releaseKey(); unmark() }}
+          onBlur={() => {
+            if (inputPress.current) inputPress.current.canceled = true
+            releaseKey()
+            unmark()
+          }}
           onPointerDown={unmark} onCompositionStart={unmark}
           ref={input} id={id} aria-label={texts.label}
           placeholder={value.length ? '' : texts.placeholder}

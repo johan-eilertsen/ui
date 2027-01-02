@@ -171,6 +171,26 @@ for (const width of [320, 390, 1260]) {
 test.describe('touch dismissal', () => {
   test.use({ hasTouch: true, viewport: { width: 320, height: 800 } })
 
+  test('Escape cancels the first pending tap without blocking a fresh tap', async ({ page }) => {
+    await page.goto('./#filter-combobox')
+    const field = page.locator('#filter-combobox').getByRole('combobox')
+    const list = page.getByRole('listbox')
+    await page.clock.install()
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()) + 1000))
+    await field.tap()
+    await expect(field).toBeFocused()
+    await page.keyboard.press('Escape')
+    await page.clock.runFor(300)
+    await expect(list).toBeHidden()
+    await expect(field).toHaveAttribute('aria-expanded', 'false')
+    await expect(field).toBeFocused()
+    await page.clock.resume()
+    await field.tap()
+    await expect(list).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(list).toBeHidden()
+  })
+
   test('a press in an open filter cannot reopen it after Escape', async ({ page }) => {
     await page.goto('./#filter-combobox')
     const field = page.locator('#filter-combobox').getByRole('combobox')
